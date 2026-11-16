@@ -1,4 +1,4 @@
-.PHONY: install run run-local score test ingest index eval-retrieval
+.PHONY: install run run-local score test ingest index eval-retrieval ask
 
 install:
 	python -m venv .venv
@@ -22,6 +22,9 @@ index:        ## embed chunks (cached) and build the Qdrant collections
 
 eval-retrieval: ## recall@k / MRR of all retrieval configurations
 	python -m coursedeck.rag.eval_retrieval
+
+ask:          ## answer one question with citations: make ask Q="..."
+	python -m coursedeck.rag.answer "$(Q)"
 
 test:
 	python -m pytest -q

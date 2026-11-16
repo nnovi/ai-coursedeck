@@ -41,6 +41,7 @@ The comparison and the production choice are in [REPORT.md](REPORT.md).
 main.py               one-command benchmark: run missing experiments, score, compare
 configs/              experiment matrix (models, input modes, prompt versions, sampling)
 prompts/extract/      versioned prompts v1..v3 + CHANGELOG.md
+prompts/rag/          versioned RAG answer prompts v1..v2 + CHANGELOG.md
 src/coursedeck/
   schema.py           LectureCard (Pydantic) and field groups
   llm/                provider-neutral client + Anthropic, OpenRouter, Ollama adapters
@@ -49,10 +50,12 @@ src/coursedeck/
   golden/             golden-set store and review UI
   dataset/            manifests, PDF inspection, fetching by manifest
   rag/                RAG corpus manifest, parsers (PDF/HTML/DOCX/PPTX), cleaning,
-                      deduplication, chunking, ingestion CLI
+                      deduplication, chunking, ingestion CLI; index and hybrid search;
+                      answers with citations (answer.py)
 data/manifests/       dataset manifests (CSV) and the golden-set list
 data/rag/             RAG corpus manifest, raw HTML/DOCX, chunks.jsonl, ingest report,
-                      index/ (embedding and rerank caches; Qdrant storage is local only)
+                      index/ (embedding, rerank and LLM reply caches; Qdrant storage is
+                      local only)
 evals/                retrieval questions with labelled evidence
 results/rag/          chunking comparison, retrieval quality (recall@k, MRR)
 data/pdfs/            core documents (tier 50, committed)
@@ -333,6 +336,58 @@ ranks: [results/rag/retrieval.md](results/rag/retrieval.md).
   and why the RAG step should pass a filter whenever the question names a year or a course.
 - Latency per query, cold (no caches), RTX 4090: query embedding 9 ms, hybrid search 4 ms,
   reranking 30 candidates 245 ms.
+
+## Answers with citations
+
+```bash
+make ask Q="Which programming languages were covered in 12.010 in Fall 2011?"
+python -m coursedeck.rag.answer "Що таке таргетинг у маркетингу?" [--prompt v1] [--json]
+```
+
+```
+In the Fall 2011 run of 12.010 Computational Methods of Scientific Programming, the
+languages covered were FORTRAN, C, C++, MATLAB, and Mathematica. [1]
+
+Sources:
+[1] 12.010 Computational Methods of Scientific Programming, Fall 2011: Computational Methods
+of Scientific Programming: course home — Course Description <https://ocw.mit.edu/courses/...>
+```
+
+`src/coursedeck/rag/answer.py`, one question:
+
+1. **Route** (deterministic): a course number in the question ("12.010", "18.404J",
+   "RES.11-003") becomes a `course_id` filter. A year with a run of that course becomes a
+   `year` filter, otherwise the course's latest run is searched (`is_latest`). This is the
+   fix for the version questions found in the retrieval eval. If a filter matches nothing,
+   the search is repeated without it.
+2. **Retrieve**: hybrid search + reranking, top 8.
+3. **Retrieval gate**: if the best rerank score is below 0.05, the answer is "I don't know"
+   without a model call. On trial questions answerable ones scored 0.09–1.00 and
+   off-corpus ones ("Who won the 2022 World Cup?", a course not in the corpus) 0.00–0.07;
+   the gate only catches the clear cases, the model handles the rest.
+4. **Context budget**: sources are packed in rerank order up to 2,500 tokens of source text
+   (bge-m3 tokens); a chunk that does not fit is skipped and a smaller one further down may
+   still fit. Each source is sent with a header: number, course, run, document, section,
+   page/slide, URL.
+5. **Generate**: Claude Haiku 5.5 (effort `low`) with structured output: `answerable` plus
+   claims, each one sentence with the numbers of its sources and a verbatim quote.
+6. **Check and render** (code, not the model): every quote is looked up in the cited source
+   (`quote_found`), every source number must exist (`valid_sources`). The answer is the
+   claims with `[n]` markers and a list of the cited sources (document, run, section,
+   page/slide, URL). `answerable = false` or no claims gives the fixed "I don't know" text in
+   the question's language ("Не знаю: ..." / "I don't know: ...").
+
+**Prompts** are versioned in `prompts/rag/` with a [CHANGELOG](prompts/rag/CHANGELOG.md):
+v1 is the baseline (sources only, claims with quotes, `answerable`), v2 adds verbatim-quote
+rules, course/run rules for the "outdated version" and "similar document" traps, and
+partial answers. v2 is the default; the two are compared in the answer eval.
+
+**Cost**: one answer uses ~4–5.5K input and 20–350 output tokens: $0.0003–0.0006 with
+Haiku 5.5 ($0.10 / $0.50 per 1M tokens), about **$0.5 per 1000 questions**. Gated questions
+cost nothing; embeddings and reranking are local. Latency: 1–3 s for the model call plus
+~0.3 s retrieval. Replies are cached in `data/rag/index/llm.json` by the hash of model,
+settings, prompt and sources, so re-running the evals on unchanged inputs is free and needs
+no API key.
 
 ## Attribution
 

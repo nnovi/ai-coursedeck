@@ -30,6 +30,9 @@ class OverlapReranker:
         q = set(tokenize(query))
         return [len(q & set(tokenize(t))) / len(q) for t in texts]
 
+    def save(self):
+        pass
+
 
 def chunk(i, text, **meta):
     base = {"chunk_id": f"d{i}#000", "doc_id": f"d{i}", "context": "", "text": text, "pages": [],

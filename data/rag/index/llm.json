@@ -1,0 +1,312 @@
+{
+"0356fc6826ceac6b07bdc5d35daa1ec7cea7a742": {
+"latency_s": 2.081,
+"model": "claude-haiku-5-5",
+"prompt": "v2",
+"reply": {
+"answerable": true,
+"claims": [
+{
+"quote": "6.042J Mathematics for Computer Science",
+"sources": [
+1
+],
+"text": "Передумовами курсу 18.404J Theory of Computation (Fall 2020) є 6.042J Mathematics for Computer Science та 18.200 Principles of Discrete Applied Mathematics."
+}
+]
+},
+"usage": {
+"cache_read_tokens": 1092,
+"cache_write_tokens": 0,
+"input_tokens": 3737,
+"output_tokens": 119
+}
+},
+"0a2f3d7446cd1897a16eb4b6f83af183461e5a7e": {
+"latency_s": 0.981,
+"model": "claude-haiku-5-5",
+"prompt": "v2",
+"reply": {
+"answerable": false,
+"claims": []
+},
+"usage": {
+"cache_read_tokens": 1092,
+"cache_write_tokens": 0,
+"input_tokens": 3268,
+"output_tokens": 17
+}
+},
+"155f0ba660169ca6ab81c9f2b76465ceaba06dc5": {
+"latency_s": 1.284,
+"model": "claude-haiku-5-5",
+"prompt": "v2",
+"reply": {
+"answerable": true,
+"claims": [
+{
+"quote": "L34 | Huffman Codes",
+"sources": [
+2
+],
+"text": "In the Fall 2013 run of 18.310, Huffman codes are covered in session L34."
+}
+]
+},
+"usage": {
+"cache_read_tokens": 1092,
+"cache_write_tokens": 0,
+"input_tokens": 3271,
+"output_tokens": 78
+}
+},
+"1fbe196559cf8b7877a1f2da58ebd9a49a5d9829": {
+"latency_s": 1.65,
+"model": "claude-haiku-5-5",
+"prompt": "v2",
+"reply": {
+"answerable": true,
+"claims": [
+{
+"quote": "це процес вибору одного або кількох сегментів ринку, на які компанія спрямовує свої маркетингові зусилля",
+"sources": [
+1
+],
+"text": "Таргетинг — це процес вибору одного або кількох сегментів ринку, на які компанія спрямовує свої маркетингові зусилля."
+},
+{
+"quote": "додав два наступні етапи: таргетинг (вибір цільових сегментів)",
+"sources": [
+2
+],
+"text": "У моделі STP Котлер додав таргетинг (вибір цільових сегментів) до сегментації Венделла Сміта."
+}
+]
+},
+"usage": {
+"cache_read_tokens": 1092,
+"cache_write_tokens": 0,
+"input_tokens": 4481,
+"output_tokens": 215
+}
+},
+"1fdcbdb3910f14886ac8df90e02c286f8dcb21f2": {
+"latency_s": 1.81,
+"model": "claude-haiku-5-5",
+"prompt": "v2",
+"reply": {
+"answerable": true,
+"claims": [
+{
+"quote": "FORTRAN, C, C++, MATLAB®, and Mathematica",
+"sources": [
+1
+],
+"text": "In the Fall 2011 run of 12.010 Computational Methods of Scientific Programming, the languages covered were FORTRAN, C, C++, MATLAB, and Mathematica."
+}
+]
+},
+"usage": {
+"cache_read_tokens": 1092,
+"cache_write_tokens": 0,
+"input_tokens": 2854,
+"output_tokens": 123
+}
+},
+"648b19a46b84124190dceecf57c036555ca2f854": {
+"latency_s": 2.799,
+"model": "claude-haiku-5-5",
+"prompt": "v2",
+"reply": {
+"answerable": true,
+"claims": [
+{
+"quote": "Homework 35% of grade.",
+"sources": [
+1,
+2
+],
+"text": "In the Fall 2020 run, homework is 35% of the final grade in 18.404J Theory of Computation."
+}
+]
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 1092,
+"input_tokens": 3809,
+"output_tokens": 83
+}
+},
+"67fd5bed416c14ba2aa428a7c11fd8f4deb64b54": {
+"latency_s": 1.069,
+"model": "claude-haiku-5-5",
+"prompt": "v1",
+"reply": {
+"answerable": false,
+"claims": []
+},
+"usage": {
+"cache_read_tokens": 639,
+"cache_write_tokens": 0,
+"input_tokens": 3268,
+"output_tokens": 17
+}
+},
+"83673dbe069a04068099467495164ddb18c827e4": {
+"latency_s": 2.001,
+"model": "claude-haiku-5-5",
+"prompt": "v1",
+"reply": {
+"answerable": true,
+"claims": [
+{
+"quote": "6.042J Mathematics for Computer Science",
+"sources": [
+1
+],
+"text": "Пререквізитами курсу 18.404J Theory of Computation є 6.042J Mathematics for Computer Science."
+},
+{
+"quote": "18.200 Principles of Discrete Applied Mathematics",
+"sources": [
+1
+],
+"text": "Другим пререквізитом є 18.200 Principles of Discrete Applied Mathematics."
+}
+]
+},
+"usage": {
+"cache_read_tokens": 639,
+"cache_write_tokens": 0,
+"input_tokens": 3737,
+"output_tokens": 162
+}
+},
+"958c30f403174e939f57b73598b5b9b664f6b461": {
+"latency_s": 0.778,
+"model": "claude-haiku-5-5",
+"prompt": "v2",
+"reply": {
+"answerable": false,
+"claims": []
+},
+"usage": {
+"cache_read_tokens": 1092,
+"cache_write_tokens": 0,
+"input_tokens": 3980,
+"output_tokens": 17
+}
+},
+"9885cb5a07de28ab39f2248f841dee3b1638acd7": {
+"latency_s": 2.83,
+"model": "claude-haiku-5-5",
+"prompt": "v2",
+"reply": {
+"answerable": true,
+"claims": [
+{
+"quote": "Насколько самочувствие является ненадежным критерием, на это указывает практика врача.",
+"sources": [
+1
+],
+"text": "За Данилевським, самопочуття є ненадійним критерієм, бо багато серйозних захворювань протікають непомітно для хворого."
+},
+{
+"quote": "Больные с пороком сердца, при известных условиях, считают себя вполне здоровыми и ничего не знают о поражении своего сердца.",
+"sources": [
+1
+],
+"text": "Наприклад, хворий на початку злоякісної пухлини часто не відчуває жодних ознак захворювання, а хворі з пороком серця можуть вважати себе цілком здоровими."
+},
+{
+"quote": "Вот почему, чтобы признать человека вполне здоровым, требуется не личное его заявление, но обстоятельное его обследование.",
+"sources": [
+2
+],
+"text": "Тому, щоб визнати людину повністю здоровою, потрібне не її особисте твердження, а ґрунтовне обстеження."
+}
+]
+},
+"usage": {
+"cache_read_tokens": 1092,
+"cache_write_tokens": 0,
+"input_tokens": 4324,
+"output_tokens": 350
+}
+},
+"ab821f9860421bd8b0661a893f4448ad0c486de6": {
+"latency_s": 1.536,
+"model": "claude-haiku-5-5",
+"prompt": "v1",
+"reply": {
+"answerable": false,
+"claims": []
+},
+"usage": {
+"cache_read_tokens": 639,
+"cache_write_tokens": 0,
+"input_tokens": 3980,
+"output_tokens": 17
+}
+},
+"d154086c2d04e09015c2ca577af8020ebd2ab7d7": {
+"latency_s": 2.282,
+"model": "claude-haiku-5-5",
+"prompt": "v1",
+"reply": {
+"answerable": true,
+"claims": [
+{
+"quote": "In 12.010 we introduce programming in Python",
+"sources": [
+1
+],
+"text": "12.010 introduces programming in Python."
+},
+{
+"quote": "Classes introduces programming languages a researcher in a lab might encounter – Python, Julia, R, Matlab/Octave, C, C++, Fortran.",
+"sources": [
+2
+],
+"text": "The course introduces programming languages a researcher in a lab might encounter: Python, Julia, R, Matlab/Octave, C, C++, and Fortran."
+}
+]
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 639,
+"input_tokens": 3349,
+"output_tokens": 184
+}
+},
+"d90f61d79f35a6302f9a71a49faac7f75ea6d700": {
+"latency_s": 2.1,
+"model": "claude-haiku-5-5",
+"prompt": "v2",
+"reply": {
+"answerable": true,
+"claims": [
+{
+"quote": "In 12.010 we introduce programming in Python",
+"sources": [
+1
+],
+"text": "In the Fall 2024 run, 12.010 introduces programming in Python."
+},
+{
+"quote": "explore how basic programs look in all the languages listed",
+"sources": [
+1
+],
+"text": "The course also explores basic programs in Julia, R, Matlab/Octave, C, C++, and Fortran."
+}
+]
+},
+"usage": {
+"cache_read_tokens": 1092,
+"cache_write_tokens": 0,
+"input_tokens": 3349,
+"output_tokens": 146
+}
+}
+}
