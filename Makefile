@@ -1,4 +1,4 @@
-.PHONY: install run run-local score test ingest
+.PHONY: install run run-local score test ingest index eval-retrieval
 
 install:
 	python -m venv .venv
@@ -16,6 +16,12 @@ score:        ## recompute metrics from saved results only
 ingest:       ## RAG corpus: fetch missing files, parse, clean, dedup, chunk
 	python -m coursedeck.rag.corpus fetch
 	python -m coursedeck.rag.ingest
+
+index:        ## embed chunks (cached) and build the Qdrant collections
+	python -m coursedeck.rag.index build
+
+eval-retrieval: ## recall@k / MRR of all retrieval configurations
+	python -m coursedeck.rag.eval_retrieval
 
 test:
 	python -m pytest -q

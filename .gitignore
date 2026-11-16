@@ -58,6 +58,9 @@ data/pdfs_extra/
 # RAG corpus: HTML and DOCX sources are committed; PPTX decks (~100 MB) are fetched by
 # `python -m coursedeck.rag.corpus fetch` (SHA-256 checked).
 data/rag/raw/pptx/
+# Qdrant storage is rebuilt from the committed embedding cache (data/rag/index/*.npz).
+data/rag/index/qdrant/
+data/rag/index/*.sha1
 data/cache/
 data/interim/
 *.log

@@ -51,8 +51,10 @@ src/coursedeck/
   rag/                RAG corpus manifest, parsers (PDF/HTML/DOCX/PPTX), cleaning,
                       deduplication, chunking, ingestion CLI
 data/manifests/       dataset manifests (CSV) and the golden-set list
-data/rag/             RAG corpus manifest, raw HTML/DOCX, chunks.jsonl, ingest report
-results/rag/          chunking comparison (structure vs fixed)
+data/rag/             RAG corpus manifest, raw HTML/DOCX, chunks.jsonl, ingest report,
+                      index/ (embedding and rerank caches; Qdrant storage is local only)
+evals/                retrieval questions with labelled evidence
+results/rag/          chunking comparison, retrieval quality (recall@k, MRR)
 data/pdfs/            core documents (tier 50, committed)
 data/golden/          hand-labelled golden set (+ annotation guide)
 results/runs/         model outputs per experiment (config, per-document JSON, summary)
@@ -248,8 +250,89 @@ heading as a line; fixed chunks mix arbitrary text without markers, so for them 
 
 Fixed windows start and end mid-sentence in 95% of chunks. They split syllabus and
 calendar tables so that 21% of HTML chunks hold rows without the header, and 91% of slide
-chunks span several slides. Whether this also lowers retrieval quality is measured in step 2
-(recall@k on both chunk files; `data/rag/chunks_fixed.jsonl` is kept for that).
+chunks span several slides. This also lowers retrieval quality: MRR@10 drops from 0.82 to
+0.65 with the same search (see below).
+
+## Index and hybrid search
+
+```bash
+make index             # = python -m coursedeck.rag.index build
+make eval-retrieval    # = python -m coursedeck.rag.eval_retrieval [--latency]
+python -m coursedeck.rag.index search "Що таке таргетинг?" --filter lang=uk --filter format=pptx
+```
+
+`src/coursedeck/rag/index.py`, `embed.py`:
+
+- **Embeddings**: [BAAI/bge-m3](https://huggingface.co/BAAI/bge-m3), local, multilingual
+  (the corpus is English and Ukrainian, with a few Russian texts), 1024 dimensions, up to
+  8K tokens. The embedded text is the chunk's `context` header (course | version |
+  document | section) plus its text. It is free, so the cost per 1000 questions is only the
+  GPU/CPU time.
+- **Vector database**: [Qdrant](https://qdrant.tech) in embedded (local) mode, one
+  collection per chunking strategy, cosine distance, the whole chunk record as payload.
+  No server is needed; the storage folder is rebuilt when the chunks change.
+- **Lexical search**: BM25 (`rank_bm25` with Lucene's always-positive IDF) over the same
+  text. Tokens are lowercased words without stopwords, cut to their first 6 characters.
+  This crude stemmer handles both languages: "паразитології"/"паразитологія" and
+  "automata"/"automaton" give one token each.
+- **Hybrid**: reciprocal rank fusion of the top 50 vector and top 50 BM25 hits
+  (score = Σ 1 / (60 + rank)).
+- **Reranking**: the top 30 fused candidates are rescored by the
+  [bge-reranker-v2-m3](https://huggingface.co/BAAI/bge-reranker-v2-m3) cross-encoder
+  (multilingual).
+- **Metadata filters**, applied to vector and BM25 search alike: `lang`, `format`, `kind`,
+  `source`, `course_id`, `doc_id`, `is_latest`, `year`, plus `year_min` / `year_max`. For
+  example `course_id=12.010, year=2011` selects the old run of a course.
+- **Caches**: embeddings (`data/rag/index/embeddings.npz`, float16, keyed by model + text)
+  and rerank scores (`data/rag/index/rerank.json`) are committed. Rebuilding the index or
+  re-running the eval on unchanged chunks and questions needs no model download, which is
+  what CI uses.
+
+Models run on CUDA when available. On Windows with an NVIDIA GPU, install the CUDA build of
+torch first (`pip install torch --index-url https://download.pytorch.org/whl/cu130`);
+otherwise they run on the CPU.
+
+### Retrieval quality
+
+15 questions in `evals/retrieval_questions.jsonl`:
+- 9 English and 6 Ukrainian;
+- covering every format;
+- including table rows, slide speaker notes, two cross-lingual questions (Ukrainian
+  question to English and Russian text), and three "which run of the course" questions.
+
+Each question names the relevant document(s) and an evidence quote rather than a chunk id,
+so one labelling scores both chunkings. A hit is a chunk of a labelled document that contains
+the quote. A label audit found two more documents holding the same quote (the course home
+page repeats the syllabus description); they are labelled too. Full table and per-question
+ranks: [results/rag/retrieval.md](results/rag/retrieval.md).
+
+| chunking | mode | R@1 | R@3 | R@5 | R@10 | MRR@10 | MRR@10 with filters |
+|---|---|---|---|---|---|---|---|
+| structure | vector | 0.80 | 0.80 | 0.80 | 1.00 | 0.83 | 0.89 |
+| structure | bm25 | 0.60 | 0.73 | 0.80 | 0.93 | 0.69 | 0.77 |
+| structure | hybrid | 0.73 | 0.73 | 0.80 | 1.00 | 0.78 | 0.84 |
+| structure | **hybrid + rerank** | 0.73 | **0.93** | **0.93** | 1.00 | 0.82 | 0.87 (R@5 1.00) |
+| fixed | vector | 0.40 | 0.53 | 0.80 | 0.93 | 0.55 | 0.66 |
+| fixed | hybrid + rerank | 0.40 | 0.87 | 1.00 | 1.00 | 0.65 | 0.71 |
+
+- **Chunking matters most.** With the same search, structure-aware chunks raise MRR over
+  fixed windows by 0.14–0.28 in the vector, hybrid and reranked modes. The right chunk is
+  at rank 1 far more often, because a section is one coherent unit for the embedding and
+  the reranker. BM25, which only counts words, gains just 0.05.
+- **Vector search alone is strong.** bge-m3 handles both languages and the cross-lingual
+  questions (r14, r15 at rank 1); BM25 misses those (ranks 8 and 3).
+- **Plain RRF does not beat vector search here.** It mixes in BM25's weaker ranking:
+  recall stays the same (R@5 0.80, R@10 1.00), MRR drops from 0.83 to 0.78. The fused list
+  is a better candidate pool for the reranker, though: hybrid + rerank has the best R@3/R@5. It is the default for answers
+  (step 3), which take the top 5 chunks.
+- **The hard cases are version questions** (r03 "12.010 now", r04 "12.010 in Fall 2011").
+  Both runs of the course talk about the same thing, and the semantic models do not weigh
+  the year: a slide of the 2024 run listing languages outranks the 2011 pages even when the
+  question says 2011. Adding the version to the chunk header did not change this. The
+  metadata filter (`course_id=12.010, year=2011`) does, which is why filters lift every mode
+  and why the RAG step should pass a filter whenever the question names a year or a course.
+- Latency per query, cold (no caches), RTX 4090: query embedding 9 ms, hybrid search 4 ms,
+  reranking 30 candidates 245 ms.
 
 ## Attribution
 

@@ -1,0 +1,2620 @@
+{
+ "n_questions": 15,
+ "runs": [
+  {
+   "strategy": "structure",
+   "mode": "vector",
+   "filtered": false,
+   "recall@1": 0.8,
+   "recall@3": 0.8,
+   "recall@5": 0.8,
+   "recall@10": 1.0,
+   "mrr@10": 0.8264550264550264,
+   "findable": 15,
+   "questions": [
+    {
+     "id": "r01",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#004",
+      "pptx-ocw-mit18_404f20_lec2#000",
+      "pptx-ocw-mit12_010_f24_lec01#001"
+     ]
+    },
+    {
+     "id": "r02",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#003",
+      "pptx-ocw-mit18_404f20_lec1#000",
+      "html-18-404j-f20-syllabus#000"
+     ]
+    },
+    {
+     "id": "r03",
+     "rank": 7,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "pptx-ocw-mit12_010_f24_lec01#003",
+      "pptx-ocw-mit12_010_f24_lec05#000"
+     ]
+    },
+    {
+     "id": "r04",
+     "rank": 7,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "pptx-ocw-mit12_010_f24_lec01#003",
+      "pptx-ocw-mit12_010_f24_lec10#000"
+     ]
+    },
+    {
+     "id": "r05",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-310-f13-calendar#003",
+      "docx-zen-3366923#019",
+      "docx-zen-3366923#018"
+     ]
+    },
+    {
+     "id": "r06",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-5-13-f06-syllabus#002",
+      "html-5-13-f03-syllabus#001",
+      "html-5-13-f06-calendar#001"
+     ]
+    },
+    {
+     "id": "r07",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec2#001",
+      "pptx-ocw-mit18_404f20_lec3#000",
+      "pptx-ocw-mit18_404f20_lec2#002"
+     ]
+    },
+    {
+     "id": "r08",
+     "rank": 9,
+     "findable": true,
+     "top": [
+      "zen-17459347-p008#021",
+      "zen-17459347-p008#022",
+      "zen-17459347-p008#018"
+     ]
+    },
+    {
+     "id": "r09",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#002",
+      "pptx-zen-21332548#004",
+      "pptx-zen-21332548#007"
+     ]
+    },
+    {
+     "id": "r10",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#004",
+      "pptx-zen-21952908#020",
+      "pptx-zen-21157343#003"
+     ]
+    },
+    {
+     "id": "r11",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-22272798#002",
+      "docx-zen-22272798#006",
+      "docx-zen-22272798#106"
+     ]
+    },
+    {
+     "id": "r12",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "zen-14634123-p006#005",
+      "zen-14634123-p006#006",
+      "zen-14634123-p006#002"
+     ]
+    },
+    {
+     "id": "r13",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-3366923#003",
+      "docx-zen-3366923#004",
+      "docx-zen-3366923#005"
+     ]
+    },
+    {
+     "id": "r14",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#000",
+      "pptx-ocw-mit18_404f20_lec1#000",
+      "pptx-ocw-mit18_404f20_lec1#002"
+     ]
+    },
+    {
+     "id": "r15",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-13952149#001",
+      "docx-zen-13952149#000",
+      "docx-zen-14171838#004"
+     ]
+    }
+   ]
+  },
+  {
+   "strategy": "structure",
+   "mode": "bm25",
+   "filtered": false,
+   "recall@1": 0.6,
+   "recall@3": 0.7333333333333333,
+   "recall@5": 0.8,
+   "recall@10": 0.9333333333333333,
+   "mrr@10": 0.6900793650793651,
+   "findable": 15,
+   "questions": [
+    {
+     "id": "r01",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#004",
+      "pptx-ocw-mit18_404f20_lec1#002",
+      "html-18-404j-f20-calendar#001"
+     ]
+    },
+    {
+     "id": "r02",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#003",
+      "html-6-241j-s11-course-home#001",
+      "html-18-435j-f03-syllabus#000"
+     ]
+    },
+    {
+     "id": "r03",
+     "rank": null,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "pptx-ocw-mit12_010_f24_lec01#003",
+      "pptx-ocw-mit12_010_f24_lec02#000"
+     ]
+    },
+    {
+     "id": "r04",
+     "rank": 7,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#003",
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "pptx-ocw-mit12_010_f24_lec02#000"
+     ]
+    },
+    {
+     "id": "r05",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-310-f13-calendar#003",
+      "html-18-310-f13-syllabus#000",
+      "html-12-864-s05-syllabus#000"
+     ]
+    },
+    {
+     "id": "r06",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-5-13-f06-syllabus#002",
+      "html-5-13-f06-course-home#000",
+      "html-5-13-f06-syllabus#001"
+     ]
+    },
+    {
+     "id": "r07",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec2#001",
+      "html-18-404j-f20-calendar#000",
+      "pptx-ocw-mit18_404f20_lec3#000"
+     ]
+    },
+    {
+     "id": "r08",
+     "rank": 4,
+     "findable": true,
+     "top": [
+      "zen-17459347-p008#021",
+      "zen-17459347-p008#022",
+      "zen-17459347-p008#010"
+     ]
+    },
+    {
+     "id": "r09",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#002",
+      "pptx-zen-21157343#000",
+      "pptx-zen-21157343#006"
+     ]
+    },
+    {
+     "id": "r10",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#003",
+      "pptx-zen-21157343#004",
+      "pptx-zen-21952908#020"
+     ]
+    },
+    {
+     "id": "r11",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-22272798#002",
+      "docx-zen-22272798#069",
+      "docx-zen-22272798#006"
+     ]
+    },
+    {
+     "id": "r12",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "zen-14634123-p006#006",
+      "zen-14634123-p006#005",
+      "zen-14634123-p006#001"
+     ]
+    },
+    {
+     "id": "r13",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-3366923#003",
+      "docx-zen-3366923#004",
+      "docx-zen-3366923#007"
+     ]
+    },
+    {
+     "id": "r14",
+     "rank": 8,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec1#002",
+      "pptx-ocw-mit18_404f20_lec12#000",
+      "pptx-ocw-mit18_404f20_lec8#000"
+     ]
+    },
+    {
+     "id": "r15",
+     "rank": 3,
+     "findable": true,
+     "top": [
+      "zen-16929475-p121#008",
+      "zen-13324134-p009#012",
+      "docx-zen-13952149#000"
+     ]
+    }
+   ]
+  },
+  {
+   "strategy": "structure",
+   "mode": "hybrid",
+   "filtered": false,
+   "recall@1": 0.7333333333333333,
+   "recall@3": 0.7333333333333333,
+   "recall@5": 0.8,
+   "recall@10": 1.0,
+   "mrr@10": 0.7801587301587302,
+   "findable": 15,
+   "questions": [
+    {
+     "id": "r01",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#004",
+      "html-18-404j-f20-calendar#001",
+      "pptx-ocw-mit18_404f20_lec2#000"
+     ]
+    },
+    {
+     "id": "r02",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#003",
+      "html-18-404j-f20-syllabus#000",
+      "html-18-404j-f20-course-home#001"
+     ]
+    },
+    {
+     "id": "r03",
+     "rank": 7,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "pptx-ocw-mit12_010_f24_lec01#003",
+      "pptx-ocw-mit12_010_f24_lec05#000"
+     ]
+    },
+    {
+     "id": "r04",
+     "rank": 6,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "pptx-ocw-mit12_010_f24_lec01#003",
+      "pptx-ocw-mit12_010_f24_lec02#000"
+     ]
+    },
+    {
+     "id": "r05",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-310-f13-calendar#003",
+      "html-18-435j-f03-calendar#000",
+      "docx-zen-3366923#019"
+     ]
+    },
+    {
+     "id": "r06",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-5-13-f06-syllabus#002",
+      "html-5-13-f03-syllabus#001",
+      "html-5-13-f06-calendar#003"
+     ]
+    },
+    {
+     "id": "r07",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec2#001",
+      "pptx-ocw-mit18_404f20_lec3#000",
+      "pptx-ocw-mit18_404f20_lec2#002"
+     ]
+    },
+    {
+     "id": "r08",
+     "rank": 7,
+     "findable": true,
+     "top": [
+      "zen-17459347-p008#021",
+      "zen-17459347-p008#022",
+      "zen-17459347-p008#010"
+     ]
+    },
+    {
+     "id": "r09",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#002",
+      "pptx-zen-21332548#008",
+      "pptx-zen-21157343#007"
+     ]
+    },
+    {
+     "id": "r10",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#004",
+      "pptx-zen-21157343#003",
+      "pptx-zen-21952908#020"
+     ]
+    },
+    {
+     "id": "r11",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-22272798#002",
+      "docx-zen-22272798#006",
+      "docx-zen-22272798#069"
+     ]
+    },
+    {
+     "id": "r12",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "zen-14634123-p006#005",
+      "zen-14634123-p006#006",
+      "zen-14634123-p006#002"
+     ]
+    },
+    {
+     "id": "r13",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-3366923#003",
+      "docx-zen-3366923#004",
+      "docx-zen-3366923#005"
+     ]
+    },
+    {
+     "id": "r14",
+     "rank": 4,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec1#002",
+      "pptx-ocw-mit18_404f20_lec12#000",
+      "pptx-ocw-mit18_404f20_lec1#000"
+     ]
+    },
+    {
+     "id": "r15",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-13952149#000",
+      "docx-zen-13952149#003",
+      "docx-zen-13952149#001"
+     ]
+    }
+   ]
+  },
+  {
+   "strategy": "structure",
+   "mode": "hybrid_rerank",
+   "filtered": false,
+   "recall@1": 0.7333333333333333,
+   "recall@3": 0.9333333333333333,
+   "recall@5": 0.9333333333333333,
+   "recall@10": 1.0,
+   "mrr@10": 0.8222222222222223,
+   "findable": 15,
+   "questions": [
+    {
+     "id": "r01",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#004",
+      "html-18-404j-f20-syllabus#003",
+      "pptx-ocw-mit18_404f20_lec1#001"
+     ]
+    },
+    {
+     "id": "r02",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#003",
+      "pptx-ocw-mit18_404f20_lec1#001",
+      "html-18-404j-f20-syllabus#004"
+     ]
+    },
+    {
+     "id": "r03",
+     "rank": 6,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#003",
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "html-12-010-f11-course-home#000"
+     ]
+    },
+    {
+     "id": "r04",
+     "rank": 3,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#003",
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "html-12-010-f11-course-home#000"
+     ]
+    },
+    {
+     "id": "r05",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "ocw-18-310-mit18_310f13_ch3#000",
+      "html-18-310-f13-calendar#003",
+      "html-24-244-s15-course-home#001"
+     ]
+    },
+    {
+     "id": "r06",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-5-13-f06-syllabus#002",
+      "html-5-13-f06-syllabus#003",
+      "html-5-13-f06-calendar#002"
+     ]
+    },
+    {
+     "id": "r07",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec2#001",
+      "pptx-ocw-mit18_404f20_lec3#000",
+      "pptx-ocw-mit18_404f20_lec4#001"
+     ]
+    },
+    {
+     "id": "r08",
+     "rank": 3,
+     "findable": true,
+     "top": [
+      "zen-17459347-p008#021",
+      "zen-17459347-p008#022",
+      "zen-17459347-p008#002"
+     ]
+    },
+    {
+     "id": "r09",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#002",
+      "pptx-zen-21157343#007",
+      "pptx-zen-21157343#000"
+     ]
+    },
+    {
+     "id": "r10",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#004",
+      "pptx-zen-21952908#020",
+      "pptx-zen-21157343#003"
+     ]
+    },
+    {
+     "id": "r11",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-22272798#002",
+      "docx-zen-22272798#006",
+      "docx-zen-22272798#035"
+     ]
+    },
+    {
+     "id": "r12",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "zen-14634123-p006#005",
+      "zen-14634123-p006#002",
+      "zen-14634123-p006#006"
+     ]
+    },
+    {
+     "id": "r13",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-3366923#003",
+      "docx-zen-3366923#002",
+      "docx-zen-3366923#004"
+     ]
+    },
+    {
+     "id": "r14",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#000",
+      "pptx-ocw-mit18_404f20_lec1#001",
+      "pptx-ocw-mit18_404f20_lec12#000"
+     ]
+    },
+    {
+     "id": "r15",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-13952149#000",
+      "docx-zen-13952149#001",
+      "docx-zen-13952149#003"
+     ]
+    }
+   ]
+  },
+  {
+   "strategy": "structure",
+   "mode": "vector",
+   "filtered": true,
+   "recall@1": 0.8666666666666667,
+   "recall@3": 0.8666666666666667,
+   "recall@5": 0.9333333333333333,
+   "recall@10": 1.0,
+   "mrr@10": 0.8874074074074074,
+   "findable": 15,
+   "questions": [
+    {
+     "id": "r01",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#004",
+      "pptx-ocw-mit18_404f20_lec2#000",
+      "html-18-404j-f20-calendar#001"
+     ]
+    },
+    {
+     "id": "r02",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#003",
+      "pptx-ocw-mit18_404f20_lec1#000",
+      "html-18-404j-f20-syllabus#000"
+     ]
+    },
+    {
+     "id": "r03",
+     "rank": 5,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "pptx-ocw-mit12_010_f24_lec01#003",
+      "pptx-ocw-mit12_010_f24_lec05#000"
+     ]
+    },
+    {
+     "id": "r04",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-12-010-f11-syllabus#000",
+      "html-12-010-f11-course-home#000",
+      "html-12-010-f11-calendar#001"
+     ]
+    },
+    {
+     "id": "r05",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-310-f13-calendar#003",
+      "html-18-310-f13-calendar#002",
+      "html-18-310-f13-calendar#000"
+     ]
+    },
+    {
+     "id": "r06",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-5-13-f06-syllabus#002",
+      "html-5-13-f06-calendar#001",
+      "html-5-13-f06-calendar#003"
+     ]
+    },
+    {
+     "id": "r07",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec2#001",
+      "pptx-ocw-mit18_404f20_lec3#000",
+      "pptx-ocw-mit18_404f20_lec2#002"
+     ]
+    },
+    {
+     "id": "r08",
+     "rank": 9,
+     "findable": true,
+     "top": [
+      "zen-17459347-p008#021",
+      "zen-17459347-p008#022",
+      "zen-17459347-p008#018"
+     ]
+    },
+    {
+     "id": "r09",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#002",
+      "pptx-zen-21332548#004",
+      "pptx-zen-21332548#007"
+     ]
+    },
+    {
+     "id": "r10",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#004",
+      "pptx-zen-21952908#020",
+      "pptx-zen-21157343#003"
+     ]
+    },
+    {
+     "id": "r11",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-22272798#002",
+      "docx-zen-22272798#006",
+      "docx-zen-22272798#106"
+     ]
+    },
+    {
+     "id": "r12",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "zen-14634123-p006#005",
+      "zen-14634123-p006#006",
+      "zen-14634123-p006#002"
+     ]
+    },
+    {
+     "id": "r13",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-3366923#003",
+      "docx-zen-3366923#004",
+      "docx-zen-3366923#005"
+     ]
+    },
+    {
+     "id": "r14",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#000",
+      "pptx-ocw-mit18_404f20_lec1#000",
+      "pptx-ocw-mit18_404f20_lec1#002"
+     ]
+    },
+    {
+     "id": "r15",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-13952149#001",
+      "docx-zen-13952149#000",
+      "docx-zen-14171838#004"
+     ]
+    }
+   ]
+  },
+  {
+   "strategy": "structure",
+   "mode": "bm25",
+   "filtered": true,
+   "recall@1": 0.6666666666666666,
+   "recall@3": 0.8,
+   "recall@5": 0.8666666666666667,
+   "recall@10": 1.0,
+   "mrr@10": 0.7657407407407407,
+   "findable": 15,
+   "questions": [
+    {
+     "id": "r01",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#004",
+      "pptx-ocw-mit18_404f20_lec1#002",
+      "html-18-404j-f20-calendar#001"
+     ]
+    },
+    {
+     "id": "r02",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#003",
+      "html-18-404j-f20-course-home#000",
+      "html-18-404j-f20-syllabus#000"
+     ]
+    },
+    {
+     "id": "r03",
+     "rank": 9,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "pptx-ocw-mit12_010_f24_lec01#003",
+      "pptx-ocw-mit12_010_f24_lec02#000"
+     ]
+    },
+    {
+     "id": "r04",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "html-12-010-f11-syllabus#001",
+      "html-12-010-f11-course-home#000",
+      "html-12-010-f11-syllabus#000"
+     ]
+    },
+    {
+     "id": "r05",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-310-f13-calendar#003",
+      "html-18-310-f13-syllabus#000",
+      "ocw-18-310-mit18_310f13_ch3#000"
+     ]
+    },
+    {
+     "id": "r06",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-5-13-f06-syllabus#002",
+      "html-5-13-f06-course-home#000",
+      "html-5-13-f06-syllabus#001"
+     ]
+    },
+    {
+     "id": "r07",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec2#001",
+      "pptx-ocw-mit18_404f20_lec3#000",
+      "pptx-ocw-mit18_404f20_lec4#001"
+     ]
+    },
+    {
+     "id": "r08",
+     "rank": 4,
+     "findable": true,
+     "top": [
+      "zen-17459347-p008#021",
+      "zen-17459347-p008#022",
+      "zen-17459347-p008#010"
+     ]
+    },
+    {
+     "id": "r09",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#002",
+      "pptx-zen-21157343#000",
+      "pptx-zen-21157343#006"
+     ]
+    },
+    {
+     "id": "r10",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#003",
+      "pptx-zen-21157343#004",
+      "pptx-zen-21952908#020"
+     ]
+    },
+    {
+     "id": "r11",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-22272798#002",
+      "docx-zen-22272798#069",
+      "docx-zen-22272798#006"
+     ]
+    },
+    {
+     "id": "r12",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "zen-14634123-p006#006",
+      "zen-14634123-p006#005",
+      "zen-14634123-p006#001"
+     ]
+    },
+    {
+     "id": "r13",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-3366923#003",
+      "docx-zen-3366923#004",
+      "docx-zen-3366923#007"
+     ]
+    },
+    {
+     "id": "r14",
+     "rank": 8,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec1#002",
+      "pptx-ocw-mit18_404f20_lec12#000",
+      "pptx-ocw-mit18_404f20_lec8#000"
+     ]
+    },
+    {
+     "id": "r15",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-13952149#000",
+      "docx-zen-13952149#007",
+      "docx-zen-13952149#003"
+     ]
+    }
+   ]
+  },
+  {
+   "strategy": "structure",
+   "mode": "hybrid",
+   "filtered": true,
+   "recall@1": 0.8,
+   "recall@3": 0.8,
+   "recall@5": 0.8666666666666667,
+   "recall@10": 1.0,
+   "mrr@10": 0.8373015873015873,
+   "findable": 15,
+   "questions": [
+    {
+     "id": "r01",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#004",
+      "html-18-404j-f20-calendar#001",
+      "pptx-ocw-mit18_404f20_lec2#000"
+     ]
+    },
+    {
+     "id": "r02",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#003",
+      "html-18-404j-f20-syllabus#000",
+      "html-18-404j-f20-course-home#001"
+     ]
+    },
+    {
+     "id": "r03",
+     "rank": 6,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "pptx-ocw-mit12_010_f24_lec01#003",
+      "pptx-ocw-mit12_010_f24_lec05#000"
+     ]
+    },
+    {
+     "id": "r04",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-12-010-f11-syllabus#000",
+      "html-12-010-f11-course-home#000",
+      "html-12-010-f11-syllabus#001"
+     ]
+    },
+    {
+     "id": "r05",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-310-f13-calendar#003",
+      "html-18-310-f13-syllabus#000",
+      "html-18-310-f13-calendar#000"
+     ]
+    },
+    {
+     "id": "r06",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-5-13-f06-syllabus#002",
+      "html-5-13-f06-course-home#000",
+      "html-5-13-f06-calendar#003"
+     ]
+    },
+    {
+     "id": "r07",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec2#001",
+      "pptx-ocw-mit18_404f20_lec3#000",
+      "pptx-ocw-mit18_404f20_lec2#002"
+     ]
+    },
+    {
+     "id": "r08",
+     "rank": 7,
+     "findable": true,
+     "top": [
+      "zen-17459347-p008#021",
+      "zen-17459347-p008#022",
+      "zen-17459347-p008#010"
+     ]
+    },
+    {
+     "id": "r09",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#002",
+      "pptx-zen-21332548#008",
+      "pptx-zen-21157343#007"
+     ]
+    },
+    {
+     "id": "r10",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#004",
+      "pptx-zen-21157343#003",
+      "pptx-zen-21952908#020"
+     ]
+    },
+    {
+     "id": "r11",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-22272798#002",
+      "docx-zen-22272798#006",
+      "docx-zen-22272798#069"
+     ]
+    },
+    {
+     "id": "r12",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "zen-14634123-p006#005",
+      "zen-14634123-p006#006",
+      "zen-14634123-p006#002"
+     ]
+    },
+    {
+     "id": "r13",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-3366923#003",
+      "docx-zen-3366923#004",
+      "docx-zen-3366923#005"
+     ]
+    },
+    {
+     "id": "r14",
+     "rank": 4,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec1#002",
+      "pptx-ocw-mit18_404f20_lec12#000",
+      "pptx-ocw-mit18_404f20_lec1#000"
+     ]
+    },
+    {
+     "id": "r15",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-13952149#000",
+      "docx-zen-13952149#001",
+      "docx-zen-13952149#003"
+     ]
+    }
+   ]
+  },
+  {
+   "strategy": "structure",
+   "mode": "hybrid_rerank",
+   "filtered": true,
+   "recall@1": 0.8,
+   "recall@3": 0.9333333333333333,
+   "recall@5": 1.0,
+   "recall@10": 1.0,
+   "mrr@10": 0.8722222222222222,
+   "findable": 15,
+   "questions": [
+    {
+     "id": "r01",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#004",
+      "html-18-404j-f20-syllabus#003",
+      "pptx-ocw-mit18_404f20_lec1#001"
+     ]
+    },
+    {
+     "id": "r02",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#003",
+      "pptx-ocw-mit18_404f20_lec1#001",
+      "html-18-404j-f20-syllabus#004"
+     ]
+    },
+    {
+     "id": "r03",
+     "rank": 4,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#003",
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "html-12-010-f24-calendar#000"
+     ]
+    },
+    {
+     "id": "r04",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-12-010-f11-course-home#000",
+      "html-12-010-f11-calendar#001",
+      "html-12-010-f11-syllabus#000"
+     ]
+    },
+    {
+     "id": "r05",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "ocw-18-310-mit18_310f13_ch3#000",
+      "html-18-310-f13-calendar#003",
+      "html-18-310-f13-syllabus#000"
+     ]
+    },
+    {
+     "id": "r06",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-5-13-f06-syllabus#002",
+      "html-5-13-f06-syllabus#003",
+      "html-5-13-f06-calendar#002"
+     ]
+    },
+    {
+     "id": "r07",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec2#001",
+      "pptx-ocw-mit18_404f20_lec3#000",
+      "pptx-ocw-mit18_404f20_lec4#001"
+     ]
+    },
+    {
+     "id": "r08",
+     "rank": 3,
+     "findable": true,
+     "top": [
+      "zen-17459347-p008#021",
+      "zen-17459347-p008#022",
+      "zen-17459347-p008#002"
+     ]
+    },
+    {
+     "id": "r09",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#002",
+      "pptx-zen-21157343#007",
+      "pptx-zen-21157343#000"
+     ]
+    },
+    {
+     "id": "r10",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#004",
+      "pptx-zen-21952908#020",
+      "pptx-zen-21157343#003"
+     ]
+    },
+    {
+     "id": "r11",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-22272798#002",
+      "docx-zen-22272798#006",
+      "docx-zen-22272798#035"
+     ]
+    },
+    {
+     "id": "r12",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "zen-14634123-p006#005",
+      "zen-14634123-p006#002",
+      "zen-14634123-p006#006"
+     ]
+    },
+    {
+     "id": "r13",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-3366923#003",
+      "docx-zen-3366923#002",
+      "docx-zen-3366923#004"
+     ]
+    },
+    {
+     "id": "r14",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#000",
+      "pptx-ocw-mit18_404f20_lec1#001",
+      "pptx-ocw-mit18_404f20_lec12#000"
+     ]
+    },
+    {
+     "id": "r15",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-13952149#000",
+      "docx-zen-13952149#001",
+      "docx-zen-13952149#003"
+     ]
+    }
+   ]
+  },
+  {
+   "strategy": "fixed",
+   "mode": "vector",
+   "filtered": false,
+   "recall@1": 0.4,
+   "recall@3": 0.5333333333333333,
+   "recall@5": 0.8,
+   "recall@10": 0.9333333333333333,
+   "mrr@10": 0.5455555555555556,
+   "findable": 15,
+   "questions": [
+    {
+     "id": "r01",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#002",
+      "html-12-010-f11-syllabus#001",
+      "html-18-404j-f20-calendar#001"
+     ]
+    },
+    {
+     "id": "r02",
+     "rank": 5,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec1#000",
+      "html-18-404j-f20-syllabus#000",
+      "html-18-404j-f20-course-home#000"
+     ]
+    },
+    {
+     "id": "r03",
+     "rank": 6,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "html-12-010-f11-syllabus#000",
+      "html-12-010-f11-course-home#000"
+     ]
+    },
+    {
+     "id": "r04",
+     "rank": 6,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "pptx-ocw-mit12_010_f24_lec10#000",
+      "pptx-ocw-mit12_010_f24_lec01#001"
+     ]
+    },
+    {
+     "id": "r05",
+     "rank": 5,
+     "findable": true,
+     "top": [
+      "docx-zen-3366923#017",
+      "zen-16929475-p121#013",
+      "pptx-ocw-mit12_010_f24_lec10#001"
+     ]
+    },
+    {
+     "id": "r06",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-5-13-f06-syllabus#001",
+      "html-5-13-f03-syllabus#001",
+      "html-5-13-f06-calendar#002"
+     ]
+    },
+    {
+     "id": "r07",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec3#000",
+      "pptx-ocw-mit18_404f20_lec2#000",
+      "pptx-ocw-mit18_404f20_lec4#001"
+     ]
+    },
+    {
+     "id": "r08",
+     "rank": null,
+     "findable": true,
+     "top": [
+      "zen-17459347-p008#016",
+      "zen-17459347-p008#017",
+      "zen-17459347-p008#014"
+     ]
+    },
+    {
+     "id": "r09",
+     "rank": 5,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#001",
+      "pptx-zen-21332548#003",
+      "pptx-zen-21074760#001"
+     ]
+    },
+    {
+     "id": "r10",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#002",
+      "pptx-zen-21952908#016",
+      "pptx-zen-21157343#001"
+     ]
+    },
+    {
+     "id": "r11",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-22272798#001",
+      "docx-zen-22272798#004",
+      "docx-zen-22272798#067"
+     ]
+    },
+    {
+     "id": "r12",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "zen-14634123-p006#002",
+      "zen-14634123-p006#001",
+      "zen-14634123-p006#004"
+     ]
+    },
+    {
+     "id": "r13",
+     "rank": 4,
+     "findable": true,
+     "top": [
+      "docx-zen-3366923#003",
+      "docx-zen-3366923#004",
+      "docx-zen-3366923#005"
+     ]
+    },
+    {
+     "id": "r14",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#000",
+      "pptx-ocw-mit18_404f20_lec1#000",
+      "html-18-404j-f20-course-home#000"
+     ]
+    },
+    {
+     "id": "r15",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-13952149#000",
+      "docx-zen-13952149#002",
+      "docx-zen-14171838#003"
+     ]
+    }
+   ]
+  },
+  {
+   "strategy": "fixed",
+   "mode": "bm25",
+   "filtered": false,
+   "recall@1": 0.4666666666666667,
+   "recall@3": 0.8,
+   "recall@5": 0.8666666666666667,
+   "recall@10": 1.0,
+   "mrr@10": 0.6385185185185185,
+   "findable": 15,
+   "questions": [
+    {
+     "id": "r01",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#002",
+      "html-18-404j-f20-calendar#001",
+      "pptx-ocw-mit18_404f20_lec1#001"
+     ]
+    },
+    {
+     "id": "r02",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#001",
+      "html-18-435j-f03-syllabus#000",
+      "html-18-404j-f20-course-home#000"
+     ]
+    },
+    {
+     "id": "r03",
+     "rank": 10,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "pptx-ocw-mit12_010_f24_lec01#001",
+      "pptx-ocw-mit12_010_f24_lec02#000"
+     ]
+    },
+    {
+     "id": "r04",
+     "rank": 3,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "pptx-ocw-mit12_010_f24_lec01#002",
+      "html-12-010-f11-syllabus#000"
+     ]
+    },
+    {
+     "id": "r05",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-310-f13-calendar#002",
+      "html-12-864-s05-syllabus#000",
+      "ocw-18-310-mit18_310f13_ch3#000"
+     ]
+    },
+    {
+     "id": "r06",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-5-13-f06-syllabus#001",
+      "html-5-13-f06-course-home#000",
+      "html-5-13-f03-syllabus#000"
+     ]
+    },
+    {
+     "id": "r07",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-calendar#000",
+      "pptx-ocw-mit18_404f20_lec2#000",
+      "pptx-ocw-mit18_404f20_lec3#000"
+     ]
+    },
+    {
+     "id": "r08",
+     "rank": 5,
+     "findable": true,
+     "top": [
+      "zen-17459347-p008#016",
+      "zen-17459347-p008#017",
+      "zen-17459347-p008#019"
+     ]
+    },
+    {
+     "id": "r09",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#000",
+      "pptx-zen-21332548#006",
+      "pptx-zen-21952908#001"
+     ]
+    },
+    {
+     "id": "r10",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#002",
+      "pptx-zen-21157343#001",
+      "pptx-zen-21952908#016"
+     ]
+    },
+    {
+     "id": "r11",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "docx-zen-22272798#003",
+      "docx-zen-22272798#001",
+      "docx-zen-22272798#051"
+     ]
+    },
+    {
+     "id": "r12",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "zen-14634123-p006#001",
+      "zen-14634123-p006#002",
+      "zen-14634123-p006#000"
+     ]
+    },
+    {
+     "id": "r13",
+     "rank": 3,
+     "findable": true,
+     "top": [
+      "docx-zen-3366923#003",
+      "docx-zen-3366923#004",
+      "docx-zen-3366923#002"
+     ]
+    },
+    {
+     "id": "r14",
+     "rank": 9,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec12#000",
+      "pptx-ocw-mit18_404f20_lec8#000",
+      "pptx-ocw-mit18_404f20_lec1#001"
+     ]
+    },
+    {
+     "id": "r15",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "zen-16929475-p121#005",
+      "docx-zen-13952149#000",
+      "zen-13324134-p009#010"
+     ]
+    }
+   ]
+  },
+  {
+   "strategy": "fixed",
+   "mode": "hybrid",
+   "filtered": false,
+   "recall@1": 0.4666666666666667,
+   "recall@3": 0.8,
+   "recall@5": 0.8666666666666667,
+   "recall@10": 1.0,
+   "mrr@10": 0.6447089947089947,
+   "findable": 15,
+   "questions": [
+    {
+     "id": "r01",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#002",
+      "html-18-404j-f20-calendar#001",
+      "pptx-ocw-mit18_404f20_lec1#000"
+     ]
+    },
+    {
+     "id": "r02",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#001",
+      "html-18-404j-f20-syllabus#000",
+      "html-18-404j-f20-course-home#000"
+     ]
+    },
+    {
+     "id": "r03",
+     "rank": 7,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "pptx-ocw-mit12_010_f24_lec01#001",
+      "html-12-010-f11-course-home#000"
+     ]
+    },
+    {
+     "id": "r04",
+     "rank": 3,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "pptx-ocw-mit12_010_f24_lec01#001",
+      "html-12-010-f11-syllabus#000"
+     ]
+    },
+    {
+     "id": "r05",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-310-f13-calendar#002",
+      "html-18-435j-f03-calendar#001",
+      "html-18-435j-f03-calendar#000"
+     ]
+    },
+    {
+     "id": "r06",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-5-13-f06-syllabus#001",
+      "html-5-13-f06-calendar#002",
+      "html-5-13-f03-syllabus#001"
+     ]
+    },
+    {
+     "id": "r07",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec3#000",
+      "pptx-ocw-mit18_404f20_lec2#000",
+      "html-18-404j-f20-calendar#000"
+     ]
+    },
+    {
+     "id": "r08",
+     "rank": 9,
+     "findable": true,
+     "top": [
+      "zen-17459347-p008#016",
+      "zen-17459347-p008#017",
+      "zen-17459347-p008#006"
+     ]
+    },
+    {
+     "id": "r09",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#001",
+      "pptx-zen-21157343#000",
+      "pptx-zen-21332548#006"
+     ]
+    },
+    {
+     "id": "r10",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#002",
+      "pptx-zen-21952908#016",
+      "pptx-zen-21157343#001"
+     ]
+    },
+    {
+     "id": "r11",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-22272798#001",
+      "docx-zen-22272798#003",
+      "docx-zen-22272798#004"
+     ]
+    },
+    {
+     "id": "r12",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "zen-14634123-p006#002",
+      "zen-14634123-p006#001",
+      "zen-14634123-p006#000"
+     ]
+    },
+    {
+     "id": "r13",
+     "rank": 4,
+     "findable": true,
+     "top": [
+      "docx-zen-3366923#003",
+      "docx-zen-3366923#004",
+      "docx-zen-3366923#005"
+     ]
+    },
+    {
+     "id": "r14",
+     "rank": 3,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec1#000",
+      "pptx-ocw-mit18_404f20_lec1#001",
+      "html-18-404j-f20-syllabus#000"
+     ]
+    },
+    {
+     "id": "r15",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-13952149#000",
+      "docx-zen-13952149#002",
+      "docx-zen-14171838#003"
+     ]
+    }
+   ]
+  },
+  {
+   "strategy": "fixed",
+   "mode": "hybrid_rerank",
+   "filtered": false,
+   "recall@1": 0.4,
+   "recall@3": 0.8666666666666667,
+   "recall@5": 1.0,
+   "recall@10": 1.0,
+   "mrr@10": 0.6522222222222223,
+   "findable": 15,
+   "questions": [
+    {
+     "id": "r01",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec1#000",
+      "html-18-404j-f20-syllabus#002",
+      "pptx-ocw-mit18_404f20_lec2#000"
+     ]
+    },
+    {
+     "id": "r02",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#001",
+      "html-18-404j-f20-syllabus#002",
+      "pptx-ocw-mit18_404f20_lec1#000"
+     ]
+    },
+    {
+     "id": "r03",
+     "rank": 5,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#001",
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "html-12-010-f11-course-home#000"
+     ]
+    },
+    {
+     "id": "r04",
+     "rank": 3,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#001",
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "html-12-010-f11-course-home#000"
+     ]
+    },
+    {
+     "id": "r05",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "ocw-18-310-mit18_310f13_ch3#000",
+      "html-18-310-f13-calendar#002",
+      "html-24-244-s15-course-home#000"
+     ]
+    },
+    {
+     "id": "r06",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "html-5-13-f06-syllabus#002",
+      "html-5-13-f06-syllabus#001",
+      "html-5-13-f06-calendar#001"
+     ]
+    },
+    {
+     "id": "r07",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec2#000",
+      "pptx-ocw-mit18_404f20_lec3#000",
+      "html-18-404j-f20-calendar#000"
+     ]
+    },
+    {
+     "id": "r08",
+     "rank": 4,
+     "findable": true,
+     "top": [
+      "zen-17459347-p008#016",
+      "zen-17459347-p008#017",
+      "zen-17459347-p008#006"
+     ]
+    },
+    {
+     "id": "r09",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#000",
+      "pptx-zen-21157343#001",
+      "pptx-zen-21157343#004"
+     ]
+    },
+    {
+     "id": "r10",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#002",
+      "pptx-zen-21157343#001",
+      "pptx-zen-21952908#016"
+     ]
+    },
+    {
+     "id": "r11",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-22272798#001",
+      "docx-zen-22272798#003",
+      "docx-zen-22272798#004"
+     ]
+    },
+    {
+     "id": "r12",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "zen-14634123-p006#002",
+      "zen-14634123-p006#001",
+      "zen-14634123-p006#000"
+     ]
+    },
+    {
+     "id": "r13",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "docx-zen-3366923#003",
+      "docx-zen-3366923#002",
+      "docx-zen-3366923#004"
+     ]
+    },
+    {
+     "id": "r14",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec1#001",
+      "html-18-404j-f20-syllabus#000",
+      "pptx-ocw-mit18_404f20_lec1#000"
+     ]
+    },
+    {
+     "id": "r15",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-13952149#000",
+      "docx-zen-13952149#001",
+      "docx-zen-14171838#003"
+     ]
+    }
+   ]
+  },
+  {
+   "strategy": "fixed",
+   "mode": "vector",
+   "filtered": true,
+   "recall@1": 0.5333333333333333,
+   "recall@3": 0.6666666666666666,
+   "recall@5": 0.9333333333333333,
+   "recall@10": 0.9333333333333333,
+   "mrr@10": 0.66,
+   "findable": 15,
+   "questions": [
+    {
+     "id": "r01",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#002",
+      "html-18-404j-f20-calendar#001",
+      "pptx-ocw-mit18_404f20_lec2#000"
+     ]
+    },
+    {
+     "id": "r02",
+     "rank": 5,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec1#000",
+      "html-18-404j-f20-syllabus#000",
+      "html-18-404j-f20-course-home#000"
+     ]
+    },
+    {
+     "id": "r03",
+     "rank": 4,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "pptx-ocw-mit12_010_f24_lec01#001",
+      "pptx-ocw-mit12_010_f24_lec05#000"
+     ]
+    },
+    {
+     "id": "r04",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-12-010-f11-syllabus#000",
+      "html-12-010-f11-course-home#000",
+      "html-12-010-f11-calendar#000"
+     ]
+    },
+    {
+     "id": "r05",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-310-f13-calendar#002",
+      "html-18-310-f13-calendar#001",
+      "html-18-310-f13-calendar#000"
+     ]
+    },
+    {
+     "id": "r06",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-5-13-f06-syllabus#001",
+      "html-5-13-f06-calendar#002",
+      "html-5-13-f06-calendar#001"
+     ]
+    },
+    {
+     "id": "r07",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec3#000",
+      "pptx-ocw-mit18_404f20_lec2#000",
+      "pptx-ocw-mit18_404f20_lec4#001"
+     ]
+    },
+    {
+     "id": "r08",
+     "rank": null,
+     "findable": true,
+     "top": [
+      "zen-17459347-p008#016",
+      "zen-17459347-p008#017",
+      "zen-17459347-p008#014"
+     ]
+    },
+    {
+     "id": "r09",
+     "rank": 5,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#001",
+      "pptx-zen-21332548#003",
+      "pptx-zen-21074760#001"
+     ]
+    },
+    {
+     "id": "r10",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#002",
+      "pptx-zen-21952908#016",
+      "pptx-zen-21157343#001"
+     ]
+    },
+    {
+     "id": "r11",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-22272798#001",
+      "docx-zen-22272798#004",
+      "docx-zen-22272798#067"
+     ]
+    },
+    {
+     "id": "r12",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "zen-14634123-p006#002",
+      "zen-14634123-p006#001",
+      "zen-14634123-p006#004"
+     ]
+    },
+    {
+     "id": "r13",
+     "rank": 4,
+     "findable": true,
+     "top": [
+      "docx-zen-3366923#003",
+      "docx-zen-3366923#004",
+      "docx-zen-3366923#005"
+     ]
+    },
+    {
+     "id": "r14",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#000",
+      "pptx-ocw-mit18_404f20_lec1#000",
+      "html-18-404j-f20-course-home#000"
+     ]
+    },
+    {
+     "id": "r15",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-13952149#000",
+      "docx-zen-13952149#002",
+      "docx-zen-14171838#003"
+     ]
+    }
+   ]
+  },
+  {
+   "strategy": "fixed",
+   "mode": "bm25",
+   "filtered": true,
+   "recall@1": 0.6666666666666666,
+   "recall@3": 0.8,
+   "recall@5": 0.8666666666666667,
+   "recall@10": 1.0,
+   "mrr@10": 0.7503703703703705,
+   "findable": 15,
+   "questions": [
+    {
+     "id": "r01",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#002",
+      "html-18-404j-f20-calendar#001",
+      "pptx-ocw-mit18_404f20_lec1#001"
+     ]
+    },
+    {
+     "id": "r02",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#001",
+      "html-18-404j-f20-course-home#000",
+      "html-18-404j-f20-syllabus#000"
+     ]
+    },
+    {
+     "id": "r03",
+     "rank": 9,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "pptx-ocw-mit12_010_f24_lec01#001",
+      "pptx-ocw-mit12_010_f24_lec02#000"
+     ]
+    },
+    {
+     "id": "r04",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-12-010-f11-syllabus#000",
+      "html-12-010-f11-course-home#000",
+      "html-12-010-f11-syllabus#001"
+     ]
+    },
+    {
+     "id": "r05",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-310-f13-calendar#002",
+      "ocw-18-310-mit18_310f13_ch3#000",
+      "html-18-310-f13-syllabus#000"
+     ]
+    },
+    {
+     "id": "r06",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-5-13-f06-syllabus#001",
+      "html-5-13-f06-course-home#000",
+      "html-5-13-f06-calendar#002"
+     ]
+    },
+    {
+     "id": "r07",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec2#000",
+      "pptx-ocw-mit18_404f20_lec3#000",
+      "pptx-ocw-mit18_404f20_lec1#001"
+     ]
+    },
+    {
+     "id": "r08",
+     "rank": 5,
+     "findable": true,
+     "top": [
+      "zen-17459347-p008#016",
+      "zen-17459347-p008#017",
+      "zen-17459347-p008#019"
+     ]
+    },
+    {
+     "id": "r09",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#000",
+      "pptx-zen-21332548#006",
+      "pptx-zen-21952908#001"
+     ]
+    },
+    {
+     "id": "r10",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#002",
+      "pptx-zen-21157343#001",
+      "pptx-zen-21952908#016"
+     ]
+    },
+    {
+     "id": "r11",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "docx-zen-22272798#003",
+      "docx-zen-22272798#001",
+      "docx-zen-22272798#051"
+     ]
+    },
+    {
+     "id": "r12",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "zen-14634123-p006#001",
+      "zen-14634123-p006#002",
+      "zen-14634123-p006#000"
+     ]
+    },
+    {
+     "id": "r13",
+     "rank": 3,
+     "findable": true,
+     "top": [
+      "docx-zen-3366923#003",
+      "docx-zen-3366923#004",
+      "docx-zen-3366923#002"
+     ]
+    },
+    {
+     "id": "r14",
+     "rank": 9,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec12#000",
+      "pptx-ocw-mit18_404f20_lec8#000",
+      "pptx-ocw-mit18_404f20_lec1#001"
+     ]
+    },
+    {
+     "id": "r15",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-13952149#000",
+      "docx-zen-22272798#106",
+      "docx-zen-13952149#007"
+     ]
+    }
+   ]
+  },
+  {
+   "strategy": "fixed",
+   "mode": "hybrid",
+   "filtered": true,
+   "recall@1": 0.4666666666666667,
+   "recall@3": 0.6666666666666666,
+   "recall@5": 0.9333333333333333,
+   "recall@10": 1.0,
+   "mrr@10": 0.6374074074074074,
+   "findable": 15,
+   "questions": [
+    {
+     "id": "r01",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#002",
+      "html-18-404j-f20-calendar#001",
+      "pptx-ocw-mit18_404f20_lec1#000"
+     ]
+    },
+    {
+     "id": "r02",
+     "rank": 4,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#000",
+      "html-18-404j-f20-course-home#000",
+      "pptx-ocw-mit18_404f20_lec1#000"
+     ]
+    },
+    {
+     "id": "r03",
+     "rank": 5,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "pptx-ocw-mit12_010_f24_lec01#001",
+      "pptx-ocw-mit12_010_f24_lec02#000"
+     ]
+    },
+    {
+     "id": "r04",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-12-010-f11-syllabus#000",
+      "html-12-010-f11-course-home#000",
+      "html-12-010-f11-calendar#000"
+     ]
+    },
+    {
+     "id": "r05",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-310-f13-calendar#002",
+      "html-18-310-f13-syllabus#000",
+      "ocw-18-310-mit18_310f13_ch3#000"
+     ]
+    },
+    {
+     "id": "r06",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-5-13-f06-syllabus#001",
+      "html-5-13-f06-calendar#002",
+      "html-5-13-f06-course-home#000"
+     ]
+    },
+    {
+     "id": "r07",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec3#000",
+      "pptx-ocw-mit18_404f20_lec2#000",
+      "pptx-ocw-mit18_404f20_lec4#001"
+     ]
+    },
+    {
+     "id": "r08",
+     "rank": 9,
+     "findable": true,
+     "top": [
+      "zen-17459347-p008#016",
+      "zen-17459347-p008#017",
+      "zen-17459347-p008#006"
+     ]
+    },
+    {
+     "id": "r09",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#001",
+      "pptx-zen-21157343#000",
+      "pptx-zen-21332548#006"
+     ]
+    },
+    {
+     "id": "r10",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#002",
+      "pptx-zen-21952908#016",
+      "pptx-zen-21157343#001"
+     ]
+    },
+    {
+     "id": "r11",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-22272798#001",
+      "docx-zen-22272798#003",
+      "docx-zen-22272798#004"
+     ]
+    },
+    {
+     "id": "r12",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "zen-14634123-p006#002",
+      "zen-14634123-p006#001",
+      "zen-14634123-p006#000"
+     ]
+    },
+    {
+     "id": "r13",
+     "rank": 4,
+     "findable": true,
+     "top": [
+      "docx-zen-3366923#003",
+      "docx-zen-3366923#004",
+      "docx-zen-3366923#005"
+     ]
+    },
+    {
+     "id": "r14",
+     "rank": 4,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec12#000",
+      "pptx-ocw-mit18_404f20_lec1#000",
+      "pptx-ocw-mit18_404f20_lec1#001"
+     ]
+    },
+    {
+     "id": "r15",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-13952149#000",
+      "docx-zen-13952149#002",
+      "docx-zen-14171838#003"
+     ]
+    }
+   ]
+  },
+  {
+   "strategy": "fixed",
+   "mode": "hybrid_rerank",
+   "filtered": true,
+   "recall@1": 0.4666666666666667,
+   "recall@3": 0.9333333333333333,
+   "recall@5": 1.0,
+   "recall@10": 1.0,
+   "mrr@10": 0.7055555555555556,
+   "findable": 15,
+   "questions": [
+    {
+     "id": "r01",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec1#000",
+      "html-18-404j-f20-syllabus#002",
+      "pptx-ocw-mit18_404f20_lec2#000"
+     ]
+    },
+    {
+     "id": "r02",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-18-404j-f20-syllabus#001",
+      "html-18-404j-f20-syllabus#002",
+      "pptx-ocw-mit18_404f20_lec1#000"
+     ]
+    },
+    {
+     "id": "r03",
+     "rank": 3,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit12_010_f24_lec01#001",
+      "pptx-ocw-mit12_010_f24_lec01#000",
+      "html-12-010-f24-course-home#000"
+     ]
+    },
+    {
+     "id": "r04",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "html-12-010-f11-course-home#000",
+      "html-12-010-f11-syllabus#000",
+      "html-12-010-f11-calendar#001"
+     ]
+    },
+    {
+     "id": "r05",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "ocw-18-310-mit18_310f13_ch3#000",
+      "html-18-310-f13-calendar#002",
+      "html-18-310-f13-calendar#000"
+     ]
+    },
+    {
+     "id": "r06",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "html-5-13-f06-syllabus#002",
+      "html-5-13-f06-syllabus#001",
+      "html-5-13-f06-calendar#001"
+     ]
+    },
+    {
+     "id": "r07",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec2#000",
+      "pptx-ocw-mit18_404f20_lec3#000",
+      "pptx-ocw-mit18_404f20_lec2#001"
+     ]
+    },
+    {
+     "id": "r08",
+     "rank": 4,
+     "findable": true,
+     "top": [
+      "zen-17459347-p008#016",
+      "zen-17459347-p008#017",
+      "zen-17459347-p008#006"
+     ]
+    },
+    {
+     "id": "r09",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#000",
+      "pptx-zen-21157343#001",
+      "pptx-zen-21157343#004"
+     ]
+    },
+    {
+     "id": "r10",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "pptx-zen-21157343#002",
+      "pptx-zen-21157343#001",
+      "pptx-zen-21952908#016"
+     ]
+    },
+    {
+     "id": "r11",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-22272798#001",
+      "docx-zen-22272798#003",
+      "docx-zen-22272798#004"
+     ]
+    },
+    {
+     "id": "r12",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "zen-14634123-p006#002",
+      "zen-14634123-p006#001",
+      "zen-14634123-p006#000"
+     ]
+    },
+    {
+     "id": "r13",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "docx-zen-3366923#003",
+      "docx-zen-3366923#002",
+      "docx-zen-3366923#004"
+     ]
+    },
+    {
+     "id": "r14",
+     "rank": 2,
+     "findable": true,
+     "top": [
+      "pptx-ocw-mit18_404f20_lec1#001",
+      "html-18-404j-f20-syllabus#000",
+      "pptx-ocw-mit18_404f20_lec1#000"
+     ]
+    },
+    {
+     "id": "r15",
+     "rank": 1,
+     "findable": true,
+     "top": [
+      "docx-zen-13952149#000",
+      "docx-zen-13952149#001",
+      "docx-zen-14171838#003"
+     ]
+    }
+   ]
+  }
+ ],
+ "latency": {
+  "device": "cuda",
+  "embed_p50_ms": 9,
+  "search_p50_ms": 4,
+  "rerank_p50_ms": 245,
+  "rerank_top": 30
+ }
+}

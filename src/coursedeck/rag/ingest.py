@@ -49,7 +49,10 @@ def chunk_record(doc: CorpusDoc, i: int, c: RawChunk, strategy: str, is_latest: 
         "strategy": strategy,
         "text": c.text,
         # prepended to the text for embedding and shown with citations
-        "context": " | ".join(x for x in (doc.course_title, doc.title, section) if x),
+        # the version ("Fall 2011") is part of the header so that "in 2011" / "now" queries
+        # can match it lexically and semantically, not only through a metadata filter
+        "context": " | ".join(x for x in (doc.course_title, doc.version, doc.title, section)
+                              if x),
         "section": section,
         "pages": c.pages,  # PDF pages or PPTX slide numbers
         "n_tokens": c.tokens,
