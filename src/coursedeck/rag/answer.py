@@ -7,8 +7,10 @@ Pipeline for one question:
    becomes a `year` filter (if that course has a run in that year), otherwise the course's
    latest run is used (`is_latest`). No course named: no filter.
 2. Retrieve: hybrid search + reranking (top RETRIEVE_K).
-3. Gate: if the best rerank score is below MIN_RERANK, answer "I don't know" without
-   calling the model (nothing relevant was found).
+3. Gate: if the search was not narrowed by a routed filter and the best rerank score is
+   below MIN_RERANK, answer "I don't know" without calling the model (nothing relevant was
+   found). Under a course filter the candidates are that course's chunks and the reranker
+   scores relevant table chunks low (0.01-0.02 for a grading table), so the model decides.
 4. Pack sources in rerank order until the context budget (CONTEXT_BUDGET tokens of source
    text) is used.
 5. Ask the model (structured output, ANSWER_SCHEMA): `answerable` plus claims, each with
@@ -79,9 +81,14 @@ ANSWER_SCHEMA = {
                 "required": ["text", "sources", "quote"],
             },
         },
+        "not_covered": {
+            "type": "string",
+            "description": "the part of the question the sources do not answer; empty if none",
+        },
     },
-    "required": ["answerable", "claims"],
+    "required": ["answerable", "claims", "not_covered"],
 }
+NOT_COVERED = {"uk": "У матеріалах немає", "en": "Not in the materials"}
 
 
 def question_lang(text: str) -> str:
@@ -168,6 +175,7 @@ class Answer:
     filters: dict
     status: str  # answered | unknown_retrieval (gate) | unknown_model (answerable=false)
     claims: list[Claim]
+    not_covered: str
     sources: list[Source]
     text: str
     prompt: str
@@ -207,6 +215,8 @@ def render(ans: Answer) -> str:
     if ans.status != "answered":
         return DONT_KNOW[ans.lang]
     body = " ".join(f"{c.text} {''.join(f'[{n}]' for n in c.sources)}" for c in ans.claims)
+    if ans.not_covered:
+        body += f"\n\n{NOT_COVERED[ans.lang]}: {ans.not_covered}"
     refs = [f"[{s.n}] {s.label}" + (f" <{s.chunk['url']}>" if s.chunk.get("url") else "")
             for s in ans.cited]
     title = "Джерела" if ans.lang == "uk" else "Sources"
@@ -252,7 +262,8 @@ class Answerer:
         return self._adapter
 
     def _complete(self, user: str) -> tuple[dict, Usage, float, bool]:
-        key = LLMCache.key(self.spec.model_id, str(self.effort), self.system, user)
+        key = LLMCache.key(self.spec.model_id, str(self.effort), self.system, user,
+                           json.dumps(ANSWER_SCHEMA, sort_keys=True))
         if key in self.cache.data:
             e = self.cache.data[key]
             return e["reply"], Usage(**e["usage"]), e["latency_s"], True
@@ -277,8 +288,9 @@ class Answerer:
         base = {"question": question, "lang": lang, "filters": filters,
                 "prompt": self.prompt_version, "model": self.spec.alias}
         best = max((h.rerank_score or 0.0 for h in hits), default=0.0)
-        if best < self.min_rerank:
-            ans = Answer(**base, status="unknown_retrieval", claims=[], sources=[], text="")
+        if not filters and best < self.min_rerank:
+            ans = Answer(**base, status="unknown_retrieval", claims=[], not_covered="",
+                         sources=[], text="")
             ans.text = render(ans)
             return ans
         sources = select_sources(hits, self.budget)
@@ -286,6 +298,8 @@ class Answerer:
         claims = check_claims(reply.get("claims") or [], sources)
         status = "answered" if reply.get("answerable") and claims else "unknown_model"
         ans = Answer(**base, status=status, claims=claims if status == "answered" else [],
+                     not_covered=(reply.get("not_covered") or "").strip()
+                     if status == "answered" else "",
                      sources=sources, text="", usage=usage, cost_usd=self.spec.cost(usage),
                      latency_s=latency, cached=cached)
         ans.text = render(ans)

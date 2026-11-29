@@ -252,10 +252,12 @@ def main() -> None:
 
 
 def eval_questions() -> set[str]:
-    """Eval questions keep their cached embeddings (so CI does not need the model)."""
+    """Eval questions (retrieval and answer testsets) keep their cached embeddings, so CI
+    does not need the model."""
+    from coursedeck.rag.eval_answers import TESTSET, read_jsonl
     from coursedeck.rag.eval_retrieval import QUESTIONS, read_questions
 
-    return {q["question"] for q in read_questions(QUESTIONS)}
+    return {q["question"] for q in read_questions(QUESTIONS) + read_jsonl(TESTSET)}
 
 
 if __name__ == "__main__":

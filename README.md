@@ -35,13 +35,25 @@ so on a fresh clone it only recomputes the metrics (no API cost, no keys needed)
 
 The comparison and the production choice are in [REPORT.md](REPORT.md).
 
+**RAG part** (search over course materials, answers with citations, evals):
+
+```bash
+python main.py --rag              # or: make rag — index, retrieval eval, answer eval + judge
+make ask Q="How was 12.010 graded in Fall 2011?"
+```
+
+On a fresh clone it runs from the committed caches (embeddings, rerank scores, model
+replies): no GPU and no API key needed. Results: [REPORT.md, section 7](REPORT.md#7-rag-on-course-materials-retrieval-answers-evals).
+
 ## Layout
 
 ```
 main.py               one-command benchmark: run missing experiments, score, compare
 configs/              experiment matrix (models, input modes, prompt versions, sampling)
 prompts/extract/      versioned prompts v1..v3 + CHANGELOG.md
-prompts/rag/          versioned RAG answer prompts v1..v2 + CHANGELOG.md
+prompts/rag/          versioned RAG answer prompts v1..v3 + CHANGELOG.md
+prompts/judge/        versioned LLM-judge prompts v1..v3 + CHANGELOG.md (calibration history)
+.github/workflows/    CI: lint, tests, answer evals with failing thresholds
 src/coursedeck/
   schema.py           LectureCard (Pydantic) and field groups
   llm/                provider-neutral client + Anthropic, OpenRouter, Ollama adapters
@@ -56,8 +68,10 @@ data/manifests/       dataset manifests (CSV) and the golden-set list
 data/rag/             RAG corpus manifest, raw HTML/DOCX, chunks.jsonl, ingest report,
                       index/ (embedding, rerank and LLM reply caches; Qdrant storage is
                       local only)
-evals/                retrieval questions with labelled evidence
-results/rag/          chunking comparison, retrieval quality (recall@k, MRR)
+evals/                retrieval questions, answer testset, judge labels + labelling guide,
+                      thresholds.toml (CI gates)
+results/rag/          chunking comparison, retrieval quality (recall@k, MRR), answers per
+                      prompt version and answer quality (answers.md)
 data/pdfs/            core documents (tier 50, committed)
 data/golden/          hand-labelled golden set (+ annotation guide)
 results/runs/         model outputs per experiment (config, per-document JSON, summary)
@@ -378,9 +392,54 @@ of Scientific Programming: course home — Course Description <https://ocw.mit.e
    the question's language ("Не знаю: ..." / "I don't know: ...").
 
 **Prompts** are versioned in `prompts/rag/` with a [CHANGELOG](prompts/rag/CHANGELOG.md):
-v1 is the baseline (sources only, claims with quotes, `answerable`), v2 adds verbatim-quote
-rules, course/run rules for the "outdated version" and "similar document" traps, and
-partial answers. v2 is the default; the two are compared in the answer eval.
+- **v1** is the baseline: sources only, claims with quotes, `answerable`.
+- **v2** adds verbatim-quote rules, course/run rules for the "outdated version" and "similar
+  document" traps, and partial answers.
+- **v3** expresses partial answers through a `not_covered` field.
+
+v2 is the default; the answer eval below explains why.
+
+The retrieval gate (step 3) applies only when the question was not routed to a course
+filter. The answer eval found that under a filter the reranker scores relevant table chunks
+very low (0.01–0.02 for a grading table).
+
+## Answer evals
+
+```bash
+python -m coursedeck.rag.eval_answers --judge --check   # = make eval-answers
+```
+
+`src/coursedeck/rag/eval_answers.py` answers the testset with every prompt version and
+scores it.
+
+- **Testset** (`evals/answer_testset.jsonl`, 37 questions, 15 Ukrainian): plain questions,
+  11 "outdated version" traps (12.010, 5.13, PE.550 runs), 5 "look-alike document" traps
+  (RES.11-003 "2.0" modules, two Oracle lecture books), 8 unanswerable questions and 1
+  partially answerable one. Each lists its key facts (with accepted spellings), forbidden
+  strings (the value of the wrong run or look-alike document), the relevant documents and
+  a reference answer.
+- **Deterministic metrics:**
+  - abstention: "I don't know" exactly when unanswerable;
+  - key-fact recall;
+  - forbidden values;
+  - quotes found verbatim in the cited source;
+  - valid citations and cited-document precision;
+  - context recall;
+  - a per-question pass.
+- **LLM judge** (Haiku 5.5, `prompts/judge/`):
+  - a verdict per answered question (correct / partial / incorrect);
+  - `supported` per claim (faithfulness).
+- **Calibration:** the judge is compared with 104 labelled answers (`evals/judge_labels.jsonl`):
+  - all real answers plus 20 control answers with planted errors;
+  - labelled by `evals/LABELING.md` in two independent blind passes (Sonnet 5.5, Opus 5.5)
+    with adjudication of disagreements;
+  - human review through `evals/labeling/REVIEW.md` and
+    `python -m coursedeck.rag.eval_answers review --accept L001 ...`.
+- **CI** (`.github/workflows/evals.yml`) fails when a metric of the default prompt or of the
+  judge calibration drops below `evals/thresholds.toml`. Model replies are cached, so CI
+  replays them without a key; changed inputs use the `ANTHROPIC_API_KEY` secret.
+
+Results, judge calibration and error analysis: [REPORT.md, section 7](REPORT.md#7-rag-on-course-materials-retrieval-answers-evals).
 
 **Cost**: one answer uses ~4–5.5K input and 20–350 output tokens: $0.0003–0.0006 with
 Haiku 5.5 ($0.10 / $0.50 per 1M tokens), about **$0.5 per 1000 questions**. Gated questions

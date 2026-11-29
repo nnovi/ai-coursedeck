@@ -1,0 +1,49 @@
+name: evals
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  rag-evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Answers and judge verdicts come from the committed cache (data/rag/index/llm.json).
+      # If a prompt, the testset or the corpus changed, the missing replies are requested
+      # from the API, which needs this repository secret (optional otherwise).
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install (CPU-only torch, no CUDA wheels)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev]"
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Unit tests
+        run: python -m pytest -q
+
+      - name: Answer evals with thresholds
+        # Deterministic metrics + calibrated LLM judge; exits 1 below evals/thresholds.toml.
+        run: python -m coursedeck.rag.eval_answers --judge --check
+
+      - name: Upload eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rag-eval-report
+          path: |
+            results/rag/answers.md
+            results/rag/answers.json

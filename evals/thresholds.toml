@@ -1,0 +1,21 @@
+# Quality gates for `python -m coursedeck.rag.eval_answers --judge --check` (CI).
+# A key is a lower bound; a key ending in `_max` is an upper bound.
+# Set a few points below the measured values of the default prompt (v2, 2026-11-16:
+# pass 0.973, answered 0.966, refused 1.0, facts 1.0, quotes 1.0, judge correct-or-partial
+# 0.973, faithfulness 1.0), so a real regression fails while one flaky answer does not.
+
+[v2]   # the default answer prompt
+pass_rate = 0.90
+answered_when_answerable = 0.90
+refused_when_unanswerable = 0.85
+fact_recall = 0.90
+forbidden_rate_max = 0.05
+quote_found = 0.95
+valid_citations = 0.95
+context_recall = 0.90
+judge_correct_or_partial = 0.90
+judge_faithfulness = 0.95
+
+[judge]  # calibration of the judge against evals/judge_labels.jsonl
+verdict_accuracy = 0.85
+claim_support_accuracy = 0.90

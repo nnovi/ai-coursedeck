@@ -2609,12 +2609,5 @@
     }
    ]
   }
- ],
- "latency": {
-  "device": "cuda",
-  "embed_p50_ms": 9,
-  "search_p50_ms": 4,
-  "rerank_p50_ms": 245,
-  "rerank_top": 30
- }
+ ]
 }

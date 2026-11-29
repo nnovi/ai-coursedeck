@@ -4,7 +4,17 @@ Every version is sent as the system prompt; the question and the numbered source
 user message (`coursedeck.rag.answer.build_user_message`). The reply follows the JSON schema
 `ANSWER_SCHEMA` in `src/coursedeck/rag/answer.py`: `answerable` plus a list of claims, each
 with source numbers and a verbatim quote. The citations and the "I don't know" text are
-rendered by code, not by the model, so they have one format for every version.
+rendered by code, not by the model, so they have one format for every version. The schema
+is part of the reply-cache key.
+
+## v3 — partial answers via `not_covered`
+- The reply schema gained `not_covered` (the part of the question the sources do not
+  answer). v2 asked to "say what is not covered, without citing anything", but every claim
+  needs sources and a quote, so the model refused the whole question instead (eval item
+  n15: final exam weight is in the sources, its date is not; v1 and v2 both answered
+  "I don't know"). v3 answers the stated part and lists the rest in `not_covered`, which
+  the code renders as "Not in the materials: ...".
+- Everything else as in v2.
 
 ## v2 — strict grounding, course runs, partial answers
 - Quotes must be verbatim (no translation, no "..."), and every number, date or name in a

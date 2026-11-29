@@ -1,4 +1,4 @@
-.PHONY: install run run-local score test ingest index eval-retrieval ask
+.PHONY: install run run-local score test ingest index eval-retrieval ask eval-answers rag
 
 install:
 	python -m venv .venv
@@ -22,6 +22,12 @@ index:        ## embed chunks (cached) and build the Qdrant collections
 
 eval-retrieval: ## recall@k / MRR of all retrieval configurations
 	python -m coursedeck.rag.eval_retrieval
+
+eval-answers: ## answer testset with every prompt, LLM judge, thresholds
+	python -m coursedeck.rag.eval_answers --judge --check
+
+rag:          ## the whole RAG part: index, retrieval eval, answer eval (= python main.py --rag)
+	python main.py --rag
 
 ask:          ## answer one question with citations: make ask Q="..."
 	python -m coursedeck.rag.answer "$(Q)"

@@ -1,4 +1,8 @@
-# CourseDeck — extraction benchmark report
+# CourseDeck — report
+
+- Part 1 (sections 1–6): extraction benchmark.
+- Part 2 ([section 7](#7-rag-on-course-materials-retrieval-answers-evals)): RAG on course
+  materials — retrieval, answers with citations, evals.
 
 Task: turn a lecture-notes PDF into a `LectureCard` (13 fields: 8 facts, 2 classifications,
 3 content lists; `src/coursedeck/schema.py`) and choose the model, prompt and settings for
@@ -197,3 +201,194 @@ I would change the decision if:
 - Stretch items: a third, cheap provider model (GPT-6 Luna), cached responses (results are
   reused by `main.py`) and a one-command regression run on the golden set
   (`python main.py --only <name> --force`).
+
+## 7. RAG on course materials: retrieval, answers, evals
+
+Everything below is reproduced by `python main.py --rag` (= `make rag`) from the committed
+caches, without a GPU or API key. Full tables: `results/rag/retrieval.md`,
+`results/rag/answers.md`; the corpus, chunking and search are described in the README.
+
+### 7.1 Setup
+
+- **Corpus**: 131 documents in four formats (PDF 43, HTML 55, PPTX 25, DOCX 8), English and
+  Ukrainian, 1121 structure-aware chunks. It contains older runs of four courses and
+  look-alike documents on purpose (12.010 Fall 2011 vs Fall 2024, 5.13 Fall 2003 vs Fall
+  2006, PE.550 IAP 2007 vs Spring 2009, RES.11-003 "X" vs "X 2.0" modules, two near-identical
+  Ukrainian lecture books on Oracle security from 2023 and 2024).
+- **Pipeline**: course/year routing to metadata filters → hybrid search (bge-m3 + BM25, RRF)
+  → bge-reranker-v2-m3 → retrieval gate → up to 2,500 tokens of sources → Claude Haiku 5.5
+  (effort low, structured output: claims with source numbers and verbatim quotes) → quote
+  check and citation rendering in code.
+- **Answer testset** (`evals/answer_testset.jsonl`, 37 questions, 15 Ukrainian): 22 plain
+  questions (facts, table rows, slide notes, cross-lingual), 11 "outdated version" traps,
+  5 "look-alike document" traps, 8 unanswerable ones (a course or run not in the corpus,
+  off-topic), 1 partially answerable. Each has key facts with accepted spellings, forbidden
+  strings (the value of the wrong run or look-alike document), relevant documents and a
+  reference answer.
+- **Answer prompts**: v1 (baseline), v2 (strict grounding, course/run rules), v3 (partial
+  answers through a `not_covered` field) — `prompts/rag/CHANGELOG.md`.
+
+### 7.2 Retrieval (15 labelled questions)
+
+| chunking, mode | R@1 | R@5 | MRR@10 | MRR@10 with filters |
+|---|---|---|---|---|
+| structure, vector | 0.80 | 0.80 | 0.83 | 0.89 |
+| structure, hybrid | 0.73 | 0.80 | 0.78 | 0.84 |
+| structure, hybrid + rerank (used) | 0.73 | 0.93 | 0.82 | 0.87 (R@5 1.00) |
+| fixed 400/50, hybrid + rerank | 0.40 | 1.00 | 0.65 | 0.71 |
+
+Chunking by structure matters most (+0.14–0.28 MRR); the reranker lifts R@3/R@5; questions
+about a course run are only solved by metadata filters, which is why the answer pipeline
+routes course numbers and years to filters. Cold latency on an RTX 4090: query embedding
+10 ms, search 5 ms, reranking 30 candidates 267 ms.
+
+### 7.3 Answers
+
+| metric (37 questions) | v1 | **v2 (default)** | v3 |
+|---|---|---|---|
+| pass (right abstention + all key facts + nothing forbidden) | 0.97 | 0.97 | 0.97 |
+| answered when answerable (29) | 0.97 | 0.97 | 0.97 |
+| "I don't know" when unanswerable (8) | 1.00 | 1.00 | 1.00 |
+| key-fact recall | 1.00 | 1.00 | 1.00 |
+| value of the wrong run / look-alike doc in the answer | 0 | 0 | 0 |
+| quotes found verbatim in the cited source | 1.00 | 1.00 | 0.96 |
+| cited documents among the relevant ones | 0.95 | 1.00 | 1.00 |
+| judge: correct / correct or partial | 0.92 / 0.97 | 0.95 / 0.97 | 0.95 / 0.97 |
+| judge: faithfulness (claims supported by their sources) | 1.00 | 1.00 | 1.00 |
+| cost per 1000 questions (Haiku 5.5) | $0.45 | $0.45 | $0.44 |
+
+- All version and look-alike traps pass for every prompt. Routing does most of this work:
+  the filter removes the other run before the model sees it. v2 and v3 also name the run in
+  the answer ("In the Fall 2024 run, ...").
+- 4 of 8 unanswerable questions are stopped by the retrieval gate without a model call. The
+  model refuses the other 4, including "TAs of 18.404J in Fall 2024", where the sources hold
+  the Fall 2020 TAs.
+- **v2 is the production default.** It has the same pass rate as v1, but it cites only
+  relevant documents and names the run. v3 fixes nothing measurable (the one question it
+  targets fails at retrieval, see E1 in 7.5) and adds two kinds of noise (E3).
+- **Cost:** ~4–4.5K input and ~200 output tokens per answer, **$0.45 per 1000 questions**.
+  The judge adds $0.15 per 1000 answers. Embeddings and reranking run locally.
+- **Limits of the testset:** it is small, and the system is near its ceiling on it. The
+  numbers show that the traps are handled; they are not a precise accuracy. More partial
+  and multi-part questions are the most useful additions (E1).
+
+### 7.4 LLM judge and its calibration
+
+The judge (Haiku 5.5, `prompts/judge/`) gives a verdict (correct / partial / incorrect)
+for each answered question and `supported` for each claim. Refusals are scored by rule.
+
+**Labels.** 104 items (`evals/labeling/items.jsonl`):
+- every answered question of the three prompt versions (84);
+- 20 *control* answers with a planted error (`evals/labeling/perturbations.jsonl`): a value
+  of another run, a look-alike document, an unsupported detail, a missing key fact, an
+  answer to an unanswerable question.
+
+The real answers are almost all correct, so without the controls a judge that always says
+"correct" would look perfect. Items are shuffled under opaque ids, so labellers cannot tell
+real from planted answers. Labelling followed `evals/LABELING.md`:
+
+1. Two independent blind passes by models stronger than the judge: Claude Sonnet 5.5
+   (effort high, through the API) and Claude Opus 5.5 (a separate agent that saw only the
+   guide and the blind items).
+2. They agreed on 103/104 items. Opus matched all 20 planted errors, Sonnet 19. The one
+   disagreement (two of five languages named: partial or incorrect?) went to a third,
+   adjudicating pass, which chose partial and proposed a rule that was added to the guide.
+3. The passes also found a mistake in the testset: r13's reference named one lecture on
+   Big-O while the schedule has two. The reference and the retrieval label were fixed.
+4. A person reviewed 39 labels in `evals/labeling/REVIEW.md`: all non-correct,
+   adjudicated and judge-disputed labels plus a random sample of 15 correct ones. All 39
+   were accepted unchanged. `human_reviewed` in `evals/judge_labels.jsonl` marks them.
+
+The other 65 labels (all "correct", on which both passes agreed) are model labels that no
+person checked. The human-reviewed subset is therefore reported separately below.
+
+**Calibration** (judge vs labels, 104 items, 147 claims):
+
+| judge prompt | verdict accuracy | Cohen's κ | claim support accuracy | planted errors caught | disagreements |
+|---|---|---|---|---|---|
+| v1 | 0.913 | 0.77 | 1.00 | 18/20 | 7 too strict, 2 too lenient |
+| v2 | 0.942 | 0.84 | 1.00 | 20/20 | 6 too strict |
+| **v3** | **0.962** | **0.89** | 1.00 | 20/20 | 4 too strict |
+
+On the 39 human-reviewed labels alone, judge v3 has verdict accuracy 0.897, κ 0.84 and
+claim support accuracy 1.00. This is lower than on all 104 labels because the review set
+holds the hard cases on purpose: all 20 planted errors, the adjudicated item and all 4
+items the judge disputes.
+
+- **v1** treated every detail of the reference answer as required and called a half-wrong
+  answer partial.
+- **v2** separates key facts from context, and any wrong key fact makes the answer
+  incorrect.
+- **v3** states that omitted context never lowers the verdict.
+
+The remaining 4 disagreements are borderline: "each problem set is 25%" without saying there
+are three of them. They are in the review sheet. Iterating on the same labels risks fitting
+the judge to them, so I stopped at v3. Claim-level support and the planted errors never
+changed across the iterations.
+
+### 7.5 Errors
+
+**E1. Multi-part question: retrieval miss → refusal** (n15, "How much is the final exam
+worth in 18.404J, and on what date is it held?").
+- **What happened:** the syllabus chunk with "final exam (25% of grade)" is not among the 8
+  retrieved chunks, because the two-part query matches lecture slides better. Seeing no
+  weight in the sources, all three prompts refuse. It is the one failing question.
+- **Fix:** split multi-part questions into sub-queries and merge their candidates.
+
+**E2. The retrieval gate refused an answerable question** (n02, "How was 12.010 graded in
+Fall 2011?", found during the eval).
+- **What happened:** the reranker scored the grading table 0.008–0.023, below the 0.05
+  gate, so the system said "I don't know" without asking the model. Cross-encoder scores are
+  low for table chunks, and under a course filter every candidate is from that course anyway.
+- **Fix (applied):** the gate applies only to unfiltered searches.
+
+**E3. A prompt rule that the schema could not express** (v2 → v3).
+- **What happened:** v2 asked to "say what is not covered, without citing anything", but
+  the schema requires a quote for each claim, so on n15 the model refused the whole
+  question. v3 added a `not_covered` field and then misused it:
+  - on n01 it reported a gap that does not exist ("the sources do not state the weighting
+    beyond the problem sets and the project", although 3 × 25% + 25% = 100%);
+  - on n09 it quoted the source's header (section path) instead of its text, which the quote
+    check flagged.
+- **Decision:** v2 stays the default.
+
+**E4. Brittle deterministic matching, found by the labelling passes.** Two "failures" were
+testset problems:
+- a Ukrainian inflection: the answer said "комплексну науку", the key fact was "комплексна
+  наука";
+- an incomplete reference (r13).
+
+Key facts now use stems ("комплексн"), and the judge covers paraphrases. Cited-document
+precision is 0.95 for v1 only because it cites the course calendar, which is relevant but
+not in the labelled list.
+
+**E5. Judge miscalibration.** See 7.4: v1 was too strict on reference details and too
+lenient on one wrong key fact. Both were fixed in the judge prompt, not in the labels.
+
+### 7.6 CI
+
+`.github/workflows/evals.yml` runs on every push and pull request:
+1. ruff and the unit tests;
+2. `python -m coursedeck.rag.eval_answers --judge --check`, which exits 1 when a metric of
+   the default prompt or of the judge calibration falls below `evals/thresholds.toml`.
+
+The thresholds sit a few points below the measured values: pass ≥ 0.90, refusals ≥ 0.85,
+quotes ≥ 0.95, forbidden ≤ 0.05, judge faithfulness ≥ 0.95, judge verdict accuracy ≥ 0.85.
+
+Replies of the answer model and the judge are cached by the hash of model, settings,
+prompt, schema and input (`data/rag/index/llm.json`), and so are embeddings and rerank
+scores. An unchanged pipeline therefore replays in CI for free. A change to a prompt, the
+testset or the corpus requests only the missing replies, through the `ANTHROPIC_API_KEY`
+repository secret.
+
+### 7.7 Next improvements
+
+1. Multi-query retrieval for multi-part questions (E1), and more partial and multi-part
+   questions in the testset.
+2. Pass the testset's key facts to the judge explicitly instead of letting it infer them
+   from the reference. This is the source of all remaining judge disagreements.
+3. Human review of the remaining 65 labels, then recalibration. Grow the label set with a held-out
+   part before changing the judge prompt again.
+4. A held-out split of the testset for prompt changes: v2 and v3 were written while looking
+   at these questions.
+5. Prune stale entries from the reply cache when prompts change.

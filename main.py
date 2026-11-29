@@ -5,6 +5,8 @@
     python main.py --score-only    # only recompute metrics from results/runs/
     python main.py --only NAME ... # a subset; --force reruns even if results exist
     python main.py --dry-run       # show what would run
+    python main.py --rag           # RAG part: index, retrieval eval, answer eval + judge,
+                                   # quality thresholds (same as `make rag`)
 
 Experiments are defined in configs/experiments.toml. Results are reused when
 results/runs/<name>/summary.json exists, so re-running is free; the comparison table is
@@ -77,9 +79,13 @@ def main() -> None:
     ap.add_argument("--force", action="store_true", help="rerun experiments with results")
     ap.add_argument("--score-only", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--rag", action="store_true",
+                    help="run the RAG pipeline and its evals instead of the extraction benchmark")
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     load_dotenv()
+    if args.rag:
+        sys.exit(run_rag())
 
     experiments = load_experiments(args.config)
     if args.only:
@@ -117,6 +123,22 @@ def main() -> None:
     print()
     print(md)
     print(f"written to {COMPARISON}")
+
+
+def run_rag() -> int:
+    """Index (from cached embeddings), retrieval eval, answer eval with the LLM judge and
+    the thresholds of evals/thresholds.toml. Uses the committed caches, so on a fresh clone
+    it needs neither a GPU nor an API key."""
+    import subprocess
+
+    steps = [["coursedeck.rag.index", "build"], ["coursedeck.rag.eval_retrieval"],
+             ["coursedeck.rag.eval_answers", "--judge", "--check"]]
+    for step in steps:
+        print(f"\n$ python -m {' '.join(step)}", flush=True)
+        code = subprocess.call([sys.executable, "-m", *step])
+        if code:
+            return code
+    return 0
 
 
 if __name__ == "__main__":
