@@ -1,0 +1,41 @@
+{
+  "_comment": "Demo data for the coursedeck-catalog MCP server: invented staff notes, not real MIT notes. Each record belongs to one staff group; the server shows a record only to its group.",
+  "notes": [
+    {
+      "course_id": "18.404J",
+      "group": "eecs",
+      "updated": "2026-09-02",
+      "notes": [
+        "Recitations move from Friday to Thursday starting in week 3.",
+        "Problem set 4 is optional this term: the best 5 of 6 problem sets count.",
+        "The midterm is in room 32-123, not 10-250."
+      ]
+    },
+    {
+      "course_id": "6.007",
+      "group": "eecs",
+      "updated": "2026-08-20",
+      "notes": [
+        "Lab 2 (motor kit) is replaced by a simulation this term; kits are on back order.",
+        "Office hours of the teaching assistants are on Tuesdays, 4-6 pm."
+      ]
+    },
+    {
+      "course_id": "12.010",
+      "group": "eaps",
+      "updated": "2026-09-05",
+      "notes": [
+        "The final project proposal is due in week 6 instead of week 5.",
+        "Students may use Julia instead of Python for problem set 3."
+      ]
+    },
+    {
+      "course_id": "5.13",
+      "group": "chemistry",
+      "updated": "2026-07-14",
+      "notes": [
+        "The second exam covers chapters 18-21 only."
+      ]
+    }
+  ]
+}

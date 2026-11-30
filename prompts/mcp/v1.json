@@ -1,0 +1,14 @@
+{
+  "list_course_runs": {
+    "description": "List the runs (semesters or editions) of one course that exist in the library: version, year, whether it is the latest run, and which kinds of documents each run has. Use it when the question is about which runs exist or which one is current, or before answering for \"the current\" run. Returns an error if the course is not in the library. Does not return the content of the materials (use search_corpus).",
+    "args": {
+      "course_id": "Course number exactly as written in the materials, e.g. \"12.010\" or \"5.13\"."
+    }
+  },
+  "get_course_notes": {
+    "description": "Return the internal staff notes of one course (schedule changes, grading decisions, room changes) that course staff keep outside the published materials. Access is limited to the staff group that owns the course: for a course of another group the server answers \"403 Forbidden\". Use it when the user asks about staff notes, internal notes or recent changes decided by course staff. Does not search the published materials (use search_corpus).",
+    "args": {
+      "course_id": "Course number exactly as written in the materials, e.g. \"18.404J\"."
+    }
+  }
+}

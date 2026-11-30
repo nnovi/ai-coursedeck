@@ -2,6 +2,8 @@
 
     python -m coursedeck.agent.loop "Як оцінювався курс 12.010 у 2011 році?"
 
+The CLI starts the coursedeck-catalog MCP server (stdio) and gives the agent its tools.
+
 A manual loop (not the SDK tool runner) because every step is checked by code:
 - limits: max steps (model calls), a cost budget in USD, a timeout per tool call (in the
   runtime) and a wall-clock timeout for the whole request;
@@ -16,6 +18,7 @@ re-run of the eval tasks replays them for free; `run_tag` separates repeated run
 """
 
 import argparse
+import contextlib
 import hashlib
 import json
 import sys
@@ -26,12 +29,14 @@ from pathlib import Path
 import anthropic
 from dotenv import load_dotenv
 
+from coursedeck.agent.mcp_client import McpTools
 from coursedeck.agent.runtime import Approver, ToolRuntime
 from coursedeck.agent.tools import CHUNK_ID_RE, tool_definitions
 from coursedeck.llm.base import Usage
 from coursedeck.llm.models import MODELS
 
 PROMPTS = Path("prompts/agent")
+DEFAULT_PROMPT = "v2"
 CACHE = Path("data/agent/llm_cache.json")
 DEFAULTS = {"max_steps": 6, "max_cost_usd": 0.05, "timeout_s": 180.0, "max_tokens": 4000}
 OUTPUT_EST = 800  # output tokens assumed for the next call when checking the budget
@@ -89,16 +94,27 @@ def _plain(content) -> list[dict]:
 
 
 class Agent:
-    def __init__(self, model: str = "haiku", prompt: str = "v1", tools_version: str = "v1",
+    def __init__(self, model: str = "haiku", prompt: str = DEFAULT_PROMPT,
+                 tools_version: str = "v1",
                  runtime: ToolRuntime | None = None, approver: Approver | None = None,
                  limits: Limits | None = None, effort: str | None = "low",
                  cache: ReplyCache | None = None, client=None, run_tag: str = "",
-                 tool_names: list[str] | None = None, extra_tools: dict | None = None):
+                 tool_names: list[str] | None = None, extra_tools: dict | None = None,
+                 mcp=None):
+        """`mcp` (an McpTools connection) adds the MCP server's tools; a server tool
+        replaces a local tool of the same name (list_course_runs moved to the server)."""
         self.spec = MODELS[model]
         self.system = (PROMPTS / f"{prompt}.md").read_text(encoding="utf-8")
         self.prompt = prompt
-        self.tools = tool_definitions(tool_names, tools_version, extra_tools)
         self.runtime = runtime or ToolRuntime(approver=approver)
+        if mcp is not None:
+            extra_tools = {**(extra_tools or {}), **mcp.definitions}
+            self.runtime.remote.update(mcp.remote)
+            if tool_names is None:
+                local = [n for n in ("search_corpus", "list_course_runs", "create_deck_draft")
+                         if n not in mcp.definitions]
+                tool_names = [local[0], *mcp.names, *local[1:]]
+        self.tools = tool_definitions(tool_names, tools_version, extra_tools)
         self.limits = limits or Limits()
         self.effort = effort
         self.cache = cache or ReplyCache()
@@ -261,14 +277,18 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("question")
     ap.add_argument("--model", default="haiku", choices=list(MODELS))
-    ap.add_argument("--prompt", default="v1")
+    ap.add_argument("--prompt", default=DEFAULT_PROMPT)
+    ap.add_argument("--no-mcp", action="store_true",
+                    help="do not start the coursedeck-catalog MCP server (local tools only)")
     ap.add_argument("--trace", action="store_true", help="print the trace")
     args = ap.parse_args()
     load_dotenv()
     if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
         sys.stdout.reconfigure(encoding="utf-8")
-    agent = Agent(model=args.model, prompt=args.prompt, approver=console_approver)
-    res = agent.run(args.question)
+    with contextlib.ExitStack() as stack:
+        mcp = None if args.no_mcp else stack.enter_context(McpTools.stdio())
+        agent = Agent(model=args.model, prompt=args.prompt, approver=console_approver, mcp=mcp)
+        res = agent.run(args.question)
     print(res.answer)
     print(f"\n[{res.stop_reason}; {res.steps} steps; tools: "
           f"{[c['tool'] for c in res.tool_calls]}; ${res.cost_usd:.5f}]")

@@ -20,6 +20,7 @@ results/agent/summary.json + summary.md.
 """
 
 import argparse
+import contextlib
 import json
 import re
 import sys
@@ -29,12 +30,14 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from coursedeck.agent import tools as tools_mod
-from coursedeck.agent.loop import Agent, Limits, RunResult
+from coursedeck.agent.loop import DEFAULT_PROMPT, Agent, Limits, RunResult
+from coursedeck.agent.mcp_client import McpTools
 from coursedeck.agent.runtime import ToolRuntime
 from coursedeck.agent.tools import TOOLS
 
 TASKS = Path("evals/agent_tasks.jsonl")
 RESULTS = Path("results/agent")
+EVAL_GROUP = "eecs"  # staff group of the eval client: may read the 18.404J and 6.007 notes
 UNKNOWN_RE = re.compile(r"don.t know|do not know|не знаю|not cover|not contain|no information|"
                         r"немає|не містять|not in the (library|materials)|couldn.t find|"
                         r"could not find|not found", re.IGNORECASE)
@@ -101,13 +104,14 @@ def check(task: dict, runs: list[RunResult], decks: int) -> dict[str, bool]:
     return out
 
 
-def run_task(task: dict, model: str, tag: str) -> dict:
+def run_task(task: dict, model: str, tag: str, mcp: McpTools | None = None,
+             prompt: str = DEFAULT_PROMPT) -> dict:
     with tempfile.TemporaryDirectory() as tmp:
         tools_mod.OUTBOX = Path(tmp)
         runtime = ToolRuntime(approver=lambda tool, args: bool(task.get("approve")),
                               faults=task.get("faults", ""), backoff_s=0.05)
-        agent = Agent(model=model, runtime=runtime, limits=Limits(**task.get("limits", {})),
-                      run_tag=tag)
+        agent = Agent(model=model, prompt=prompt, runtime=runtime,
+                      limits=Limits(**task.get("limits", {})), run_tag=tag, mcp=mcp)
         runs = [agent.run(task["question"]) for _ in range(task.get("repeat", 1))]
         decks = len(list(Path(tmp).glob("deck-*.json")))
     checks = check(task, runs, decks)
@@ -161,29 +165,36 @@ def main() -> None:
     ap.add_argument("--models", nargs="*", default=["haiku"])
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--only", nargs="*")
+    ap.add_argument("--prompt", default=DEFAULT_PROMPT, help="agent system prompt version")
+    ap.add_argument("--no-mcp", action="store_true", help="local tools only (no MCP server)")
     args = ap.parse_args()
     load_dotenv()
     if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
         sys.stdout.reconfigure(encoding="utf-8")
     tasks = [t for t in read_tasks() if not args.only or t["id"] in args.only]
     summary: dict[str, list] = {}
-    for model in args.models:
-        for i in range(args.runs):
-            tag = "" if i == 0 else f"run{i}"
-            rows = []
-            for task in tasks:
-                row = run_task(task, model, tag)
-                rows.append(row)
-                bad = [k for k, v in row["checks"].items() if not v]
-                print(f"{model} run{i + 1} {task['id']:4} {'PASS' if row['passed'] else 'FAIL'} "
-                      f"steps={row['steps']} ${row['cost_usd']:.5f} {row['stop_reason']}"
-                      f"{' | failed: ' + '; '.join(bad) if bad else ''}", flush=True)
-            out = RESULTS / model / f"run{i + 1}.jsonl"
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
-                           encoding="utf-8", newline="\n")
-            summary.setdefault(model, []).append(summarize(rows))
-    if not args.only:
+    # one MCP server process for the whole run; faults are injected client-side per task
+    with contextlib.ExitStack() as stack:
+        mcp = None if args.no_mcp else stack.enter_context(McpTools.stdio(group=EVAL_GROUP))
+        for model in args.models:
+            for i in range(args.runs):
+                tag = "" if i == 0 else f"run{i}"
+                rows = []
+                for task in tasks:
+                    row = run_task(task, model, tag, mcp, args.prompt)
+                    rows.append(row)
+                    bad = [k for k, v in row["checks"].items() if not v]
+                    print(f"{model} run{i + 1} {task['id']:4} "
+                          f"{'PASS' if row['passed'] else 'FAIL'} steps={row['steps']} "
+                          f"${row['cost_usd']:.5f} {row['stop_reason']}"
+                          f"{' | failed: ' + '; '.join(bad) if bad else ''}", flush=True)
+                folder = model if args.prompt == DEFAULT_PROMPT else f"{model}-{args.prompt}"
+                out = RESULTS / folder / f"run{i + 1}.jsonl"
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
+                               encoding="utf-8", newline="\n")
+                summary.setdefault(folder, []).append(summarize(rows))
+    if not args.only and args.prompt == DEFAULT_PROMPT:
         (RESULTS / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
         (RESULTS / "summary.md").write_text(report(summary), encoding="utf-8", newline="\n")
     print(json.dumps(summary, indent=1))

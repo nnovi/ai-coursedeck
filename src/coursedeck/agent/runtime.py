@@ -23,6 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from dataclasses import dataclass, field
 
+import jsonschema
 from pydantic import ValidationError
 
 from coursedeck.agent.tools import TOOLS, ToolError, ToolSpec
@@ -71,6 +72,24 @@ def break_schema(obj):
 
 
 @dataclass
+class RemoteTool:
+    """A tool executed elsewhere (an MCP server). Its argument and result schemas are the
+    server's JSON schemas; the runtime checks both, so a changed response format is caught
+    here even though the code has no Pydantic model for it."""
+    call: Callable[[dict], dict]
+    input_schema: dict
+    output_schema: dict | None = None
+    read_only: bool = False  # only read-only remote tools are retried; others need approval
+    timeout_s: float = 30.0
+
+
+def _schema_errors(instance, schema: dict, root: str) -> list[str]:
+    errors = jsonschema.Draft202012Validator(schema).iter_errors(instance)
+    return sorted({(".".join(map(str, e.absolute_path)) or root) + ": " + e.message
+                   for e in errors})
+
+
+@dataclass
 class Outcome:
     content: str
     is_error: bool
@@ -82,9 +101,9 @@ class ToolRuntime:
     def __init__(self, approver: Approver | None = None, faults: str | None = None,
                  max_retries: int = 2, backoff_s: float = 1.0,
                  specs: dict[str, ToolSpec] | None = None,
-                 remote: dict[str, Callable[[dict], dict]] | None = None):
-        """`remote` maps tool names to callables executed elsewhere (MCP), already
-        validated by their server; they get the same timeout/retry/fault handling."""
+                 remote: dict[str, RemoteTool] | None = None):
+        """`remote` maps tool names to tools executed elsewhere (MCP); they get the same
+        validation, confirmation, timeout, retry and fault handling as local tools."""
         self.approver = approver or (lambda tool, args: False)  # deny unless wired up
         self.faults = parse_faults(faults if faults is not None else os.environ.get("FAULTS"))
         self.max_retries, self.backoff_s = max_retries, backoff_s
@@ -121,7 +140,7 @@ class ToolRuntime:
 
     def execute(self, name: str, raw_args: dict) -> Outcome:
         events: list[dict] = []
-        spec = self.specs.get(name)
+        spec = None if name in self.remote else self.specs.get(name)  # remote wins
         if spec is None and name not in self.remote:
             return Outcome(f"Unknown tool {name!r}. Available: "
                            f"{', '.join([*self.specs, *self.remote])}.", True,
@@ -139,10 +158,18 @@ class ToolRuntime:
             payload = args.model_dump()
             run, timeout_s = (lambda: spec.handler(args)), spec.timeout_s
             side_effect, safe = spec.side_effect, spec.safe_to_retry
-        else:
+        else:  # remote tool: validate against the server's schema before sending
+            tool = self.remote[name]
+            problems = _schema_errors(raw_args, tool.input_schema, "arguments")
+            if problems:
+                msg = "; ".join(problems)
+                events.append({"event": "invalid_arguments", "tool": name, "error": msg})
+                return Outcome(f"Invalid arguments for {name}: {msg}. Fix them and call "
+                               "again, or ask the user for the missing information.", True,
+                               events)
             payload = raw_args
-            run, timeout_s = (lambda: self.remote[name](raw_args)), 30.0
-            side_effect, safe = False, True
+            run, timeout_s = (lambda: tool.call(raw_args)), tool.timeout_s
+            side_effect, safe = not tool.read_only, tool.read_only
 
         if side_effect:
             approved = bool(self.approver(name, payload))
@@ -182,16 +209,21 @@ class ToolRuntime:
                                f"({type(e).__name__}). Tell the user it is unavailable.", True,
                                events)
 
-        if spec is not None:  # check the response format before the model sees it
+        # check the response format before the model sees it
+        fields: list[str] = []
+        if spec is not None:
             try:
                 data = spec.result_model.model_validate(result).model_dump()
             except ValidationError as e:
-                fields = sorted({".".join(map(str, err["loc"])) for err in e.errors()})[:5]
-                events.append({"event": "schema_error", "tool": name, "fields": fields})
-                return Outcome(f"{name} returned data in an unexpected format (problem with "
-                               f"fields: {', '.join(fields)}). Tell the user the service is "
-                               "unavailable now; do not guess its content.", True, events)
+                fields = sorted({".".join(map(str, err["loc"])) for err in e.errors()})
         else:
-            data = result
+            data, schema = result, self.remote[name].output_schema
+            if schema:
+                fields = _schema_errors(result, schema, "result")
+        if fields:
+            events.append({"event": "schema_error", "tool": name, "fields": fields[:5]})
+            return Outcome(f"{name} returned data in an unexpected format (problem with "
+                           f"fields: {', '.join(fields[:5])}). Tell the user the service is "
+                           "unavailable now; do not guess its content.", True, events)
         events.append({"event": "tool_ok", "tool": name, "attempts": attempt})
         return Outcome(json.dumps(data, ensure_ascii=False), False, events, data)

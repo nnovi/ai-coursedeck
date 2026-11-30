@@ -194,7 +194,7 @@ def tool_definitions(names: list[str] | None = None, version: str = "v1",
     """Anthropic tool definitions. `extra` maps a name to a ready definition (MCP tools)."""
     texts = json.loads((TOOL_PROMPTS / f"{version}.json").read_text(encoding="utf-8"))
     out = []
-    for name in names or list(TOOLS):
+    for name in names if names is not None else list(TOOLS):
         if extra and name in extra:
             out.append(extra[name])
             continue

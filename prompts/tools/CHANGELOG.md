@@ -11,3 +11,6 @@ arguments are Pydantic models in `src/coursedeck/agent/tools.py`;
 - `create_deck_draft` (course_id, title, slides with chunk-id sources): saves a draft; the
   description says it needs the user's confirmation and that a repeated identical call is
   stored once.
+
+`list_course_runs` is served by the MCP server since step 2 (`prompts/mcp/v1.json`). The local
+tool and its description here are used only with `--no-mcp`.

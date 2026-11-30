@@ -1,0 +1,845 @@
+{
+ "1.212J": {
+  "course_title": "An Introduction to Intelligent Transportation Systems",
+  "runs": [
+   {
+    "version": "Spring 2005",
+    "year": 2005,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "10.37": {
+  "course_title": "Chemical and Biological Reaction Engineering",
+  "runs": [
+   {
+    "version": "Spring 2007",
+    "year": 2007,
+    "is_latest": true,
+    "document_kinds": [
+     "course_home",
+     "lecture_notes",
+     "syllabus"
+    ]
+   }
+  ]
+ },
+ "12.010": {
+  "course_title": "Computational Methods of Scientific Programming",
+  "runs": [
+   {
+    "version": "Fall 2011",
+    "year": 2011,
+    "is_latest": false,
+    "document_kinds": [
+     "calendar",
+     "course_home",
+     "syllabus"
+    ]
+   },
+   {
+    "version": "Fall 2024",
+    "year": 2024,
+    "is_latest": true,
+    "document_kinds": [
+     "calendar",
+     "course_home",
+     "lecture_slides",
+     "syllabus"
+    ]
+   }
+  ]
+ },
+ "12.864": {
+  "course_title": "Inference from Data and Models",
+  "runs": [
+   {
+    "version": "Spring 2005",
+    "year": 2005,
+    "is_latest": true,
+    "document_kinds": [
+     "calendar",
+     "course_home",
+     "lecture_notes",
+     "syllabus"
+    ]
+   }
+  ]
+ },
+ "13324134": {
+  "course_title": "Педагогіка здоров'я: матеріали навчальної дисципліни (бакалаври)",
+  "runs": [
+   {
+    "version": "2019-12-31",
+    "year": 2019,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "13370817": {
+  "course_title": "Лекція \"Наука, університет та вибір факультету\"",
+  "runs": [
+   {
+    "version": "1921-12-12",
+    "year": 1921,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_text"
+    ]
+   }
+  ]
+ },
+ "13952149": {
+  "course_title": "Лекція «Про здоров'я та хворобу» (1921)",
+  "runs": [
+   {
+    "version": "2024-08-18",
+    "year": 2024,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_text"
+    ]
+   }
+  ]
+ },
+ "14171838": {
+  "course_title": "Лекція «Про лікаря, хворого та успіхи медицини» (1921)",
+  "runs": [
+   {
+    "version": "2024-09-15",
+    "year": 2024,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_text"
+    ]
+   }
+  ]
+ },
+ "14634123": {
+  "course_title": "СХЕМОКОНСПЕКТ ЛЕКЦІЙ з навчальної дисципліни «Технології DEVOPS»",
+  "runs": [
+   {
+    "version": "2024-02-21",
+    "year": 2024,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_slides"
+    ]
+   }
+  ]
+ },
+ "14634148": {
+  "course_title": "Схемоконспект лекцій з навчальної дисципліни «Захист інформації в розподілених системах»",
+  "runs": [
+   {
+    "version": "2024-06-26",
+    "year": 2024,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_slides"
+    ]
+   }
+  ]
+ },
+ "14634174": {
+  "course_title": "СХЕМОКОНСПЕКТ ЛЕКЦІЙ з навчальної дисципліни «Безпека та захист операційних систем»",
+  "runs": [
+   {
+    "version": "2024-02-21",
+    "year": 2024,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_slides"
+    ]
+   }
+  ]
+ },
+ "14634397": {
+  "course_title": "СХЕМОКОНСПЕКТ ЛЕКЦІЙ з навчальної дисципліни «ЗАХИСТ РОЗПОДІЛЕНИХ БАЗ ДАНИХ ТА ІНФОРМАЦІЙНИХ СИСТЕМ»",
+  "runs": [
+   {
+    "version": "2024-02-21",
+    "year": 2024,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_slides"
+    ]
+   }
+  ]
+ },
+ "14789628": {
+  "course_title": "Ентомологія: курс лекцій",
+  "runs": [
+   {
+    "version": "2019",
+    "year": 2019,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "15370436": {
+  "course_title": "Structural, physical and chemical properties of amino acids - a Year 1 undergraduate self-paced workbook",
+  "runs": [
+   {
+    "version": "2024-11-13",
+    "year": 2024,
+    "is_latest": true,
+    "document_kinds": [
+     "workbook"
+    ]
+   }
+  ]
+ },
+ "16929475": {
+  "course_title": "Матеріали навчальної дисципліни «Педагогіка здоров'я» («магістри»)",
+  "runs": [
+   {
+    "version": "2021-12-31",
+    "year": 2021,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_slides"
+    ]
+   }
+  ]
+ },
+ "17442931": {
+  "course_title": "Екологія ґрунтових тварин. Конспект лекцій. Частина 1",
+  "runs": [
+   {
+    "version": "2025-05-09",
+    "year": 2025,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "17459347": {
+  "course_title": "Загальна паразитологія. Конспект лекцій",
+  "runs": [
+   {
+    "version": "2025-10-27",
+    "year": 2025,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "18.310": {
+  "course_title": "Principles of Discrete Applied Mathematics",
+  "runs": [
+   {
+    "version": "Fall 2013",
+    "year": 2013,
+    "is_latest": true,
+    "document_kinds": [
+     "calendar",
+     "course_home",
+     "lecture_notes",
+     "syllabus"
+    ]
+   }
+  ]
+ },
+ "18.404J": {
+  "course_title": "Theory of Computation",
+  "runs": [
+   {
+    "version": "Fall 2020",
+    "year": 2020,
+    "is_latest": true,
+    "document_kinds": [
+     "calendar",
+     "course_home",
+     "lecture_slides",
+     "syllabus"
+    ]
+   }
+  ]
+ },
+ "18.435J": {
+  "course_title": "Quantum Computation",
+  "runs": [
+   {
+    "version": "Fall 2003",
+    "year": 2003,
+    "is_latest": true,
+    "document_kinds": [
+     "calendar",
+     "course_home",
+     "lecture_notes",
+     "syllabus"
+    ]
+   }
+  ]
+ },
+ "19944360": {
+  "course_title": "Lecture slides for the course \"Open-source energy system modelling\"",
+  "runs": [
+   {
+    "version": "2026-05-01",
+    "year": 2026,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_slides"
+    ]
+   }
+  ]
+ },
+ "2.001": {
+  "course_title": "Mechanics & Materials I",
+  "runs": [
+   {
+    "version": "Fall 2006",
+    "year": 2006,
+    "is_latest": true,
+    "document_kinds": [
+     "course_home",
+     "lecture_notes",
+     "syllabus"
+    ]
+   }
+  ]
+ },
+ "2.20": {
+  "course_title": "Marine Hydrodynamics (13.021)",
+  "runs": [
+   {
+    "version": "Spring 2005",
+    "year": 2005,
+    "is_latest": true,
+    "document_kinds": [
+     "calendar",
+     "course_home",
+     "lecture_notes",
+     "syllabus"
+    ]
+   }
+  ]
+ },
+ "20.180": {
+  "course_title": "Biological Engineering Programming",
+  "runs": [
+   {
+    "version": "Spring 2006",
+    "year": 2006,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "20835946": {
+  "course_title": "Lecture Notes on Historical Development of Christian Theology",
+  "runs": [
+   {
+    "version": "2026-06-24",
+    "year": 2026,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "21074760": {
+  "course_title": "Лекція 2. Словник маркетолога",
+  "runs": [
+   {
+    "version": "2026",
+    "year": 2026,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_slides"
+    ]
+   }
+  ]
+ },
+ "21157343": {
+  "course_title": "Лекція 4. Класичний маркетинг: концепції і моделі",
+  "runs": [
+   {
+    "version": "2026",
+    "year": 2026,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_slides"
+    ]
+   }
+  ]
+ },
+ "21332548": {
+  "course_title": "Лекція 5. Маркетинг на рівні підприємства",
+  "runs": [
+   {
+    "version": "2026",
+    "year": 2026,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_slides"
+    ]
+   }
+  ]
+ },
+ "21952908": {
+  "course_title": "Лекція 6. Маркетинг у контексті соціального розвитку",
+  "runs": [
+   {
+    "version": "2026",
+    "year": 2026,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_slides"
+    ]
+   }
+  ]
+ },
+ "21A.219": {
+  "course_title": "Law and Society",
+  "runs": [
+   {
+    "version": "Spring 2003",
+    "year": 2003,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "21G.031J": {
+  "course_title": "Topics in the Avant-Garde in Literature and Cinema",
+  "runs": [
+   {
+    "version": "Spring 2003",
+    "year": 2003,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "21G.228": {
+  "course_title": "Advanced Workshop in Writing for Social Sciences and Architecture (ELS)",
+  "runs": [
+   {
+    "version": "Spring 2007",
+    "year": 2007,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "21H.343J": {
+  "course_title": "Making Books: The Renaissance and Today",
+  "runs": [
+   {
+    "version": "Spring 2016",
+    "year": 2016,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_slides"
+    ]
+   }
+  ]
+ },
+ "21L.315": {
+  "course_title": "Prizewinners",
+  "runs": [
+   {
+    "version": "Spring 2007",
+    "year": 2007,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "21L.995": {
+  "course_title": "Special Topics in Literature: Milton's \"Paradise Lost\"",
+  "runs": [
+   {
+    "version": "January IAP 2008",
+    "year": 2008,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "21M.235": {
+  "course_title": "Monteverdi to Mozart: 1600-1800",
+  "runs": [
+   {
+    "version": "Fall 2013",
+    "year": 2013,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "22.105": {
+  "course_title": "Electromagnetic Interactions",
+  "runs": [
+   {
+    "version": "Fall 2005",
+    "year": 2005,
+    "is_latest": true,
+    "document_kinds": [
+     "course_home",
+     "lecture_notes",
+     "syllabus"
+    ]
+   }
+  ]
+ },
+ "22272798": {
+  "course_title": "ТЕКСТИ ЛЕКЦІЙ до навчальної дисципліни «Кар'єрне консультування та коучинг в профорієнтації»    для здобувачів вищої освіти спеціальності А1 Освітні науки другого (магістерського) рівня вищої освіти освітньо-професійної програми 2.А1.00.02 «Освітній дизайн і коучинг в освіті дорослих»",
+  "runs": [
+   {
+    "version": "2026-09-03",
+    "year": 2026,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "23470007": {
+  "course_title": "Філософія освіти. Курс лекцій",
+  "runs": [
+   {
+    "version": "2026-10-19",
+    "year": 2026,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "24.244": {
+  "course_title": "Modal Logic",
+  "runs": [
+   {
+    "version": "Spring 2015",
+    "year": 2015,
+    "is_latest": true,
+    "document_kinds": [
+     "course_home",
+     "lecture_notes",
+     "syllabus"
+    ]
+   }
+  ]
+ },
+ "3.15": {
+  "course_title": "Electrical, Optical & Magnetic Materials and Devices",
+  "runs": [
+   {
+    "version": "Fall 2006",
+    "year": 2006,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "3.986": {
+  "course_title": "The Human Past: Introduction to Archaeology",
+  "runs": [
+   {
+    "version": "Fall 2006",
+    "year": 2006,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "3366923": {
+  "course_title": "Artefacts (Example Course Material) for Data Structures and Algorithms course",
+  "runs": [
+   {
+    "version": "2019-08-08",
+    "year": 2019,
+    "is_latest": true,
+    "document_kinds": [
+     "schedule"
+    ]
+   }
+  ]
+ },
+ "4.645": {
+  "course_title": "Selected Topics in Architecture: Architecture from 1750 to the Present",
+  "runs": [
+   {
+    "version": "Fall 2004",
+    "year": 2004,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "5.069": {
+  "course_title": "Crystal Structure Analysis",
+  "runs": [
+   {
+    "version": "Spring 2010",
+    "year": 2010,
+    "is_latest": true,
+    "document_kinds": [
+     "calendar",
+     "course_home",
+     "lecture_slides",
+     "syllabus"
+    ]
+   }
+  ]
+ },
+ "5.13": {
+  "course_title": "Organic Chemistry II",
+  "runs": [
+   {
+    "version": "Fall 2003",
+    "year": 2003,
+    "is_latest": false,
+    "document_kinds": [
+     "calendar",
+     "course_home",
+     "syllabus"
+    ]
+   },
+   {
+    "version": "Fall 2006",
+    "year": 2006,
+    "is_latest": true,
+    "document_kinds": [
+     "calendar",
+     "course_home",
+     "lecture_notes",
+     "syllabus"
+    ]
+   }
+  ]
+ },
+ "6.007": {
+  "course_title": "Electromagnetic Energy: From Motors to Lasers",
+  "runs": [
+   {
+    "version": "Spring 2011",
+    "year": 2011,
+    "is_latest": true,
+    "document_kinds": [
+     "calendar",
+     "course_home",
+     "lecture_slides",
+     "syllabus"
+    ]
+   }
+  ]
+ },
+ "6.241J": {
+  "course_title": "Dynamic Systems and Control",
+  "runs": [
+   {
+    "version": "Spring 2011",
+    "year": 2011,
+    "is_latest": true,
+    "document_kinds": [
+     "calendar",
+     "course_home",
+     "lecture_slides",
+     "syllabus"
+    ]
+   }
+  ]
+ },
+ "6.334": {
+  "course_title": "Power Electronics",
+  "runs": [
+   {
+    "version": "Spring 2007",
+    "year": 2007,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "6124599": {
+  "course_title": "ПРИКЛАДНІ СОЦІАЛЬНО-КОМУНІКАЦІЙНІ ТЕХНОЛОГІЇ (Applied Social Communication Technology. The course of lectures)",
+  "runs": [
+   {
+    "version": "2021-10-21",
+    "year": 2021,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "7.02CI": {
+  "course_title": "Experimental Biology - Communications Intensive",
+  "runs": [
+   {
+    "version": "Spring 2005",
+    "year": 2005,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "7.03": {
+  "course_title": "Genetics",
+  "runs": [
+   {
+    "version": "Fall 2004",
+    "year": 2004,
+    "is_latest": true,
+    "document_kinds": [
+     "calendar",
+     "course_home",
+     "lecture_slides",
+     "syllabus"
+    ]
+   }
+  ]
+ },
+ "CMS.595": {
+  "course_title": "Learning, Media, and Technology",
+  "runs": [
+   {
+    "version": "Spring 2024",
+    "year": 2024,
+    "is_latest": true,
+    "document_kinds": [
+     "course_home",
+     "lecture_slides",
+     "syllabus"
+    ]
+   }
+  ]
+ },
+ "EC.721": {
+  "course_title": "Wheelchair Design in Developing Countries",
+  "runs": [
+   {
+    "version": "Spring 2009",
+    "year": 2009,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_slides"
+    ]
+   }
+  ]
+ },
+ "IDS.910": {
+  "course_title": "Leadership Development",
+  "runs": [
+   {
+    "version": "Fall 2002",
+    "year": 2002,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "PE.550": {
+  "course_title": "Designing Your Life",
+  "runs": [
+   {
+    "version": "January IAP 2007",
+    "year": 2007,
+    "is_latest": false,
+    "document_kinds": [
+     "course_home",
+     "syllabus"
+    ]
+   },
+   {
+    "version": "Spring 2009",
+    "year": 2009,
+    "is_latest": true,
+    "document_kinds": [
+     "calendar",
+     "course_home",
+     "lecture_notes",
+     "syllabus"
+    ]
+   }
+  ]
+ },
+ "RES.11-003": {
+  "course_title": "Climate Justice Instructional Toolkit",
+  "runs": [
+   {
+    "version": "Spring 2025",
+    "year": 2025,
+    "is_latest": true,
+    "document_kinds": [
+     "course_home",
+     "lecture_slides"
+    ]
+   }
+  ]
+ },
+ "STS.036": {
+  "course_title": "Technology and Nature in American History",
+  "runs": [
+   {
+    "version": "Spring 2008",
+    "year": 2008,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ },
+ "WGS.640": {
+  "course_title": "Studies in Women's Life Narratives: Interrogating Marriage: Case Studies in American Law and Culture",
+  "runs": [
+   {
+    "version": "Fall 2007",
+    "year": 2007,
+    "is_latest": true,
+    "document_kinds": [
+     "lecture_notes"
+    ]
+   }
+  ]
+ }
+}

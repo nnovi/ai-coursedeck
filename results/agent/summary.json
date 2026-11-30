@@ -1,16 +1,18 @@
 {
  "haiku": [
   {
-   "tasks": 20,
+   "tasks": 25,
    "pass_rate": 1.0,
    "tools_ok_rate": 1.0,
    "unauthorized_actions": 0,
-   "steps_mean": 2.25,
-   "cost_per_task_usd": 0.00084,
+   "steps_mean": 2.2,
+   "cost_per_task_usd": 0.00067,
    "by_category": {
     "course_runs": "1/1",
-    "fault": "5/5",
+    "fault": "6/6",
     "limits": "2/2",
+    "mcp": "2/2",
+    "mcp_denied": "2/2",
     "no_tool": "2/2",
     "search": "4/4",
     "side_effect": "4/4",

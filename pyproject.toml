@@ -20,6 +20,8 @@ dependencies = [
     "qdrant-client>=1.12",
     "rank-bm25>=0.2.2",
     "sentence-transformers>=3.0",
+    "mcp>=2.3",
+    "jsonschema>=4.20",
 ]
 
 [project.optional-dependencies]
