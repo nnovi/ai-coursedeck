@@ -1,0 +1,26 @@
+{
+  "search_corpus": {
+    "description": "Search the course-materials library (lecture notes, slides, syllabi, course pages; English and Ukrainian) and return the most relevant text chunks with their chunk ids, document titles, course runs and URLs. Use it for any question about what the materials say. Do not use it for greetings or for questions about which runs of a course exist (use list_course_runs). Returns up to k chunks ranked by relevance; an empty list means nothing relevant was found.",
+    "args": {
+      "query": "What to look for: a short, focused query (3-300 characters), in the language of the expected material.",
+      "course_id": "Optional course number to restrict the search to, exactly as written in the materials, e.g. \"12.010\", \"18.404J\", \"RES.11-003\".",
+      "year": "Optional year of the course run to restrict the search to, e.g. 2011. Use only together with course_id.",
+      "lang": "Optional language of the material: \"en\" or \"uk\".",
+      "k": "Number of chunks to return, 1-8 (default 5)."
+    }
+  },
+  "list_course_runs": {
+    "description": "List the runs (semesters or editions) of one course that exist in the library: version, year, whether it is the latest run, and which kinds of documents each run has. Use it when the question is about which runs exist or which one is current, or before answering for \"the current\" run. Returns an error if the course is not in the library. Does not return the content of the materials (use search_corpus).",
+    "args": {
+      "course_id": "Course number exactly as written in the materials, e.g. \"12.010\" or \"5.13\"."
+    }
+  },
+  "create_deck_draft": {
+    "description": "Save a presentation draft (title and slides) for a course to the drafts outbox. This has an effect outside the conversation: the application asks the user to confirm before it runs. Call it only when the user asked for a presentation or deck. Every slide must list the chunk ids it is based on, taken from search_corpus results. Returns the draft id and whether it was created now or already existed (the same draft submitted twice is stored once).",
+    "args": {
+      "course_id": "Course number the deck is for, e.g. \"18.404J\".",
+      "title": "Deck title, 3-120 characters.",
+      "slides": "1-12 slides. Each slide has a title (1-120 characters), 1-6 bullets (each up to 200 characters) and sources: 1 or more chunk ids from search_corpus results."
+    }
+  }
+}

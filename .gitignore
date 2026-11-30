@@ -64,3 +64,6 @@ data/rag/index/*.sha1
 data/cache/
 data/interim/
 *.log
+
+# Agent outputs
+outbox/

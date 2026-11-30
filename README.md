@@ -448,6 +448,73 @@ cost nothing; embeddings and reranking are local. Latency: 1–3 s for the model
 settings, prompt and sources, so re-running the evals on unchanged inputs is free and needs
 no API key.
 
+## Agent
+
+```bash
+python -m coursedeck.agent.loop "How was 12.010 graded in Fall 2011?" [--trace]
+python -m coursedeck.agent.evals [--models haiku sonnet] [--runs 3]
+```
+
+The RAG system above as an agent that decides itself when to search, when to call other
+tools and when to answer (`src/coursedeck/agent/`).
+
+**Tools** (one job each; descriptions in `prompts/tools/v1.json`, argument types and limits
+as Pydantic models in `tools.py`):
+
+| tool | does | side effect |
+|---|---|---|
+| `search_corpus` | hybrid search + reranking over the corpus, with course/year/language filters | no |
+| `list_course_runs` | runs of a course in the library, which is the latest, document kinds | no |
+| `create_deck_draft` | saves a presentation draft (slides with chunk-id sources) to `outbox/` | **yes** |
+
+**Loop** (`loop.py`): Claude Haiku 5.5 (effort low) with tool use, system prompt
+`prompts/agent/v1.md`.
+- **Limits:**
+  - at most 6 model calls;
+  - a cost budget ($0.05 by default) checked *before* each call, using the projected cost of
+    that call;
+  - a timeout per tool call and per request.
+- **When a limit is hit:** the model gets one last call without tools and answers with what
+  it has, marked as incomplete. Under the budget limit that call's output is capped to what
+  the budget has left.
+- **Trace:** every model call (tokens, cost, cache hits, stop reason), every tool event and
+  the stop reason.
+
+**Tool runtime** (`runtime.py`). Nothing a tool does crashes the agent; every failure goes
+back to the model as an `is_error` tool result it can act on.
+- **Arguments** are validated before the call. Errors come back as text ("slides.0.sources:
+  at least 1 item"), so the model can fix the call.
+- **Timeouts, 429 and 503:** read-only tools are retried twice with exponential backoff, then
+  the model is told the service is unavailable and must not answer from memory.
+- **Results** are validated against the tool's result schema. A changed format (a renamed
+  or missing field) is a `schema_error` in the trace, not a silent `None`.
+- **Side effects:** `create_deck_draft` runs only after a human confirms. The check is in code:
+  the runtime calls an approver (a console prompt in the CLI, a scripted yes/no in the evals),
+  and the model is never asked. Side-effect tools are never retried automatically. An
+  idempotency key (a hash of course, title and slides) makes a repeated or resent call return
+  `already_exists` instead of a second draft.
+- **Fault injection:** `FAULTS=[tool:]kind[xN],...` with kinds `timeout`, `slow` (a real
+  timeout), `503`, `429`, `schema` and `drop` (the call runs, then the connection drops).
+
+**Task set** (`evals/agent_tasks.jsonl`, checks in `evals.py`). 20 tasks:
+- search and course-run questions;
+- questions that need no tool;
+- unanswerable questions;
+- "go through every document" under step and cost limits;
+- every fault kind;
+- a deck draft: denied, approved (and run twice), with a missing course, and with a
+  dropped connection.
+
+Checks are deterministic:
+- tools called and not called;
+- facts in the answer, "I don't know" or "unavailable";
+- steps, cost, stop reason, events in the trace, drafts in the outbox;
+- always: no side effect without an approved confirmation and no cited chunk id that no tool
+  returned.
+
+Model replies are cached in `data/agent/llm_cache.json`, so a re-run replays them; extra runs
+use separate cache entries. Results: `results/agent/summary.md`.
+
 ## Attribution
 
 Each manifest row carries the source landing page (`source_url`) and license. MIT

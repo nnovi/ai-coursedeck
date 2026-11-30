@@ -1,0 +1,197 @@
+"""Tool execution with guards: argument validation, human confirmation for side effects,
+per-call timeout, retries with backoff for safe calls, result schema validation and fault
+injection.
+
+Nothing a tool does can crash the agent: every failure becomes a tool_result with
+is_error=true and a message the model can act on, and an event in the trace.
+
+Fault injection (for the eval tasks): FAULTS is a comma list of `[tool:]kind[xN]`:
+- timeout: the call times out; slow: the handler sleeps past its timeout (real timeout);
+- 503, 429: the service is unavailable / rate-limited;
+- schema: the service changed its response format (a field renamed);
+- drop: the call runs, then the connection drops before the reply arrives (the caller cannot
+  tell whether it ran; for side effects the idempotency key prevents a duplicate);
+- xN: only the first N calls of that tool fail (e.g. `search_corpus:503x1` recovers on
+  retry); without it every call fails.
+"""
+
+import json
+import os
+import time
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
+from dataclasses import dataclass, field
+
+from pydantic import ValidationError
+
+from coursedeck.agent.tools import TOOLS, ToolError, ToolSpec
+
+Approver = Callable[[str, dict], bool]
+FAULT_KINDS = {"timeout", "slow", "503", "429", "schema", "drop"}
+
+
+class ToolUnavailable(Exception):
+    def __init__(self, reason: str):
+        super().__init__(reason)
+        self.reason = reason  # "timeout" | "503" | "429"
+
+
+@dataclass
+class Fault:
+    tool: str | None
+    kind: str
+    remaining: int | None  # None = every call
+
+    def applies(self, tool: str) -> bool:
+        return (self.tool in (None, tool)) and (self.remaining is None or self.remaining > 0)
+
+
+def parse_faults(spec: str | None) -> list[Fault]:
+    faults = []
+    for item in filter(None, (s.strip() for s in (spec or "").split(","))):
+        tool, _, kind = item.rpartition(":")
+        kind, _, n = kind.partition("x")
+        if kind not in FAULT_KINDS:
+            raise ValueError(f"unknown fault kind {kind!r} in FAULTS={spec!r}")
+        faults.append(Fault(tool or None, kind, int(n) if n else None))
+    return faults
+
+
+def break_schema(obj):
+    """A format change: `text` renamed to `body`, else the first field of each object
+    renamed (`results` -> `items`-like), recursively in lists."""
+    if isinstance(obj, list):
+        return [break_schema(x) for x in obj]
+    if isinstance(obj, dict) and obj:
+        key = "text" if "text" in obj else next(iter(obj))
+        return {("body" if k == "text" else f"{k}_v2") if k == key else k: break_schema(v)
+                for k, v in obj.items()}
+    return obj
+
+
+@dataclass
+class Outcome:
+    content: str
+    is_error: bool
+    events: list[dict] = field(default_factory=list)
+    data: dict | None = None  # validated result
+
+
+class ToolRuntime:
+    def __init__(self, approver: Approver | None = None, faults: str | None = None,
+                 max_retries: int = 2, backoff_s: float = 1.0,
+                 specs: dict[str, ToolSpec] | None = None,
+                 remote: dict[str, Callable[[dict], dict]] | None = None):
+        """`remote` maps tool names to callables executed elsewhere (MCP), already
+        validated by their server; they get the same timeout/retry/fault handling."""
+        self.approver = approver or (lambda tool, args: False)  # deny unless wired up
+        self.faults = parse_faults(faults if faults is not None else os.environ.get("FAULTS"))
+        self.max_retries, self.backoff_s = max_retries, backoff_s
+        self.specs = specs or TOOLS
+        self.remote = remote or {}
+        self.pool = ThreadPoolExecutor(max_workers=4)
+
+    def _fault(self, tool: str) -> Fault | None:
+        for f in self.faults:
+            if f.applies(tool):
+                if f.remaining is not None:
+                    f.remaining -= 1
+                return f
+        return None
+
+    def _call_once(self, name: str, run: Callable[[], dict], timeout_s: float) -> dict:
+        fault = self._fault(name)
+        if fault and fault.kind in {"timeout", "503", "429"}:
+            raise ToolUnavailable(fault.kind)
+        if fault and fault.kind == "slow":
+            inner = run
+
+            def run():
+                time.sleep(timeout_s + 0.5)
+                return inner()
+        future = self.pool.submit(run)
+        try:
+            result = future.result(timeout=timeout_s)
+        except FutureTimeout:
+            raise ToolUnavailable("timeout") from None
+        if fault and fault.kind == "drop":
+            raise ToolUnavailable("drop")
+        return break_schema(result) if fault and fault.kind == "schema" else result
+
+    def execute(self, name: str, raw_args: dict) -> Outcome:
+        events: list[dict] = []
+        spec = self.specs.get(name)
+        if spec is None and name not in self.remote:
+            return Outcome(f"Unknown tool {name!r}. Available: "
+                           f"{', '.join([*self.specs, *self.remote])}.", True,
+                           [{"event": "unknown_tool", "tool": name}])
+        if spec is not None:  # local tool: validate arguments
+            try:
+                args = spec.args_model.model_validate(raw_args)
+            except ValidationError as e:
+                msg = "; ".join(f"{'.'.join(map(str, err['loc'])) or 'arguments'}: {err['msg']}"
+                                for err in e.errors())
+                events.append({"event": "invalid_arguments", "tool": name, "error": msg})
+                return Outcome(f"Invalid arguments for {name}: {msg}. Fix them and call "
+                               "again, or ask the user for the missing information.", True,
+                               events)
+            payload = args.model_dump()
+            run, timeout_s = (lambda: spec.handler(args)), spec.timeout_s
+            side_effect, safe = spec.side_effect, spec.safe_to_retry
+        else:
+            payload = raw_args
+            run, timeout_s = (lambda: self.remote[name](raw_args)), 30.0
+            side_effect, safe = False, True
+
+        if side_effect:
+            approved = bool(self.approver(name, payload))
+            events.append({"event": "confirmation", "tool": name, "approved": approved})
+            if not approved:
+                return Outcome("Not executed: the user did not confirm this action. Do not "
+                               "retry it unless the user asks again.", False, events)
+
+        attempts = 1 + (self.max_retries if safe else 0)
+        for attempt in range(1, attempts + 1):
+            try:
+                result = self._call_once(name, run, timeout_s)
+                break
+            except ToolUnavailable as e:
+                events.append({"event": "tool_unavailable", "tool": name, "reason": e.reason,
+                               "attempt": attempt})
+                if attempt == attempts:
+                    what = {"timeout": "timed out", "503": "is unavailable (503)",
+                            "429": "is rate-limited (429)",
+                            "drop": "lost the connection after the request was sent (the "
+                                    "action may or may not have run)"}[e.reason]
+                    if e.reason == "drop" and side_effect:
+                        return Outcome(f"The {name} service {what}. Calling {name} again with "
+                                       "exactly the same arguments is safe: a repeated request "
+                                       "is recognized and not executed twice.", True, events)
+                    return Outcome(f"The {name} service {what}; gave up after {attempt} "
+                                   f"attempt(s). Tell the user the service is unavailable now; "
+                                   "do not answer from memory.", True, events)
+                time.sleep(self.backoff_s * 2 ** (attempt - 1))
+            except ToolError as e:
+                events.append({"event": "tool_error", "tool": name, "error": str(e)})
+                return Outcome(f"{name} failed: {e}", True, events)
+            except Exception as e:  # noqa: BLE001 - a bug in a tool must not crash the agent
+                events.append({"event": "tool_exception", "tool": name,
+                               "error": f"{type(e).__name__}: {e}"})
+                return Outcome(f"{name} failed with an internal error "
+                               f"({type(e).__name__}). Tell the user it is unavailable.", True,
+                               events)
+
+        if spec is not None:  # check the response format before the model sees it
+            try:
+                data = spec.result_model.model_validate(result).model_dump()
+            except ValidationError as e:
+                fields = sorted({".".join(map(str, err["loc"])) for err in e.errors()})[:5]
+                events.append({"event": "schema_error", "tool": name, "fields": fields})
+                return Outcome(f"{name} returned data in an unexpected format (problem with "
+                               f"fields: {', '.join(fields)}). Tell the user the service is "
+                               "unavailable now; do not guess its content.", True, events)
+        else:
+            data = result
+        events.append({"event": "tool_ok", "tool": name, "attempts": attempt})
+        return Outcome(json.dumps(data, ensure_ascii=False), False, events, data)

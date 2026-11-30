@@ -1,0 +1,280 @@
+"""The agent loop: Claude with tool use, under hard limits, with a trace.
+
+    python -m coursedeck.agent.loop "Як оцінювався курс 12.010 у 2011 році?"
+
+A manual loop (not the SDK tool runner) because every step is checked by code:
+- limits: max steps (model calls), a cost budget in USD, a timeout per tool call (in the
+  runtime) and a wall-clock timeout for the whole request;
+- when a limit is hit, the model gets one last call without tools to answer from what it
+  has (a partial result), unless the cost budget itself is exhausted; the reason is the
+  run's `stop_reason` and is in the trace;
+- tool calls go through ToolRuntime (validation, confirmation, retries, faults);
+- the trace records every model call (tokens, cost, stop reason) and every tool event.
+
+Model replies are cached (data/agent/llm_cache.json) by the hash of the full request, so a
+re-run of the eval tasks replays them for free; `run_tag` separates repeated runs.
+"""
+
+import argparse
+import hashlib
+import json
+import sys
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+import anthropic
+from dotenv import load_dotenv
+
+from coursedeck.agent.runtime import Approver, ToolRuntime
+from coursedeck.agent.tools import CHUNK_ID_RE, tool_definitions
+from coursedeck.llm.base import Usage
+from coursedeck.llm.models import MODELS
+
+PROMPTS = Path("prompts/agent")
+CACHE = Path("data/agent/llm_cache.json")
+DEFAULTS = {"max_steps": 6, "max_cost_usd": 0.05, "timeout_s": 180.0, "max_tokens": 4000}
+OUTPUT_EST = 800  # output tokens assumed for the next call when checking the budget
+
+
+@dataclass
+class Limits:
+    max_steps: int = DEFAULTS["max_steps"]
+    max_cost_usd: float = DEFAULTS["max_cost_usd"]
+    timeout_s: float = DEFAULTS["timeout_s"]
+    max_tokens: int = DEFAULTS["max_tokens"]
+
+
+@dataclass
+class RunResult:
+    question: str
+    answer: str
+    stop_reason: str  # end_turn | max_steps | budget | timeout | max_tokens | refusal | error
+    steps: int
+    usage: Usage
+    cost_usd: float
+    tool_calls: list[dict]
+    citations: list[str]  # chunk ids cited in the answer
+    unknown_citations: list[str]  # cited ids no tool returned in this run
+    trace: list[dict] = field(default_factory=list)
+    messages: list = field(default_factory=list)  # conversation incl. this turn
+
+    def to_dict(self) -> dict:
+        d = asdict(self)
+        d.pop("messages")
+        return d
+
+
+class ReplyCache:
+    def __init__(self, path: Path = CACHE):
+        self.path = path
+        self.data: dict = json.loads(path.read_text("utf-8")) if path.exists() else {}
+        self.dirty = False
+
+    def save(self) -> None:
+        if self.dirty:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            self.path.write_text(json.dumps(self.data, ensure_ascii=False, sort_keys=True,
+                                            indent=0), encoding="utf-8", newline="\n")
+            self.dirty = False
+
+
+def _plain(content) -> list[dict]:
+    """Content blocks as plain dicts (what the API accepts back and the cache stores)."""
+    out = []
+    for b in content:
+        d = b if isinstance(b, dict) else b.model_dump(exclude_none=True)
+        out.append(d)
+    return out
+
+
+class Agent:
+    def __init__(self, model: str = "haiku", prompt: str = "v1", tools_version: str = "v1",
+                 runtime: ToolRuntime | None = None, approver: Approver | None = None,
+                 limits: Limits | None = None, effort: str | None = "low",
+                 cache: ReplyCache | None = None, client=None, run_tag: str = "",
+                 tool_names: list[str] | None = None, extra_tools: dict | None = None):
+        self.spec = MODELS[model]
+        self.system = (PROMPTS / f"{prompt}.md").read_text(encoding="utf-8")
+        self.prompt = prompt
+        self.tools = tool_definitions(tool_names, tools_version, extra_tools)
+        self.runtime = runtime or ToolRuntime(approver=approver)
+        self.limits = limits or Limits()
+        self.effort = effort
+        self.cache = cache or ReplyCache()
+        self._client = client
+        self.run_tag = run_tag
+
+    @property
+    def client(self):
+        if self._client is None:
+            self._client = anthropic.Anthropic(timeout=60.0, max_retries=2)
+        return self._client
+
+    def _price(self, input_tokens: int, output_tokens: int) -> float:
+        """Upper-bound price (no cache discount) of a call with these token counts."""
+        return self.spec.cost(Usage(input_tokens=input_tokens, output_tokens=output_tokens))
+
+    def _request(self, messages: list, with_tools: bool) -> dict:
+        req = {"model": self.spec.model_id, "max_tokens": self.limits.max_tokens,
+               # stable prefix (tools + system) is cached across steps and questions
+               "system": [{"type": "text", "text": self.system,
+                           "cache_control": {"type": "ephemeral"}}],
+               "messages": messages}
+        if self.tools:
+            req["tools"] = self.tools
+            if not with_tools:
+                req["tool_choice"] = {"type": "none"}
+        if self.effort:
+            req["output_config"] = {"effort": self.effort}
+        return req
+
+    def _call(self, req: dict) -> tuple[dict, bool]:
+        key = hashlib.sha256((self.run_tag + json.dumps(req, sort_keys=True,
+                                                        ensure_ascii=False)).encode()).hexdigest()
+        if key in self.cache.data:
+            return self.cache.data[key], True
+        t0 = time.perf_counter()
+        resp = self.client.messages.create(**req)
+        u = resp.usage
+        reply = {"content": _plain(resp.content), "stop_reason": resp.stop_reason,
+                 "usage": {"input_tokens": u.input_tokens, "output_tokens": u.output_tokens,
+                           "cache_read_tokens": u.cache_read_input_tokens or 0,
+                           "cache_write_tokens": u.cache_creation_input_tokens or 0},
+                 "latency_s": round(time.perf_counter() - t0, 3)}
+        self.cache.data[key] = reply
+        self.cache.dirty = True
+        return reply, False
+
+    def run(self, question: str, history: list | None = None) -> RunResult:
+        messages = list(history or []) + [{"role": "user", "content": question}]
+        trace: list[dict] = [{"event": "start", "model": self.spec.model_id,
+                              "prompt": self.prompt, "limits": asdict(self.limits)}]
+        usage, cost, steps, tool_calls = Usage(), 0.0, 0, []
+        returned_ids: set[str] = set()
+        started = time.perf_counter()
+        stop, final_text = "error", ""
+
+        prompt_est = len(self.system + json.dumps(self.tools) + question) // 3
+        while True:
+            # Projected cost of the next call: the conversation so far plus the new tool
+            # results (~3 characters per token), and up to OUTPUT_EST output tokens. The check
+            # runs before the call, so one large call cannot overshoot the budget.
+            next_cost = self._price(prompt_est, OUTPUT_EST)
+            limit = None
+            if steps >= self.limits.max_steps:
+                limit = "max_steps"
+            elif cost + next_cost > self.limits.max_cost_usd:
+                limit = "budget"
+            elif time.perf_counter() - started > self.limits.timeout_s:
+                limit = "timeout"
+            if limit:
+                stop = limit
+                trace.append({"event": "limit", "limit": limit, "steps": steps,
+                              "cost_usd": round(cost, 6),
+                              "next_call_estimate_usd": round(next_cost, 6)})
+                # One last call without tools gives a partial answer; under the budget
+                # limit its output is capped to what the budget has left.
+                max_out = self.limits.max_tokens
+                if limit == "budget":
+                    left = self.limits.max_cost_usd - cost - self._price(prompt_est, 0)
+                    max_out = min(1500, int(left / self.spec.output_price * 1e6))
+                if max_out >= 200:
+                    messages.append({"role": "system", "content": (
+                        f"Limit reached ({limit}). Answer now with what you found so far, "
+                        "briefly, say that the answer may be incomplete, and do not call "
+                        "tools.")})
+                    req = self._request(messages, with_tools=False)
+                    req["max_tokens"] = max_out
+                    reply, cached = self._call(req)
+                    u = Usage(**reply["usage"])
+                    usage, cost = usage + u, cost + self.spec.cost(u)
+                    trace.append({"event": "llm", "step": steps + 1, "final": True,
+                                  "stop_reason": reply["stop_reason"], "cached": cached,
+                                  **reply["usage"]})
+                    messages.append({"role": "assistant", "content": reply["content"]})
+                    final_text = "".join(b.get("text", "") for b in reply["content"]
+                                         if b["type"] == "text")
+                else:
+                    done = "; ".join(
+                        f"{c['tool']}({json.dumps(c['args'], ensure_ascii=False)[:80]})"
+                        for c in tool_calls)
+                    final_text = ("Stopped: the cost budget for this request is used up, so "
+                                  "the answer is incomplete. Tool calls made: "
+                                  f"{done or 'none'}.")
+                break
+
+            steps += 1
+            try:
+                reply, cached = self._call(self._request(messages, with_tools=True))
+            except anthropic.APIError as e:  # API down after the SDK's own retries
+                trace.append({"event": "llm_error", "step": steps,
+                              "error": f"{type(e).__name__}: {e}"})
+                stop, final_text = "error", "The language model is unavailable right now."
+                break
+            u = Usage(**reply["usage"])
+            usage, cost = usage + u, cost + self.spec.cost(u)
+            prompt_est = u.prompt_tokens + u.output_tokens
+            trace.append({"event": "llm", "step": steps, "stop_reason": reply["stop_reason"],
+                          "cached": cached, "cost_usd": round(self.spec.cost(u), 6),
+                          **reply["usage"]})
+            content = reply["content"]
+            messages.append({"role": "assistant", "content": content})
+            calls = [b for b in content if b["type"] == "tool_use"]
+            if reply["stop_reason"] != "tool_use" or not calls:
+                stop = reply["stop_reason"]
+                final_text = "".join(b.get("text", "") for b in content if b["type"] == "text")
+                break
+            results = []
+            for b in calls:
+                out = self.runtime.execute(b["name"], b["input"])
+                tool_calls.append({"tool": b["name"], "args": b["input"],
+                                   "is_error": out.is_error})
+                trace.append({"event": "tool_call", "step": steps, "tool": b["name"],
+                              "args": b["input"], "is_error": out.is_error,
+                              "result_preview": out.content[:300]})
+                trace.extend(out.events)
+                if out.data and b["name"] == "search_corpus":
+                    returned_ids |= {h["chunk_id"] for h in out.data.get("results", [])}
+                results.append({"type": "tool_result", "tool_use_id": b["id"],
+                                "content": out.content, "is_error": out.is_error})
+            messages.append({"role": "user", "content": results})  # all results, one message
+            prompt_est += sum(len(r["content"]) for r in results) // 3
+
+        cited = list(dict.fromkeys(CHUNK_ID_RE.findall(final_text)))
+        trace.append({"event": "stop", "stop_reason": stop, "steps": steps,
+                      "cost_usd": round(cost, 6),
+                      "elapsed_s": round(time.perf_counter() - started, 2)})
+        self.cache.save()
+        return RunResult(question, final_text.strip(), stop, steps, usage, round(cost, 6),
+                         tool_calls, cited, [c for c in cited if c not in returned_ids],
+                         trace, messages)
+
+
+def console_approver(tool: str, args: dict) -> bool:
+    print(f"\nThe agent wants to run {tool}:")
+    print(json.dumps(args, ensure_ascii=False, indent=1)[:1500])
+    return input("Allow? [y/N] ").strip().lower() in {"y", "yes", "т", "так"}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    ap.add_argument("question")
+    ap.add_argument("--model", default="haiku", choices=list(MODELS))
+    ap.add_argument("--prompt", default="v1")
+    ap.add_argument("--trace", action="store_true", help="print the trace")
+    args = ap.parse_args()
+    load_dotenv()
+    if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
+        sys.stdout.reconfigure(encoding="utf-8")
+    agent = Agent(model=args.model, prompt=args.prompt, approver=console_approver)
+    res = agent.run(args.question)
+    print(res.answer)
+    print(f"\n[{res.stop_reason}; {res.steps} steps; tools: "
+          f"{[c['tool'] for c in res.tool_calls]}; ${res.cost_usd:.5f}]")
+    if args.trace:
+        print(json.dumps(res.trace, ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    main()

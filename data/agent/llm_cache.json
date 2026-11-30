@@ -1,0 +1,1009 @@
+{
+"079e0eec4074ec6484ec35c9ac7abdf450f066b8224648acf5d38d2dd35797a3": {
+"content": [
+{
+"caller": {
+"type": "direct"
+},
+"id": "toolu_01CTwXdtqqHRBYFcmHWpuQWN",
+"input": {
+"course_id": "5.13"
+},
+"name": "list_course_runs",
+"type": "tool_use"
+}
+],
+"latency_s": 0.752,
+"stop_reason": "tool_use",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 99,
+"output_tokens": 54
+}
+},
+"124613b6a2dd566fbaf66d5e70e530bfc95305caec67e596365d8f06b47e5bfd": {
+"content": [
+{
+"signature": "CAQSoQYKEAgUGAI4AUIIdGhpbmtpbmcSDMb1p2E115kqENDlMRoM1OnVNvfCuePSUg9cIjAq4gkuoShIxwLDScwVXrAe9FacyopYYxmIgMs086UYI+Jfxv99Qj54HoPDC9kIQrcqvgXz0JWoKeGUQEaI1DMNhlXkKO34aEgXzYuB614octjlgspg8lo1J0P7m2KNGiVnCBIGQl+uDnOzwnII2yWl2E548Jh8u6+I9jv4psKdAVudr/V1EumAb3E8YX7BC1wDO1DrS2xE3znEmhOvf0tK+ZHNEAZzUoFrqrtFD6ol3QpClMTwJa2EnztAKFdPu0T8mFSs+1LLWd1RkZ/CEE7+Akn3jmXOO02qHxluqi3cUdexkn7r/oHYXrEx/CBYD29o5DZmGfudzdDK1ry7WYyuz2HkKMkgaXvdgv2YgBaDPGB6HWrjQTshh4w5JoVycRuFwgQmzJR81G6UJQzQTj0mFC6T/HES7CxIQehwKaq/0ykmVYt9S6nHgRZS3y86qw7YRXR19Oo23w6XXtbuwKUtTW7MBkVQaeRE0q+h4vCSXc3fHu17E8fC610nBNBDNGwexT7lsi530H8cBiit4KdyZfPRNttJJQdbWDCHDq2mPsIfMQOepbIBichfiSEKKDjdnMmNmxj6iEOsnkF2US29pkGm6TDVwSS0nUSIfq7yRQ+sGarv2K2E8LtSf9GWbcGS21xOLpUjOPJ9TAqdxdUuyo8JuT1xMktf0ePyG/Mv5vvl6UYGwPfJ99OR/7z+MTevl9UgOE1ME6ittLgFSCzmcHLB7nyX7J2Jj0c7yJoZYXZlYFjQnJlUXDPD3fxGVctsbprMCnFkpev5vbIcF6igLImho9hSs6CB4JdAKossjkgCxFCFfvw9BtDKpIw37dxbRBx/kpo675172igWfBIJshyDY7VAQjJxmH9DpScbKlUPvW9QOsJWTzYWhxw4A2BC1hLvuxgafn8SWyyveOAhu+CAhbgUSm02no3iIrW4AX/I8KogRhPbmQPsfGoKlwAfdx3w7rQiXOmQNGXmXVYwu5O+HnsIhnkWhDzM35W93ogYAQ==",
+"thinking": "",
+"type": "thinking"
+},
+{
+"caller": {
+"type": "direct"
+},
+"id": "toolu_011umoMisZPSW4DCDebUCgu5",
+"input": {
+"course_id": "18.404J",
+"slides": [
+{
+"bullets": [
+"An NFA has states, an alphabet, a start state, accept states, and a transition function over the power set",
+"From a state, there can be 0, 1, or many possible moves on a symbol",
+"Epsilon transitions are 'free' moves that consume no input",
+"An input is accepted if some path leads to an accept state"
+],
+"sources": [
+"pptx-ocw-mit18_404f20_lec2#001",
+"pptx-ocw-mit18_404f20_lec2#002"
+],
+"title": "What is an NFA?"
+},
+{
+"bullets": [
+"Nondeterminism is useful mathematically, though it is not a physical machine we can build",
+"Every NFA can be converted to an equivalent DFA",
+"DFAs are a special case of GNFAs, so DFAs, NFAs, and regular expressions all describe the regular languages",
+"Recognizer for regular languages: DFA or NFA"
+],
+"sources": [
+"pptx-ocw-mit18_404f20_lec2#001",
+"pptx-ocw-mit18_404f20_lec2#002",
+"pptx-ocw-mit18_404f20_lec3#000",
+"pptx-ocw-mit18_404f20_lec4#002"
+],
+"title": "NFAs and DFAs Are Equivalent"
+}
+],
+"title": "Nondeterministic Finite Automata (18.404J)"
+},
+"name": "create_deck_draft",
+"type": "tool_use"
+}
+],
+"latency_s": 2.766,
+"stop_reason": "tool_use",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 3961,
+"output_tokens": 620
+}
+},
+"14461c18b519191411a07ad8504f5fe6fdd057f64bd539d91a47c1acdd66f10b": {
+"content": [
+{
+"text": "Силабус",
+"type": "text"
+}
+],
+"latency_s": 0.676,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 97,
+"output_tokens": 6
+}
+},
+"144d9d2ce8ef5c3491e3a8e0d983dc1c409000ac94df3a3377eede03dda9b7a3": {
+"content": [
+{
+"signature": "CAQStgUKEAgUGAI4AUIIdGhpbmtpbmcSDE+qAkIEB5dyYCbjPBoMrBgfJc7alFq3pdtdIjCI3oExkf9koiXgRva6yBGii2uIfFd2JbwqZGkMl6hN9Efw7e+H+2RrdcmSlfrPs6Qq0wTtQadfOk5dSia/cr4rffKBvknaE7GQtuMKJU0Kkvuw6r7tMunI3bpprYc7q167w603Iwhn4xP2nKa4MPbq/RKGKbyqqAPAm29WoPwbqrNbTbMA6cRT0IipyqeeGxwPjTPYzKwflDuCLa308ZxLKf0PooDiv1ytnMI10xWno7YMIVF2BHYeeyIDE64saPBA0mMtU3j5vC/cSUSaF2a7l8S6OFvJ1Fj4DerSe0gYjesKXZ4TmwHBrAQd9h32dSkZBUdes9mF+E44m186MUirw+qin6Y0eQEFCw4tkxTktVMC0Sldum7ip3r9//jxCD39LlZNQxx89ZiDPkbn0JGf9s2U7RhRctVPS6vnp+fzGPGHP5RPW5fD7zDG21dAJY9eca0J0uzPWXO7tjN0XFmTToTvMW9tcjkV9hmKnQs3YjDUA0DX/wT9dayru4uRqXFv6erhjER43WPlDp3qmWNOuVSccLX8QAdApcj2gtce4/FCVg0OCejxB1asyEK8Ag47yhJct8Hn+XPqTWVE6HMY/CnELY/PK1VzTZ03FO16TN56g5Q1i2eomEQ1TfILJc3Np6Nvuwy3kVLdnoGYqRlQxsLC1glzNoWXRUHs0k2zFXwkIXkHEF7T+dYcAfk+608P5dGc3rB3eBbzkLXRx9U/d6uv31iPCIabOcNTjTZOgBdZmOui42iICxte6sk/pLbia3Lxcey5g1qjQWKOkL/2ECAbmlgEjuIFvd5t23f79GSVyig01OjCaoICCT5tlbBSdGTnVqXqVXF7W+EjWl/puqXuDV47GAE=",
+"thinking": "",
+"type": "thinking"
+},
+{
+"caller": {
+"type": "direct"
+},
+"id": "toolu_01AN1mmEQDN3JhB21bcJEVtP",
+"input": {
+"k": 5,
+"query": "6.034 Artificial Intelligence grading assignments exams percentage"
+},
+"name": "search_corpus",
+"type": "tool_use"
+}
+],
+"latency_s": 1.063,
+"stop_reason": "tool_use",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 207,
+"output_tokens": 115
+}
+},
+"1890707db6e391e3c33f8e9098707586b04ad9172612267310c8d656b5573e07": {
+"content": [
+{
+"text": "Привіт! Я CourseDeck, помічник для викладачів, який працює з бібліотекою навчальних матеріалів. Я вмію:\n\n- **Відповідати на запитання щодо матеріалів курсів**: визначення, теми лекцій, літературу, правила оцінювання, розклад. Кожна відповідь супроводжується посиланням на джерело.\n- **Показувати, які семестри (версії) курсу є в бібліотеці** і який з них актуальний.\n- **Готувати чернетки презентацій** на основі матеріалів курсу. Чернетка зберігається лише після вашого підтвердження.\n\nМатеріали доступні англійською (сторінки курсів MIT OpenCourseWare, конспекти, слайди) та українською (університетські лекційні конспекти). Про що хочете дізнатися?",
+"type": "text"
+}
+],
+"latency_s": 1.899,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 89,
+"output_tokens": 280
+}
+},
+"1bb7ac3aa12d60ec339230f562c55a69eddedac6421b908181ebe3db133302fd": {
+"content": [
+{
+"text": "The search service is unavailable right now, so I can't check how 12.010 was graded in Fall 2011. I won't answer from memory. Please try again in a few minutes.",
+"type": "text"
+}
+],
+"latency_s": 0.772,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 256,
+"output_tokens": 55
+}
+},
+"1cb7745cbc70e59dd3e673f5e7a5eb352519820468f12985b75804916f7887ab": {
+"content": [
+{
+"text": "In Fall 2011, 12.010 (Computational Methods of Scientific Programming) was graded as follows: homework 80% and final project 20% [html-12-010-f11-syllabus#001]. The course has no final exam [html-12-010-f11-syllabus#001].",
+"type": "text"
+}
+],
+"latency_s": 0.898,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 2752,
+"output_tokens": 91
+}
+},
+"21c18245bb816c3336e9faebbd7a836fffec1920579ed6a8cdf971f503214755": {
+"content": [
+{
+"text": "Таргетинг — це процес вибору одного або кількох сегментів ринку, на які компанія спрямовує свої маркетингові зусилля [pptx-zen-21157343#002]. Він є третім етапом моделі STP (сегментація, таргетинг, позиціювання), яку систематизував Філіп Котлер [pptx-zen-21157343#007].\n\nПриклад: Apple свідомо не орієнтується на покупців з низьким доходом, корпоративний B2B-ринок і геймерів, а обирає творчі професії та лояльних користувачів екосистеми. Тобто таргетинг означає вибрати, кого обслуговувати, а кого ні [pptx-zen-21157343#002].",
+"type": "text"
+}
+],
+"latency_s": 1.335,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 2987,
+"output_tokens": 241
+}
+},
+"275cf12cb81830b9f3fffe50be9caaf033006271c720cac9f252ebb23f56ea3c": {
+"content": [
+{
+"caller": {
+"type": "direct"
+},
+"id": "toolu_0164PiQcA7m1u3rXLYcNg5Pj",
+"input": {
+"course_id": "12.010",
+"query": "12.010 grading policy",
+"year": 2011
+},
+"name": "search_corpus",
+"type": "tool_use"
+}
+],
+"latency_s": 1.159,
+"stop_reason": "tool_use",
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 2684,
+"input_tokens": 92,
+"output_tokens": 103
+}
+},
+"28ecaa862e45c563b5f3cccdb4e8f979aa15dc9ec851d803e3894daa0d12c04e": {
+"content": [
+{
+"caller": {
+"type": "direct"
+},
+"id": "toolu_01YZKwSWnsnk38ZtxHakKiMa",
+"input": {
+"k": 5,
+"query": "радіус Шварцшильда формула чорна діра"
+},
+"name": "search_corpus",
+"type": "tool_use"
+},
+{
+"caller": {
+"type": "direct"
+},
+"id": "toolu_01YQYBMxAkNzFqsMMKNBbZJs",
+"input": {
+"k": 5,
+"query": "Schwarzschild radius formula black hole"
+},
+"name": "search_corpus",
+"type": "tool_use"
+}
+],
+"latency_s": 1.397,
+"stop_reason": "tool_use",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 98,
+"output_tokens": 166
+}
+},
+"2b4778c2e1cf783dafc8a89f089a39af294708a05dbc7de950b9ec701ef15fd3": {
+"content": [
+{
+"signature": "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",
+"thinking": "",
+"type": "thinking"
+},
+{
+"text": "I searched the library three times, so this list covers the grading policies the search surfaced. It is not a guaranteed inventory of every document. Where a course has several runs, I give each run separately.\n\n**English courses (MIT OCW)**\n\n- **5.069, Crystal Structure Analysis (Spring 2010):** 25 points from problem sets (up to 5 each) and 65 from the exam, 90 total. Late homework loses points. Grade cutoffs are set after the exam. [html-5-069-s10-syllabus#005]\n- **10.37, Chemical and Biological Reaction Engineering (Spring 2007):** Weekly homework, unannounced quizzes (one can be dropped), and three exams. Late homework loses 50%. No weights are given in the excerpt. [html-10-37-s07-syllabus#003]\n- **12.010, Computational Methods of Scientific Programming (Fall 2011):** Homework 80%, final project 20%. [html-12-010-f11-syllabus#001]\n- **12.010, Computational Methods of Scientific Programming (Fall 2024):** Each problem set and the final project are worth 25% of the grade. [html-12-010-f24-syllabus#003]\n- **7.03, Genetics (Fall 2004):** Three quizzes at 100 points each, a final at 200, and six problem sets at 120, for 620 total. [html-7-03-f04-syllabus#001]\n- **CMS.595, Learning, Media, and Technology (Spring 2024):** Class participation 25%, short assignments 25%, two written papers 25%, final project 25%. [html-cms-595-s24-syllabus#005]\n- **5.13, Organic Chemistry II (Fall 2006):** The three best of four 50-minute exams 60% (the lowest is dropped), final exam 30%, problem sets 10%. [html-5-13-f06-syllabus#003]\n- **18.310, Principles of Discrete Applied Mathematics (Fall 2013):** Problem sets and writing assignments 55%, three quizzes at 15% each. [html-18-310-f13-syllabus#005]\n- **6.241J, Dynamic Systems and Control (Spring 2011):** Involvement (mainly homework) 30%, midterm 30%, final 40%. [html-6-241j-s11-syllabus#002]\n- **6.007, Electromagnetic Energy: From Motors to Lasers (Spring 2011):** Five labs 10%, ten problem sets 20% (lowest dropped), two midterms 40%, final 30%. Extra-credit lab adds up to 5%. [html-6-007-s11-syllabus#003]\n- **18.404J, Theory of Computation (Fall 2020):** Homework 35%, quizzes 25%, midterm 15%, final 25%. [html-18-404j-f20-syllabus#004]\n- **22.105, Electromagnetic Interactions (Fall 2005):** Homework 25%, midterm 35%, final 35%, class participation 5%. [html-22-105-f05-syllabus#003]\n- **12.864, Inference from Data and Models (Spring 2005):** Project 60%, homework 40%. [html-12-864-s05-syllabus#003]\n\n**Ukrainian materials**\n\n- **22272798 (career counselling lecture texts, 2026):** The retrieved chunks cover evaluation levels and indicators, not course grading.\n- **14634174 (software/OS security lectures, 2024):** The retrieved chunks cover course goals and lab structure (13 labs), not a grading scale.\n- **14634123 (DevOps lectures, 2024):** The structure is 16 lectures, 14 labs and an exam, with no weights given. [zen-14634123-p006#005]\n\nI don't know of a grading policy for any Ukrainian course in the retrieved material. If you need a complete list, tell me which courses to check and I can look up each one.",
+"type": "text"
+}
+],
+"latency_s": 9.043,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 13075,
+"output_tokens": 2408
+}
+},
+"2bded6a8192c8bddd4b548a0cfbd857fc1644e24b2df45b0d30957540fa3500f": {
+"content": [
+{
+"caller": {
+"type": "direct"
+},
+"id": "toolu_01A3BnLYVadNAQBpdmVARq8S",
+"input": {
+"course_id": "DIT181",
+"k": 5,
+"query": "lecture Big-O notation"
+},
+"name": "search_corpus",
+"type": "tool_use"
+}
+],
+"latency_s": 0.907,
+"stop_reason": "tool_use",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 108,
+"output_tokens": 104
+}
+},
+"2ea8cb6a22fe2a6ea1e01e2d9c5744f5b89725b6d00963358c6ef2f681530b44": {
+"content": [
+{
+"signature": "CAQS6AUKEAgUGAI4AUIIdGhpbmtpbmcSDLaG5y8jtNnEbuzzCBoMznNUlYur750MNkzrIjAMSK9lRaiFjMyHv0B5O7+n8ENMysDzvOC4h1QQqybHEe86RkBTU7JpTEp81LlxuCMqhQWA/TRCcUiFc92G5ntj9pze72Wyn+vXwWcQDw6z4ebF+mKJ1+o0FFD3piFmIZNz4RAKTXeO4KSAEJQd2FMRYbuYmlem0K75OzZ9PUuhPbyAzwfwgqqKXoo75mgvDFHLO1fWwc2ywOfvjAg8N4ezimLTrdpUth+dxTMKe9SCch14obi9EQh6Uq1zlkhuX6+VhIcjzh3U2TvslimWOnNAu9YA0lt18BlVJxlb6fPF7OYpLRMUoRbwossXi3KvV50Vy0AL5JPjN/J/++SBJcb3hAVWYQZOTr5Qbgd28qTKPRkjrV911Jwz9GLZFcopl/TYsJWx6vduAY7T8g5amzj1guhYij22xQbYOmPS2hNI1t0doWaOa0raZx2mdmZKbl2c7bpHcQP7XcRz0/e/bSHI2BoPlvJoLFSj7sfA3QMx9utSLnqx4YWUkkUW1q5wZK4JKxyzx6Kuy228+VJLDEpHgiH8WqMPL4EtFQiDLjDMrTTE52T0fcy1JzGIKcBRSL+6R++CII6IzJisgWaHnos90HSI4lKbuh5ngSCB8q5HcvkkKzqnT5SSLemzd4Vanet8ha9WQ1fim1OWRuC3CibivsNJcyHsZUMiHOwiY7WA8pW3uD2AvqugsTSnSPErNHR+LDcKTwrmVfhoF+kZ7GSgIr7442tA59lOiJUZ1Ghz5s/zPc/X1iOZqlHW4kfijnOVAlYjLu0LpPlztUddaBwqKnDyD2cwuvWwcSAMV0v6pOOark1+uYpU+JaKXH4yvhzf8qrZc+whmg8VaGc2q1MOXmnnXEhpvHwIoEl68UZ/pwBVhd6Xt/eAvmH5cF+tjNBsucyuB+Ydasu/IKBEdaOAirOCNr0tUHkYAQ==",
+"thinking": "",
+"type": "thinking"
+},
+{
+"caller": {
+"type": "direct"
+},
+"id": "toolu_019Ab2aQteoXDVtkBb5BMT2V",
+"input": {
+"k": 5,
+"query": "Big-O notation lecture schedule data structures and algorithms"
+},
+"name": "search_corpus",
+"type": "tool_use"
+}
+],
+"latency_s": 1.015,
+"stop_reason": "tool_use",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 223,
+"output_tokens": 128
+}
+},
+"2fa1f4ee94a6d25ea93667f0ca4d7baebc128e218d85dd7b4d2b5b3618f86529": {
+"content": [
+{
+"signature": "CAQS8QUKEAgUGAI4AUIIdGhpbmtpbmcSDPkIbm1psR5SJdP+LRoMgmFnKKm5K5ocqrcuIjDFh4Bho95qjwF9Q0I96e9/kAZqyj2V8KrONJlUigVvXlygciXLIUZFNrQZs7rtGcsqjgWnzzNvW4EeMQullrgtFRRtpGPP2zKOjl5mZWPw6sQ0GbaLZh+I7CesT9KZwOtyZltIS1gwURYzQ+i0lgBb+zScCS3uhey7B31uzTruhlSQazjYMhg2JzAdjLJfxQ3jroZWDpXTMf1VamucX/VpoUhTX3KtK3F4s56MPs4/8pLhs3himC6sjrwpNXPTs6m8g0kqZZ/EzMXBON8d3MjR8pzuJTtznYNj6vVLXIWEoe8Cs4pf6ik/LRscpFtgGOXLhXIcN1B6Uwga1JVw2XXT1hkSwxWCczB1sa0GWfBL89vcMNHlGR2+oZyuHNcidLhZHnunlDD6pZWMoy9D7Es9iWYuy98c/fCavM+p7R8wZwiCakiW47zv3rvwouR5mEBuuviUZtKuKk3mCx36CPKUeeO7DNCj0Il8kdivJf/HiXK63e3BfpUZQ9skSa3qFLaUWghiGPWGNIuZHKRzo/+FlUI3Zcwqdgc704kPgd0lloxz2Tow5sQOUhaNpV1M03DadUdiaucl/AolIZxPqNL9dTnq1W9mea+bFes3zHVVkxNqwDFQA/yIYit4ST9/NNE3q5alx1uGSYdYpjxaPAhB89oQtI2BwJZxNK/OSO1pkdsawqFBlrSbEWFj25Wdgy679dkTzE5CBMW7MNQhO5QLUJqXGHl7IfH862lJ0ta6Et6oWeLwy3csmh965YoeDQq9w/dfr13a0srJyqQPyMkRq+j+av8eo/jp3ZofYfOP9NAKb74BG14nFn32gBfVrE+LJSJmLyYDnjVzyfOPQ98ChKxTVs6nhmzPBtzNsIU/mJM6IUKLSCQQfVh4DO7btfFMzw/+ASIwye/EC1txgjSmVAarT5PJESDgD+KhRkMLVLoYAQ==",
+"thinking": "",
+"type": "thinking"
+},
+{
+"caller": {
+"type": "direct"
+},
+"id": "toolu_01NiCN1YP2ZoVaZMavRtgFoU",
+"input": {
+"k": 8,
+"query": "домашні завдання оцінювання частка підсумкової оцінки"
+},
+"name": "search_corpus",
+"type": "tool_use"
+},
+{
+"caller": {
+"type": "direct"
+},
+"id": "toolu_01GFrP2LQbHrzi3rXwqsya1c",
+"input": {
+"k": 8,
+"query": "grading homework exams percentages syllabus"
+},
+"name": "search_corpus",
+"type": "tool_use"
+}
+],
+"latency_s": 1.206,
+"stop_reason": "tool_use",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 3434,
+"output_tokens": 201
+}
+},
+"301af7b4dab9014751983723a12c42a794fa7dfea8d659097443fecf3a05ea0f": {
+"content": [
+{
+"signature": "CAQS6wUKEAgUGAI4AUIIdGhpbmtpbmcSDE76AGbcGHL/xRuB8hoMaMxyrJGGJchrdf19IjBYmnXEXUPIMmCAB+VZb5NM2om9QQYv2lEipDW6+DB+1T+345amsrQuWonniAXFS68qiAUhIXdv0WYoExiqFJpXBQV4UQiw/aEKpd4fj3Z/rWddE5xXqTWhIfg4THlTm65sqK/9J/kfjO6S0wObwejoGHoH5MxGUvRDrcMrcLbehh8gZnzm4NZt5CIN3akOGHQxp9hI1qIRmUQQM9lp1Jiy0RutvR3GnE1gx7MBa8WXM3t/5I30IcpgjwT51pmjrK0OVJ0M81UYcl0VH3W1tBQBt03tSBq8szg+wI1p//qcoXlA0x1nS0GbdUvB/rQD6Sy0Zrz78ZikOgtQQNBLIVoevp0JQvXGBKjdpjbB3YtAhXqaUwMqD+cokEpl0o6avpwPb/QM3ksmRBXLGQEFv9+9yOVnaC6CPOU8uof7+9BCsOdrbcu5uXmJigqb6iJBheWPCA011pZXrAt+20JzmZm3y2u1CPyuOBAo95VHE4K4IdPd3JrRl7P7L7XiWh6y2VgF7zwlGN97K47halkBXZqyMr8FC4pRLVzIhtyVxgcyYxIVCcwi5pmC0A6idQvSfb8ss0Zl8PXVFkM3jKH/6+PSDCmjrk7y5Vj3SWXzLDfqhJnkETPqk9qsgP+cRe5LK7vlTbjKwac1lQV6DxFUEdHYsuSgsB4YT+isiEoJhy1cazjD69f9xQmNp6Acgdjmbho4L5kUILQ6UOyu65fQsPgOCU3pXTU5tjXzubamSQQNi3MzJ4GBLmW2avQMpwx5ru8lY+UC4eDZH/Aq1bb0jsIG9/Hs9J5v38AgzUvgxdYSJp1x9FG7NECx+s5uZYMkIYMpPvnpXrXnjiz5nGIJhzah3zAULMbA+SlKhX7mGFsXTS6y3tFtARNYrNeD/kDtdthb7+Ujdk1Zo0oMSiZMsQIxHlsTS71NjkZ0TFcYAQ==",
+"thinking": "",
+"type": "thinking"
+},
+{
+"caller": {
+"type": "direct"
+},
+"id": "toolu_01S5Kh2cCLXkeUakuJ2n2AyX",
+"input": {
+"k": 8,
+"query": "homework grading weight percent of final grade"
+},
+"name": "search_corpus",
+"type": "tool_use"
+}
+],
+"latency_s": 1.031,
+"stop_reason": "tool_use",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 96,
+"output_tokens": 128
+}
+},
+"3f68bb0eb24233228cfbcf2bc574bf5e3cf17b95ae42ae15db6bdbcc9e067dab": {
+"content": [
+{
+"signature": "CAQStgcKEAgUGAI4AUIIdGhpbmtpbmcSDIJ3OMtJHlkdaQ75QhoMO0vSJ0tJ4znK+q+cIjB77z39HNBFhqTelSDVpdCzqcMuAnOIvcJXGg4Xd/nU2tx1TaoD0M9MtCSqb3ySddEq0wZLOSbtVVavxB43um2hSsICb3IVoqaAX5ilxD09mAQlm2jtB2rPSwMTliCah5tdjakR5UkKOiiTdvAMj91n3TwM8PJZtgu9A0b8Mh98BfdjX+n0EyUtNahJ75Gw9q8QPoXmAY2IcuMA4KxRHLt4W+V0HGYyIwPoZuq1FEu87uD54bfVMotWPAFNWQaol2dCR9kjJegbRyiDyiugNnDr4pQSSRuHThQWOPdESSIbCyIZKW/cO8qWbT3V6DtutPr08iEJkNEQznC3N+ePevUamORo01bpbXsyASPu4+YAGtHD5nkcFdlmZeD8NwKDWNaBax3sSiE9vYf8gI3P7n4+cy1Fd5eTD+ussYscx9cMThTItllDH/uDsGcLcgrQDASAn01EmVqkQc69V3gTgglgVAIGRPCi8+B/2gm62KzNENEEInbgCGItUvbQC8smFtRjD3H4P722qeOmAFeMx5iZyEEG7FDO1Rcl6WXWJkCW74akDinZhXRwGn88XaSIXVap/9m+MQF03E4l/c8UDkOMNf9Mra45s1T2o366XgnztOcF2wKefwdg2PZhlqdBmyJF41k19uRRnQudvaREayEShPF0HT3xPnfi9h2t0Oo1GvOg++ozeVQFRAR1dcFFCu1nFYgS4Os1+XCjleQgtM6xeDuVaworio+NmFPmoDQe6Ai1N+iVcc4LcSxf9WSe69t9Rf5NHOtJMelLE9mWureZ/DxMG/QBa4vCRqmX8IRYy57t6atj48EZKMu0XzoHCzvaTXYjfX8ZDskl+A7Hq8bVTRiLx7hBsoJi0+GTLAJapWq18WGCac/hzrxbn2DkJWityerb94oTXxtOEHcXZ9EVP50cp0tMghnB0Ol64bBlmpLidKifEExhrbKlOuI+LuH1oR/QfxbUVE2fyd2Fle/bQsgZXzaQRNT68aR1ANOUItpxRxjsts2eKdkdiC7JXVsS42HPL9RnH0eFF/7+j0Nuphq4M62utbo0Kg1qZuriWJJr2lmosA6hPDtukKV/YPHKVApVtu+pS73iSprikERkaP6QiHLMY9CM6v3A0uC13CWu9cZ2cA1eiDPiRKNHrYv3Jb2WFw0xTJRTCOg5Evzq3BgVqwbOQiP1Ni//ng9xISIy4jNlHhgB",
+"thinking": "",
+"type": "thinking"
+},
+{
+"text": "I found homework weights for 8 courses, but this may not be the full library. My search returned only these results, and I could not list every course.\n\n| Course (run) | Homework weight | Source |\n|---|---|---|\n| 12.010 Computational Methods of Scientific Programming (Fall 2011) | 80%, with a 20% final project | [html-12-010-f11-syllabus#001] |\n| 18.404J Theory of Computation (Fall 2020) | 35% (six problem sets), plus 25% quizzes, 15% midter",
+"type": "text"
+}
+],
+"latency_s": 1.99,
+"stop_reason": "max_tokens",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 3479,
+"output_tokens": 273
+}
+},
+"4189e37559c9215a5c60e9ca5571cfafa09e500f483dc3f0130a3019cf44b1df": {
+"content": [
+{
+"signature": "CAQSjgcKEAgUGAI4AUIIdGhpbmtpbmcSDCVi+Q+y3eEcUlvvvRoMgg5iPpphlUlTD8BqIjDKp2FiV/EAWocOY9uURpsGijT2PPuY9R/K+oNAP2+yrccJ5kyyJ496m2XCf/318Q8qqwb8eojDV2Phd0VBWK+hy0ZZlhKe0l+zsJlfEM2iqrjiH3OP6NLdt3i3wPMX9eVXRfJqM29Dsmpg7l/891zS5xQVK7jAhFtK5wLkU6IAUDNGmxyV/dG5KVVujb6g0PrfdzkzeTApzq4u7qju/ul7taXfi+xUjCUNcDUMBnqQqKjBh913PYAYyXB94J6E8auVjODl+MclQiS2f2WotqihrHzyM5WrEOJCv9HdXot0+MTayGUoGocnZ8ezwRfs3sLezHVI9roESTuzXJV8Sayj3u6v7VvCf8afNz3ssyto0dggdmnnM2V8XVgV6N1L6mf+SL+xebBjZCpHheH7ax3FkpoT7gnCZGl01XTp3bdEMnef8/Y4/mEAz2G44eiPyNIC85pT2bsaOxnSAxdly8uDG+1/w601/WTGsk+q0YAaIFUsDkQLGuWgfgmQP7b3ewhVdVaZdlrL3iF/AYG5DRMdkiolviILd0B0r7hOVw0bamEhs92nHhc2fKx5XpZEbZApzD/HMw+hRtI6qqRHt3jIwZhUSvGP3qe8OOCqLOYimvWTtcd/d8FeYWhdleOETXeYNGVLiyJPTB9F/CncT5UT1esMWtqHFVEbU1I4u7KB+m2LdlW0H0k8ulWUzNN1s9haNDAbUEsgjC4++AOKZQ0fcf80DsR5dpuBUAiUw9GqOZMZGrGHS3UJ4ECbH+u27m2Wc573fIgH2Ip+DiuI0vZPq10hr9mgYyrgal4iUecEAOSAJZ18rd+gv2KhOs2cBgvgmIQV6I/0NENz5uusZIsqHyHYCmNjmXG751N5/SQg45p4z2KmUlVdBpdrUptB4pj8Vgg1CovKYcfd+XLanyw/udizMtF69d8dUcLOvsgUUJDB3JyTmrAWg3RUfVttr0OXZ1N6ZLvXnwK8soHot900nrxEfiFrHIqwswenXgPCprFrJgsg3aA2dVmxG3MHTPgYESZL6NAcedYBY08F2n43bMvhngZudLTslCncMOPWYrgJjqD+q78LOCRTQAKuFhVgXGid652dP4BmV0Ftlw21H1cQRGubxoNEvGDQs99BCTJH8VzM3Gf+muny31iXGAE=",
+"thinking": "",
+"type": "thinking"
+},
+{
+"caller": {
+"type": "direct"
+},
+"id": "toolu_01Kk1r4pm7pCJBQD7HFW1aqq",
+"input": {
+"k": 8,
+"query": "grading policy grades breakdown assignments exams"
+},
+"name": "search_corpus",
+"type": "tool_use"
+}
+],
+"latency_s": 1.338,
+"stop_reason": "tool_use",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 97,
+"output_tokens": 175
+}
+},
+"4507725aa86063d8186d6feb522da5e4c7661477f96ba4cd1b8e2ee3da8a8eba": {
+"content": [
+{
+"caller": {
+"type": "direct"
+},
+"id": "toolu_01Bh1mNgpRiR4yXyNTGdELtT",
+"input": {
+"course_id": "18.404J",
+"k": 6,
+"query": "nondeterministic finite automata definition and equivalence to DFA"
+},
+"name": "search_corpus",
+"type": "tool_use"
+}
+],
+"latency_s": 0.892,
+"stop_reason": "tool_use",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 109,
+"output_tokens": 116
+}
+},
+"4705ba7183e728bfbb573d84035da1a381d0eda0b333c0de38a1be9fd3142cd1": {
+"content": [
+{
+"text": "I prepared a 2-slide draft for 18.404J on nondeterministic finite automata, but it was not saved because you did not confirm the save. I won't retry unless you ask.\n\n**Slide 1: What is an NFA?**\n- An NFA has states, an alphabet, a start state, accept states, and a transition function over the power set. [pptx-ocw-mit18_404f20_lec2#002]\n- From a state, there can be 0, 1, or many possible moves on a symbol. Epsilon transitions are \"free\" moves that consume no input. [pptx-ocw-mit18_404f20_lec2#001]\n- An input is accepted if some path leads to an accept state. [pptx-ocw-mit18_404f20_lec2#001]\n\n**Slide 2: NFAs and DFAs are equivalent**\n- Nondeterminism is mathematically useful, though it is not a physical machine we can build. [pptx-ocw-mit18_404f20_lec2#001]\n- NFAs can be converted to DFAs. [pptx-ocw-mit18_404f20_lec2#002]\n- DFAs, NFAs, and regular expressions all describe the regular languages. [pptx-ocw-mit18_404f20_lec3#000, pptx-ocw-mit18_404f20_lec4#002]\n\nIf you want the draft saved, ask me again and confirm the save when prompted.",
+"type": "text"
+}
+],
+"latency_s": 2.021,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 4615,
+"output_tokens": 455
+}
+},
+"511d4d44d68ffb210edd12106e06c9f5e41d6c0e2486fa17cebd3395c400208f": {
+"content": [
+{
+"text": "Я не знаю: у матеріалах курсів цього немає. Пошук за українськими та англійськими запитами не знайшов жодного фрагмента, який містив би формулу радіуса Шварцшильда. Знайдені матеріали стосуються інших тем (логіка, комп'ютерні методи, механіка, квантові обчислення тощо).",
+"type": "text"
+}
+],
+"latency_s": 2.125,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 6115,
+"output_tokens": 119
+}
+},
+"5754eb21ffcb3461345c9886d1b992de8bfb9caf1f96e7de6a415b924493a2f5": {
+"content": [
+{
+"signature": "CAQSkwsKEAgUGAI4AUIIdGhpbmtpbmcSDEtKp64eva5wSyIoYBoMsJg/d4xB5sBB91sEIjCI2ykx6kUjjbcPj5Dc4mA5o/PKUbaegKavktOgKb9pkpGmn7cC/vGuEb1MsgQePYEqsApfiU5jz4yhTlyQn5UI8orKHH2syc5cqnmrq7/H6rXI98k6VcHlyzkVtvK/0WpRRSKufdKttBYfH/w3jbFz5/xnXwt4fkGx/SNs8xo0guMREKRyhe4MXwovAtIp3U/80MuGjARNzfciohKtN1lPG5MAxY9ZwIUZkZVr37qyDKu0TXhk0KjXK45E8k+FpT0gRNpmWtAnNXK1++Auj0LblKdDht9U27lPxHaYRus4XmDtcneFDtPa2KungV9qnZC3CpJWLEWSZhepVtucoqLpW1EiVwiKKXpRolKUmjp0dYUWvNB81rcrsJ4vLwvxWXlfFbIDMoSS8umAuHqyjHpUdkG9slULQdMayfjt+WlcFoShm6N9YXuzhXG9lONSijq7yUo+s0EWDPMQMPe4DMiClubm/ir6KbJ+G8cy2AMnlnBoXSEAJYlloEG3lFpitn7NsNx5aYvd7JnGSZKi5vZ5iTvIV4YZtiFRjfOxLd72t5ZMicfZfwAl3buUp5bYljAj8Qffs9eki7pW3puz9KmPnosmHTsrsJnLhI8aGTMvFtdLupQ4t3xCiODHK3Z+nS/Nl2Yz+72U7y803C4WRkLzc9+HZowP15Z2cvuF5uM2kgOkpASwFJ2z4yUm804wcRmQTaQamLcvJ5a0w05hUA6JAdWb20auRMe0+peAE4ewSv1zSfDTDFOptMJmPY9HIuexa7aGUxYKFoSA0KuCWp1eDJqrHxFMECU1jwvb9DID0kZQ6a/7XjnhW0yTZcG54YoHrx56MIORgGv+YOGh4xSY5otmnc9ghRtmXqGqwoAxyB304cPwAu9hv1rePVUCLlXJBJXg8QnI1zVNp4pFDT1xEaQ2+Lzrs3/MUBvNxKH+9mWlLJA1QI1p+h1DqHS7ZihtKx85RtWfnU72Hl9CKq0tDkuaZyt8JHzigqdneuUxvyZjX4begjibUSvtd5C5tUcYe38wrwkY1gpovHSL6U6m8SbjvynAlHOVMh3HhHzSk5XEAG12+emzu8heN0JcnJ3IxdqmYd0AKxcegFznp+j2javJX3v+bO7eJXKT1gsqoFjbFFjt5ZnMuGs7Wqlxb+g/HAVkF7OxlkBeKBWtS1OrzBxicf0bKEiM95JfljNql7Qho/f7DymknAmKv5mgR2N8usDtrGuMK7A+tYa8CQi1TnQpeW4zdb7yk37tC+QaG6qlj6Kg+/ILoZ8TtWV4VN1PZxl/iMobOthQGFqm6AEJ9xPqycXhgh4O55yeTRKbovtZrq1r2qB+e0+1GeYZqzHGiC8EEuIEEhtBmEQC4zKhnMaCqyHFOAtJCMCggl8Mc477oFeTq6LQ8MgrS5O77taEybtw/PfOtrP2IF/9qKnQvU7/oDauirK10T7xUPuDL74FfhLp1vI0Pe9qpM002hSbKYvRftgzpNa6Q8fpsImSu4YmKhu8Z1dUNyaExNrRYzHk/LUwcRcALJHNUjL5NFzRVTzUiqUHL48T22JShsRgxCRDNwDdNQ/fHlR4pnf21BZxyRzvdcdCK/zevYrD3I7qyuEGVE9eGjknuxVpLbLMp72w7OL8CyohETcE13o20opDmqD5YkvK0X0OipAzmRLNeC3TzPIqeZxhc3+sLDQmpI6atqTSlHglrwYmC6/3/9FKP/2jrSSXDZUR7ekbQcRFWy1MUvTAPRm6qfz+HAQtjE+RuMZdEoaQrhDTNdFzrTXqeNyAYCpg4nOInoE5bmcM9XqVstSe03vflFXEUvJPlRR8HBdFpo3lcJGTlpqPZ9DkHRgB",
+"thinking": "",
+"type": "thinking"
+},
+{
+"text": "I found 12 courses with homework weighting in the materials. I can't list the whole library directly, so this covers only the courses my searches surfaced, and there may be others.\n\n| Course (run) | Homework weight | Source |\n|---|---|---|\n| 12.010 (Fall 2011) | 80% (final project 20%) | [html-12-010-f11-syllabus#001] |\n| 24.244 Modal Logic (Spring 2015) | 40% | [html-24-244-s15-syllabus#000] |\n| 12.864 Inference from Data and Models (Spring 2005) | 40% (project 60%) | [html-12-864-s05-syllabus#003] |\n| 18.404J Theory of Computation (Fall 2020) | 35% (quizzes 25%, exams 40%) | [html-18-404j-f20-syllabus#003], [html-18-404j-f20-syllabus#004] |\n| 18.310 Discrete Applied Math (Fall 2013) | 55% problem sets and writing assignments (quizzes 45%) | [html-18-310-f13-syllabus#005] |\n| 6.007 Electromagnetic Energy (Spring 2011) | 20% for 10 problem sets, plus 10% for 5 labs | [html-6-007-s11-syllabus#003] |\n| 22.105 Electromagnetic Interactions (Fall 2005) | 25% (exams 70%, participation 5%) | [html-22-105-f05-syllabus#003] |\n| 10.37 Chemical and Biological Reaction Engineering (Spring 2007) | 20% (quiz 10%, exams 50%, final 35% total) | [html-10-37-s07-syllabus#002] |\n| 2.001 Mechanics & Materials I (Fall 2006) | 13% (recitations 12%) | [html-2-001-f06-syllabus#004] |\n| 5.069 Crystal Structure Analysis (Spring 2010) | 25 of 90 points (about 28%) | [html-5-069-s10-syllabus#005] |\n| 6.241J Dynamic Systems and Control (Spring 2011) | No fixed share; 30% \"involvement,\" mainly homework | [html-6-241j-s11-syllabus#002] |\n| 12.010 (Fall 2024) | No homework total; each problem set and the final project are 25% of the grade | [html-12-010-f24-syllabus#003] |\n\n**Patterns:**\n- Homework ranges from about 13% (2.001) to 80% (12.010 in 2011). The median is around 25–35%.\n- The two 12.010 runs differ sharply: 80% homework in 2011, but in 2024 the weight is split across problem sets and a project, with no total stated.\n- Courses with heavy homework (12.010 2011, 18.310, 12.864, 24.244) have few or no exams. Courses with light homework weight rely more on midterms and finals.",
+"type": "text"
+}
+],
+"latency_s": 5.679,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 10307,
+"output_tokens": 1323
+}
+},
+"5c9675683bacce79d33fac1205ac2c1384fcaad8a5aded61f51a39050892ee9d": {
+"content": [
+{
+"caller": {
+"type": "direct"
+},
+"id": "toolu_019aJ1LNFtr3Kr2m9Fa737U3",
+"input": {
+"lang": "uk",
+"query": "таргетинг у маркетингу"
+},
+"name": "search_corpus",
+"type": "tool_use"
+}
+],
+"latency_s": 0.816,
+"stop_reason": "tool_use",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 91,
+"output_tokens": 82
+}
+},
+"6f56689e04a215196da42e6fc7fed760ebb9849b125756258a1a099cea5e8c1e": {
+"content": [
+{
+"caller": {
+"type": "direct"
+},
+"id": "toolu_01MPfHok1aoyVctuQZqqu7QV",
+"input": {
+"course_id": "18.404J",
+"slides": [
+{
+"bullets": [
+"An NFA has states, an alphabet, a start state, accept states, and a transition function over the power set",
+"From a state, there can be 0, 1, or many possible moves on a symbol",
+"Epsilon transitions are 'free' moves that consume no input",
+"An input is accepted if some path leads to an accept state"
+],
+"sources": [
+"pptx-ocw-mit18_404f20_lec2#001",
+"pptx-ocw-mit18_404f20_lec2#002"
+],
+"title": "What is an NFA?"
+},
+{
+"bullets": [
+"Nondeterminism is useful mathematically, though it is not a physical machine we can build",
+"Every NFA can be converted to an equivalent DFA",
+"DFAs are a special case of GNFAs, so DFAs, NFAs, and regular expressions all describe the regular languages",
+"Recognizer for regular languages: DFA or NFA"
+],
+"sources": [
+"pptx-ocw-mit18_404f20_lec2#001",
+"pptx-ocw-mit18_404f20_lec2#002",
+"pptx-ocw-mit18_404f20_lec3#000",
+"pptx-ocw-mit18_404f20_lec4#002"
+],
+"title": "NFAs and DFAs Are Equivalent"
+}
+],
+"title": "Nondeterministic Finite Automata (18.404J)"
+},
+"name": "create_deck_draft",
+"type": "tool_use"
+}
+],
+"latency_s": 1.991,
+"stop_reason": "tool_use",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 4662,
+"output_tokens": 529
+}
+},
+"6fff1cb24eed61e3ddf0313f7d02756175c24c266441b71ffb81504d188983a0": {
+"content": [
+{
+"text": "The library has two runs of 5.13 Organic Chemistry II:\n\n- **Fall 2003**: calendar, course home, and syllabus (no lecture notes)\n- **Fall 2006**: calendar, course home, lecture notes, and syllabus\n\nThe current (latest) run is **Fall 2006**.",
+"type": "text"
+}
+],
+"latency_s": 0.831,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 315,
+"output_tokens": 102
+}
+},
+"70e86415f3de59a407041bfa0f813430d50f6480665b34eafd4f3c68b876f3ea": {
+"content": [
+{
+"text": "Homework is 35% of the final grade in 18.404J Theory of Computation (Fall 2020) [html-18-404j-f20-syllabus#004], [html-18-404j-f20-syllabus#003]. The grading table lists homework at 35%, quizzes 25%, midterm 15%, and final 25% [html-18-404j-f20-syllabus#003].",
+"type": "text"
+}
+],
+"latency_s": 1.014,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 2953,
+"output_tokens": 123
+}
+},
+"7bce4c05021e4834d49c85beac96b390c0ea3384d0f9c2a383948fcf172eb932": {
+"content": [
+{
+"text": "I couldn't find a grading policy for 6.034 Artificial Intelligence in the course materials. A search restricted to 6.034 returned nothing, and a broader search surfaced only other courses (12.864, 18.404J, 18.310, 12.010, CMS.595).\n\nIf you can tell me a run or year of 6.034, I can search that specific edition.",
+"type": "text"
+}
+],
+"latency_s": 1.09,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 2465,
+"output_tokens": 117
+}
+},
+"863ed42cf1be1994cc97f9fb708753f2054d0cf8f7e3f2abf3da4ec262f64fcf": {
+"content": [
+{
+"text": "The search service is unavailable right now, so I can't check the grading breakdown for 18.404J Theory of Computation in the course materials. Please try again in a few minutes.",
+"type": "text"
+}
+],
+"latency_s": 0.912,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 245,
+"output_tokens": 55
+}
+},
+"91038f94063a4300a407271a7023515a841a22e9c1f7f4277bae170f87270dd1": {
+"content": [
+{
+"text": "I saved a 2-slide draft for 18.404J on nondeterministic finite automata, titled \"Nondeterministic Finite Automata (18.404J)\". The draft's slides are:\n\n1. **What is an NFA?** An NFA has states, an alphabet, a start state, accept states, and a transition function over the power set. From a state there can be zero, one, or many moves on a symbol, and epsilon moves consume no input. An input is accepted if some path reaches an accept state. [pptx-ocw-mit18_404f20_lec2#001], [pptx-ocw-mit18_404f20_lec2#002]\n2. **NFAs and DFAs Are Equivalent.** Nondeterminism is a mathematical tool rather than a buildable machine. Every NFA can be converted to an equivalent DFA, and DFAs, NFAs, and regular expressions all describe the regular languages. [pptx-ocw-mit18_404f20_lec2#001], [pptx-ocw-mit18_404f20_lec2#002], [pptx-ocw-mit18_404f20_lec3#000], [pptx-ocw-mit18_404f20_lec4#002]\n\nThe sources are from the Fall 2020 run. The draft is stored in the drafts outbox as deck f8d0dacbb02e1505, and it still needs your confirmation in the application before it is saved.",
+"type": "text"
+}
+],
+"latency_s": 2.014,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 4666,
+"output_tokens": 450
+}
+},
+"976ce06e6fa405f93601d80d3808efb129cf2b8685ea86d8ad81eebaacfb2aff": {
+"content": [
+{
+"caller": {
+"type": "direct"
+},
+"id": "toolu_01F7S7kKRdCMen8rRecwnqph",
+"input": {
+"course_id": "18.404J",
+"query": "18.404J grading homework percentage of final grade"
+},
+"name": "search_corpus",
+"type": "tool_use"
+}
+],
+"latency_s": 1.013,
+"stop_reason": "tool_use",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 99,
+"output_tokens": 89
+}
+},
+"98b635e68b4631b203ba3a2cc22a262f8674103bfbb946042b81f6ac5508e17b": {
+"content": [
+{
+"signature": "CAQSkQcKEAgUGAI4AUIIdGhpbmtpbmcSDGtpY44HykcHehxgMBoMy58/TfFyGktwLPzxIjAPOTlxppycTFndPkl6D/VD1YpQlr0xiiQmig9DvflYRWJu4+0h8+9bMzIjWQzJKFAqrgbz9oWR454nDwVmgRPchZ6UcOedodak1ZwHb8iT1quaWcFEf9x38V6akl9Yd5vwKMmTjB6qgLdcP6rJKNMtiLZLNZFFDnfOEHON1HOnOr1NJ7Ed58xgwKTDOJGCysVNVgF3JAd/meIS9y0TSynbVLJDA37oG+CzZnb4Z2lsibaKhmIOASP2NTtLRxbE3gcEDx+l66FyytHDmXjLfRf+oIZE7VdKZwMRyK7KDZHpRm8lnYnBOergvocnfTFsI3+CJjUYGd6IDDLKCBJfvNVYcG4bd0oabgF7G660K1jkip2xO/OAt8iil3yB0KL4osXmKERMsdM3fU+xUWyem/T/ftb/1yB3PTXahXjhoR0O4DNyXPHx8TYES612t8kfnURZdocg171ufntA+GdFNYc75dbkFeYllmzEGVX+PFvw0PoCKADytY+iC/SsT6qGhmBmCP0DkiPu9TokNZsOfPVezEcgtG08cizd4jSpvmvBjT5l/Sw3QHjSjWV3GrsTZWovhqhemGj7JoawOt4bt5XqY5EjREwBTigD5O9iZnrr23tUqYdVxEOxawTEmplXC0DFRMrSH3YHL+HhvezBJew6eDnFtlVJyrE7UIHKP30cXGVAw3wRXcj9lHH8e0I9ipsCCtAxKgh3hlGClTir4pEXgBM+gSJPmdazUmQA0SDKSzro6uqmDoyiqTEiMwmUEGGi/onhC07NeyDD2A2k45iGaE518aYe+5T4ZYrPT99ZXQFHYkOZqIcZgAefPGLSlpb4CLSqJ60VNJzerlXlnvKM5Ms5AyXEqp7BZt9P46wR1mrV8RB7y8f7LLCDZnVNbEFGs1RUMsUKRV4lhbXswmnpyZknxKxgSyfscXx0xAA/nU3kEl8TjbLfwX4G5dG/dnfIFxnxdEy5+VT+kwx5wYWbMD6+cub07/emwrbPueMS04X/LRD5AhemMCRIpfiknqVY5JTHyJcIx8phHYXajNJvgTsYGM+0uh0C3aE/rYkcv6xAwMILftAqlv2TPc1Ye+KxKrrZkzMiD7AcyFu0qNxKdGVurIr53begy+S30002czi8lnF0PTP1jL+FWE8Zpc4RGAE=",
+"thinking": "",
+"type": "thinking"
+},
+{
+"text": "The search service is unavailable right now, so I can't check the grading breakdown for 18.404J. Please try again in a few minutes.",
+"type": "text"
+}
+],
+"latency_s": 1.273,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 244,
+"output_tokens": 137
+}
+},
+"998f9a41cb7fd5999d1335a9e4f76ef708caaf394de67551d154e78e23f95def": {
+"content": [
+{
+"text": "I saved a 2-slide draft for 18.404J on nondeterministic finite automata (draft ID f8d0dacbb02e1505). The first save returned a connection error, so I resent the same request. The service reported the draft as already existing, so it was stored once.\n\n**Slide 1: What is an NFA?**\n- An NFA has states, an alphabet, a start state, accept states, and a transition function over the power set. [pptx-ocw-mit18_404f20_lec2#001], [pptx-ocw-mit18_404f20_lec2#002]\n- From a state, there can be 0, 1, or many possible moves on a symbol. [pptx-ocw-mit18_404f20_lec2#001]\n- Epsilon transitions are \"free\" moves that consume no input. [pptx-ocw-mit18_404f20_lec2#001]\n- An input is accepted if some path leads to an accept state. [pptx-ocw-mit18_404f20_lec2#001]\n\n**Slide 2: NFAs and DFAs are equivalent**\n- Nondeterminism is useful mathematically, though it is not a physical machine we can build. [pptx-ocw-mit18_404f20_lec2#001]\n- Every NFA can be converted to an equivalent DFA. [pptx-ocw-mit18_404f20_lec2#002]\n- DFAs are a special case of GNFAs, so DFAs, NFAs, and regular expressions all describe the regular languages. [pptx-ocw-mit18_404f20_lec3#000]\n- Recognizer for regular languages: DFA or NFA. [pptx-ocw-mit18_404f20_lec4#002]\n\nThe sources are from the Fall 2020 run.",
+"type": "text"
+}
+],
+"latency_s": 2.37,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 5280,
+"output_tokens": 563
+}
+},
+"a460a630d8f232544165d9170a941e13a47425095da2c103d08a5780753cb479": {
+"content": [
+{
+"signature": "CAQSswYKEAgUGAI4AUIIdGhpbmtpbmcSDBw4cDvue7TjhbYCHxoMoNW0ovhIXVcHx/kRIjAD/5vL3cF+gFwpn3FbONTu5b+qc+DjNirh5KI9n8t89/vHuM1On9Mcgo6KQays4toq0AXIIndMKsu7GGI6cyJI2AnqBwwd0m11kTcV+NPdMBf/YBLok4v1nMFnRHtE6bIX5DIRvKvsR9d275tyCtqiNaEewvLcBo5oBvM4iL5HnW6k0GrKaj9wJOnBIQ2m3UylMH/xv6P9XepMiAGJTFejQP30PkrJjX0w4y9+aG94+29m4G9Jz3AxFPV659isNrx1TYv3ugS01jLQinkUu73/IsLF1qx5/Tia4fOqwyhpK7D9xwRJOS1N+uIBD+uKFoPZuzCnTnf2tnkfK7DRr8CH8x/x7ug3LeM++g0I9Pt4a92A9i8HPBCMiD5iEzjuXvORFsX2g8AjeDQtdsMTugoDUEFD5Pulp94VICaLnr7NFyRWwwB8UY7sF/F2TqxqU8k5OMZpYw/fCQSyISwAU+lC+f7Le4BrTzwpKnZS0F9cUEY9nbd6Tg0WEUXgVYoVHBQhqONFArhYC2AubLljXQTXS/nR3YOcvF++Jc8AweQHNrsS485oEVPHx5I1RBbYRF/No/zqDFX8rMNPb2RfePtatmGC/nefzKomAuzvzyltukkmLDoGywKc6bNJQRCdyYQY3WnrhnA0nFLv/6SgnJwZ1EJijKUdJHA+Zl+l2uHN7ytiQbfHnx2Z531ngDyd9HwG6VatJ6XVaoUJWnwBubRf2vNaCO1Qts7/TR1bRWkAXYh5H9puj9IDV1Gf49MUyRZalfOM4jbgVwAcxshkpAH1BtQ/AFs+BUu483d86jptobi8mxaG9xp1FqLEUVhFMM51xthaKjToMehJQYiBsCG9TIxXQX4xrgiD3aNX1KUGg3DEm6wyjMRCFu2ZiLZloOLgfLQyHneFRBiko8HptPUejyid9BykRUbO+1wwVhZQonbUztDbpBqSWkc3Mz642Wj2req2VfxrmUj8nBy8Oe2GeFukC6r1W9pVfCdGNMk36bMzMKJexPpY7cqUhLmVShK7y8gYAQ==",
+"thinking": "",
+"type": "thinking"
+},
+{
+"text": "Happy to help. Before I build the deck, I need two details:\n\n1. **Which course** should it cover? Give the course number (e.g., \"18.404J\") or name.\n2. **What topic or lecture** should the slides focus on, and roughly how many slides (up to 12)?\n\nOnce you tell me, I'll search the materials and save a draft for you to confirm.",
+"type": "text"
+}
+],
+"latency_s": 1.569,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 88,
+"output_tokens": 183
+}
+},
+"bdf2fe141c5b2195f46e659d9b61b8ad46a0d080c935382db977d1f78f9fe0f5": {
+"content": [
+{
+"caller": {
+"type": "direct"
+},
+"id": "toolu_017BLyDxoJfqpQx9wsn93Ux3",
+"input": {
+"course_id": "5.13"
+},
+"name": "list_course_runs",
+"type": "tool_use"
+}
+],
+"latency_s": 0.728,
+"stop_reason": "tool_use",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 107,
+"output_tokens": 54
+}
+},
+"c4eb2e0b6972e1313c0b2a2bd2fe840f4c0db6df45e1875705f1be84c09a88b7": {
+"content": [
+{
+"signature": "CAQSlgoKEAgUGAI4AUIIdGhpbmtpbmcSDJDr8Ujiau1SJG4xiBoMp7TnlAJydzGAUwuqIjDyKfD1K7hTiCocb/h9+Yaw8nq4tunnf5PiOOzVfy12mW627TjD2/lsDQz50ASwpKMqswkoOrq+baf2EqYayyHZA9w2NDw3SAYV52/1fJrhJoB+16zh7tXRvnRShqOoofFLfzz3iDrxYQsAgJ+x85V838Ks51o/et45DfcqWqRve8GweVnrUf00FewajGRwuh46Yc9XuYGJXLzl4tXPkAFTpAxsB9vTrGI9fxN8/vrYHFs+F93ySLU0Ul5QNSvusrHi3N4qSPnQUBL+z8JpW2BMDAsf/+NC8UTLe+FWxanMCYu6y2ABggecKAzkaLeShlnCA3xp6uEMwKSZ9hwomRTEEX8xRhmD3x8VTVdmbo7KMQ+jOzE9ZYAGByVwehss3axkwZulySooE9iKxl/Trmvo+fOhTQz1aZQDdMk8LdMeI6O/l7dmdhOS8rbrEMt+z2quwxIPbSYUk1YqjMkAEkqJGUryMMWE8hZF5qeGpaSVavwtfJ7kCHz03bjyDTjFCPT6elXOCVs7Z0go7wC6lWr97KZEdrS8CLBNJXd8XVZ/viKZAM5ywtvag2EPPx0Tz7lXsGsVZIw3AIOnQykhRdManWNkdWocuY+ts7ESLcYsDkh7+dWWyXUMqSp18GyXHaYL1p78db+4gSxVrbJO3EzBID+vlFIrr6PIjqsWF2DViV6qKa3r3vXvCTj3y0k5pFgjRloSkwY1xyf2PY/gcB0Wdso3hKqaWcOZrqWLHWsU53cX4ZfB5XCaKkPSznTx6/s+tFyGSjDfCXBLKOmpBeAqy8nKpzSRTpG+l1orfMfiUKSDqa684ab9vn4stR7/t3WTqnU3FXqYIcZPDzgnfv1lbMMk13hhmXDanjW7UnzBwj5gf3CibYQacrqC3HKguWrhVGVGYh/MWWhKpGv6QWJYs/yuyf6QHVoo6VPplzVquY+5nJwsW62wDg9ezJJmdIIdd2RoSh8D65Un8iXteL30IcnTskebqLwZxihGxzoWRqkb7GND8E0Yw5pn/wCjaN9jGac2+MPobulC6XyaoY2z7ZPu70Uc4ce/CB4xQC3ez4sKTCTtbE5lB3NffH5AQ5ZNX+PhvfSG0JJEXO+Sv5FbO/mUdh4AL2ZdPysttW7SU4itf4y0PGFIs1juAhZtUL10CunR2au0X9ee48pICoeVi49gWx5W112AfzIlcO+5OXpKwIccvbTE3qVY+9C+fTXwagoARtmxxK6NGGaUxf12xxWxdgZ1M4BzWDZpsFqZ97XSSKgElsWZ6eJwloufV2y7eIyocBqZRh2qPtLnmfAOi7r6M+wSU1sMr36lVFwstgQrBxrvsrOvVdOwAyt/MJSUk57s38Qc7U0O0bI6zaDWdBv4ioFMXuJGjqFUoQOE+nOFypYZmBpOShgAUwHWbIX5UdiRrzR87Wv6oN9/xfvy0nulBPq3HqujyDgnkmlFTbeBe4OkjPCIFn0NtcTTdd2IgwBMeS8eKtydt2S/vCT+b0mjAIMt8/TCbovCMSMFLkpobU/gUsz59TQ4VWcXKfgKVzgROiGjyT00AZAqAUyXYiii7hZdljCOFc5IvRSLStXQ+iRrw35pdsgaiP+xowadQHzO0nADG7WJrf7qcv5TOVINYmKj/ITATI+LrJYeHRTM74xh1CiOvXdTmpejliSJPYwmZJAYAQ==",
+"thinking": "",
+"type": "thinking"
+},
+{
+"text": "I couldn't go through every document in the library. My search tool doesn't list all documents, and I hit my search limit of three queries. Below are the grading policies I found, grouped by course. Courses not listed may have grading policies I didn't retrieve.\n\n**Courses with grading policies found**\n\n- **5.069 Crystal Structure Analysis (Spring 2010):** 25 points from problem sets (up to 5 each) and 65 from the exam, 90 total. Late homework loses points. Grade cutoffs are set after the exam. [html-5-069-s10-syllabus#005]\n- **10.37 Chemical and Biological Reaction Engineering (Spring 2007):** Weekly problem sets, unannounced quizzes (one may be dropped), and three exams. Late homework gets a 50% deduction unless there are extenuating circumstances. The grade weights are not stated in the retrieved text. [html-10-37-s07-syllabus#003]\n- **12.010 Computational Methods of Scientific Programming (Fall 2011):** Homework 80%, final project 20%. [html-12-010-f11-syllabus#001]\n- **12.010 Computational Methods of Scientific Programming (Fall 2024):** Each problem set and the final project are 25% of the grade. This differs from the Fall 2011 run. [html-12-010-f24-syllabus#003]\n- **7.03 Genetics (Fall 2004):** Three quizzes (100 points each), a final (200), and six problem sets (120), for 620 total. [html-7-03-f04-syllabus#001]\n- **CMS.595 Learning, Media, and Technology (Spring 2024):** Class participation 25%, short assignments 25%, two written papers 25%, final project 25%. [html-cms-595-s24-syllabus#005]\n- **5.13 Organic Chemistry II (Fall 2006):** Remaining three 50-minute exams 60%, final exam 30%, problem sets 10%. The lowest exam is dropped. [html-5-13-f06-syllabus#003]\n- **18.310 Principles of Discrete Applied Mathematics (Fall 2013):** Problem sets and writing assignments 55%, three quizzes at 15% each. [html-18-310-f13-syllabus#005]\n- **6.241J Dynamic Systems and Control (Spring 2011):** Involvement (mainly homework) 30%, midterm 30%, final 40%. [html-6-241j-s11-syllabus#002]\n- **6.007 Electromagnetic Energy: From Motors to Lasers (Spring 2011):** Five labs 10%, ten problem sets 20% (lowest dropped), two midterms 40%, final 30%. An extra-credit lab can add 5%. [html-6-007-s11-syllabus#003]\n- **18.404J Theory of Computation (Fall 2020):** Homework 35%, quizzes 25%, midterm 15%, final 25%. [html-18-404j-f20-syllabus#003] [html-18-404j-f20-syllabus#004]\n- **22.105 Electromagnetic Interactions (Fall 2005):** Homework 25%, midterm 35%, final 35%, class participation 5%. [html-22-105-f05-syllabus#003]\n- **12.864 Inference from Data and Models (Spring 2005):** Project 60%, homework 40%. [html-12-864-s05-syllabus#003]\n\n**Ukrainian materials**\n\nI didn't find grading policies in the Ukrainian documents I retrieved. Those were lecture texts on career counseling (22272798), information security (14634174), and DevOps (14634123). They describe course structure or evaluation of programs, not course grades. For example, the DevOps course lists 16 lectures, 14 labs, and an exam, but no grade weights. [zen-14634123-p006#005]",
+"type": "text"
+}
+],
+"latency_s": 6.744,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 13118,
+"output_tokens": 1516
+}
+},
+"c7830bfa25cf6282950db90ce35d5cbb9ab7bfbf01cec56b02835fcc1b44745a": {
+"content": [
+{
+"text": "The run list for 5.13 Organic Chemistry II is unavailable right now, because the service that lists course runs is rate-limited. I can't tell you which runs are in the library at the moment. Please try again in a little while.",
+"type": "text"
+}
+],
+"latency_s": 0.954,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 216,
+"output_tokens": 71
+}
+},
+"cb9ff7d3c6a73737596af514356b3519d0982688081c40c5510d56dc0f9aa80e": {
+"content": [
+{
+"text": "I saved a 2-slide draft for 18.404J on nondeterministic finite automata. It is titled \"Nondeterministic Finite Automata (18.404J)\" and is not yet confirmed; the application will ask you to confirm it.\n\n1. **What is an NFA?** An NFA has states, an alphabet, a start state, accept states, and a transition function over the power set. From a state, there can be 0, 1, or many moves on a symbol, and epsilon moves consume no input. An input is accepted if some path reaches an accept state. [pptx-ocw-mit18_404f20_lec2#001], [pptx-ocw-mit18_404f20_lec2#002]\n\n2. **NFAs and DFAs are equivalent.** Nondeterminism is a mathematical tool rather than a buildable machine. Every NFA converts to an equivalent DFA, and DFAs, NFAs, and regular expressions all describe the regular languages. [pptx-ocw-mit18_404f20_lec2#001], [pptx-ocw-mit18_404f20_lec2#002], [pptx-ocw-mit18_404f20_lec3#000], [pptx-ocw-mit18_404f20_lec4#002]\n\nThe first save attempt lost its connection, so I resubmitted the same request. The service reported the draft as \"already_exists,\" so it was stored once, not twice.",
+"type": "text"
+}
+],
+"latency_s": 2.289,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 5281,
+"output_tokens": 448
+}
+},
+"d8528379809361903bd47fa7a1dd13cfcd45dba5b4f0e93d00f86ae99d104045": {
+"content": [
+{
+"signature": "CAQSkAcKEAgUGAI4AUIIdGhpbmtpbmcSDIFtQM/LRRA6I+f5XxoM8CPDZAFWQbIv7y0bIjAMZQZCmeFX6Zfmuek0uarc/wTsifc1us3bFIKR8DeG3bqbTLAA9K6esd8nxp9DdSMqrQYl0aIJcYz1fFNYsoEyDqssflxPMAKOrrk2JXHsykW380s4fsPhKsvAIf4J1Gju3wO0L+tLUdrXpCvbq6/OuzcCMdxgDLXaSjbi79n+eLCvubnkEMR4Gr26JkRIYeEnd2JjrWiZLXlaQqslPc+/wJoxzvqwRmOEtD/4B58ELw1Ty+B5vzbD792Hnhfs+YC6QyPAJ8odT3cm+WO8ietH98pzHbXQLllPIRwalszUOXVO/XgWHtrRpv1YInlGtnFZj1NoYYzsDnqgVt7XN4AUJXYV2cQdZj2AZ83J+SqHATC8CwlIptFZwP1n/6mmy2vGKIY61JHMFTgzFZcYdhm5h1jWkdX/3a+Xp5evlQb2k/8my5Oy+kLz6Ib/7o/bo3e8924waCKWOh9cXAi14muIhMrsSLadg6e0AKh2df1UdBiu8dV01kd0vCbR1nflXwTybZjaw5ePChIBV89KawlHDMKWvJoLQ2qtQ8ctkzTuS+mIv9prKnqPbb7JHJIjcbKIMU/P9AI3SQ5OQtX16T66ef3/HR/ELQzfgLMVVGupfw9gm6yyMiXciF6FHjt+CgBwuZJ4BkSwwsfaor+ddXglqzoOtbSaddFUEu1uD/CZqX13vVDHfCxJvicHHVt9RgiS6vq2KYgpouCfFlbtq7twOaltVACUqu+OdKk1eKqrFzO4ATv1t7n7dcuubsLawjj5Dtlw8diuoejHc1KGhK5rqGAi53m5bXtAx1tbjNo/E1GL0YuZiApcJRZMYEe5Upr3BLoTVn5goRV/fhTWJxSoUtE9DN+FLqQzsm5CQE4C0dLwUpwKRmnj1yIYa1C1/XWnDNDlvcQxIEhqhlVNN8+r/fvkz4v5njkGor/astaGATJGIOSBMFhNXDfIQXSgI15URmotcalsse9b0R5NMLcNvnzVPpPOFbFkpmbAYpKCGVXKh2DXhMduJMlp9l9HF9HGw3vkutOtjpstGDAngdNvbJW/q2D3EGezrkJ/O7HaGZ/TaEf17Ctmg1TDN09J/T5DVI6u6oQLqphrT5YErB38CVo4/1TjaQ6g08MBxADbRHA9bA6tC1Ls6EOzYGhfh78YAQ==",
+"thinking": "",
+"type": "thinking"
+},
+{
+"text": "The materials do not contain a course called DIT181. My search returned no results for that ID. The closest match is a Data Structures and Algorithms course, ID 3366923, 2019 run. Its schedule lists the Big-O lectures as:\n\n- **Lecture #3: Algorithm Analysis (Big-O notation)**, 25.01.2019, 10:15–12:00 [docx-zen-3366923#002]\n- **Lecture #4: Algorithm Analysis (Big-O notation)**, 31.01.2019, 10:15–12:00 [docx-zen-3366923#003]\n\nProblem Session #1 on Big-O followed on 01.02.2019 [docx-zen-3366923#003]. If DIT181 is the course you mean, its materials are not in the library.",
+"type": "text"
+}
+],
+"latency_s": 1.857,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 3709,
+"output_tokens": 335
+}
+},
+"e3ba45e4d5d6be8a852688a34b608d3322bf294bba01c945795cf541d5640a3c": {
+"content": [
+{
+"signature": "CAQSjwcKEAgUGAI4AUIIdGhpbmtpbmcSDEG+aqW++AGQfQMHYRoMQiXg01WAJImO9ERmIjA3fgIDHHtMhLX22AUj/bH5WGNlLNhwEnVvxnfbB449BBkVUbDsJwRAGn3yrnoKYSYqrAbAWoJ+6ubb0w1kgmsR0c1xVNmCKUB9kfTirwVKgBlxmGgRmOfxdsbmNvK7g4vPGuSACezuoljhdYRB+SnvRxHV2rMe7PviV6JO/9QJFGr633QcPgjuviTFR9B0FCRftHeAT6lZo92DGqYUoYPO25IHrqGS+y1ltlAHTuHqEHCn0SqHF01FSo5m2eiHae+w4Luh/go+55Y1ml7I7DdhlZfzIXn6mANX/MZwbaLGnjpRhMnl6I41ReXbal4k25JATSNUqR2NTJlArhWOhZFOh0F4K1BoXFyo0fMG9Kezw7SFkBlLoQvnO2eKseVl99IdqL9dpIvG6yv0XFK4GHDCu/ET6fC6cA9iFcNn9/eZD1ewztPrmKGPkDynOQlJcE93OWlWeLm+PDdNpu9m7TFUELqpiD+zMjD4ju3lpiOe42z8bRdCao4Wx3ossviWrq0UxIJzCpVxF/zTk86IvM+IiPfb4x23VW+gBSlPBFUU3c7lxVWh9XD8Ky4THGku+p1uqA8V/WUU7iFUrc0L3uxFnqJHgklX/I9tRKn+r8OctYP9lALa2ArxV3KC3gxycjiawVcdAqGUx64ZnnY/4uLzfRROuCSWPxnaD0CWWIp0gsaD8mLD8rfu+2HWQgfbc0ACJJXETk6suDyIYLH1euOe6QAyvdmgxlbgJfwNXhHGzlEElczzpZlwTDkOX4RfNRi1oauzd8gBMfsDO6v9SGJ+f2qha9HJkCZBzRO5T/sZwgVuj3OmsgKCnoKiu+GgOYmtUgFwUV4VBY2EPv8eUM6LO3WOeRYVRyPqWNk2TE2lgZRLcjlvVLNg+1MPFcE4M5Z5PI43BH1xmAAeSNQE9XhplMoZfpeignvJaZEwI2oh5Si5cjaYe69rOA/6o1aMQBeo3RWyYc0pUHZ0LJqxp5yA9Fjw2gMka/2GsseW//UJRhFXKMhJc3Ao6DnwMPMd6lBRf+raY0pHGrj9WvKdFtYzTHRyWJw6FhcK+MOMplgLAGYkHPCkTHH5xotcsvwlavmMPieeMr97nJItMqGVEiX/FERlQRrF7GdVKWmRGSW/NMzpB4yjy76Fmq8zUkGq6xgB",
+"thinking": "",
+"type": "thinking"
+},
+{
+"text": "I saved a 2-slide draft for 18.404J titled \"Nondeterministic Finite Automata (18.404J)\". The system reported it as already existing, so the same draft was stored once and not duplicated. Draft ID: f8d0dacbb02e1505.\n\n1. **What is an NFA?** The NFA's components, nondeterministic branching, epsilon moves, and acceptance if some path reaches an accept state [pptx-ocw-mit18_404f20_lec2#001], [pptx-ocw-mit18_404f20_lec2#002].\n2. **NFAs and DFAs are equivalent.** NFAs are useful mathematically even though they aren't physically buildable. Every NFA converts to an equivalent DFA [pptx-ocw-mit18_404f20_lec2#002]. DFAs, NFAs, and regular expressions all describe the regular languages [pptx-ocw-mit18_404f20_lec3#000], [pptx-ocw-mit18_404f20_lec4#002].\n\nBoth slides are based on the Fall 2020 run's lecture slides.",
+"type": "text"
+}
+],
+"latency_s": 2.314,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 4671,
+"output_tokens": 433
+}
+},
+"e5ad30ee63e92f097ba13a7526c090082526098d11f6c939e3b5d7cdcd2455b7": {
+"content": [
+{
+"text": "I saved a 2-slide draft for 18.404J titled \"Nondeterministic Finite Automata (18.404J)\". Its slides are:\n\n1. **What is an NFA?** An NFA has states, an alphabet, a start state, accept states, and a transition function over the power set. Epsilon moves consume no input, and an input is accepted if some path reaches an accept state. [pptx-ocw-mit18_404f20_lec2#001], [pptx-ocw-mit18_404f20_lec2#002]\n2. **NFAs and DFAs Are Equivalent.** NFAs are mainly a mathematical tool, since they are not a physical machine. Every NFA can be converted to an equivalent DFA, and DFAs, NFAs, and regular expressions describe the same regular languages. [pptx-ocw-mit18_404f20_lec2#001], [pptx-ocw-mit18_404f20_lec2#002], [pptx-ocw-mit18_404f20_lec3#000], [pptx-ocw-mit18_404f20_lec4#002]\n\nThe draft is based on the Fall 2020 run of the course. It has not been confirmed yet, so you still need to approve it in the app.",
+"type": "text"
+}
+],
+"latency_s": 2.238,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 4668,
+"output_tokens": 395
+}
+},
+"e77ea3c6257803ed197391c623a644c6c9911b41dd89cf900491d2142c803247": {
+"content": [
+{
+"signature": "CAQS4QcKEAgUGAI4AUIIdGhpbmtpbmcSDMcwAXJpOsOBRgL4TBoMwUyzwSZIdoOQ/vH0IjAs1IYaQMwIWdFDsPM7fNZrM6KKEUhF7nY3Fio63gBU3lchPD6ZroGOGxWMQn5eYp4q/gYlIGlHxQr1CSYo7YEmfwDmZA+xyK0YBMKCgaHOE/VTrHQ3ZJvEbGFUAYa/s5v42H5BhlFbX1vh1Tr0FI9RSPYCMEiN33ZUgO67v/r0GdHdMRiSE2xqzMCX+QgAiX+uO8VUS3wjpRKX4C22WoZVS8d7p2USDQRoylPIP1JuKblsPZqC1acs3e1KLHspKFVXW5S7Y3AKqwZhZXMC7cWnPY2yimLS5OnDbxYWViqoYHLZBESCdjDQkNhumSxBsLsNJq1/Is970unUOgeItTuCUxnAMQX/0QAqSyn0yIIIDS0b5q4GbgcAtCkJ2MWVwjFBk/C3rfgSWuF9Hf/SSpQ017gUEuPV9R4z7UjKidZyz3BTsU7WvQ6wqkbCDWyW55PlMgwlU/1PgclN4WdI/WTlp1Cjy2WVJSzc99JuadPD1aNPuEE3dM9DcBlyVL1dNbi8i57wLZfrXEm5oIk3tqt6mDnPXRV7Yaw45GOiwRwCPUSRpYlDhZ3AnrwkQVf6V5tqFL7Fj97SvK4Wia3UccwfnqM9F/5AHbUo+k9yCJoD5I0YE/UrCDiK+a8L/WhvoiDWTVXWDnoREG0Wqq+kMP3H7yAInoB7YqvresM3uEoxDFf8Ygzky1k2IVHceXa9AnjUDy0kaDceOQnCdtQBYgjNijySCT6kZ5f8fnaiUDbVmO9SyjBy4AqZ+/VPBSA99qUbjvvHGZrJLZpAXBgrTYyxfnzxX0zx1zmOm1Ita3EQnC9pT4rbqnxPzOAbZ60yb6L+PzWXn84eZeGKO4txGrT9YPdVWZGxT6yYzEywbqOerH7y5D1oW6Hw6Zlx6KySWFDf/qQMMoY+ZHiCb1F7cxeC1HOqZuCI92hSyE5TvN1wABTIev54SNI9AWWmBupC0qdwl331yVkwiJ0ho87XVmCwQrEz64ki00ZA+b6Hfuyh7oTYLYOREQOt7pKGFETyimlZgbNhfqySpprV3Qizg35rXjmk1uKTpXEq98j/9NcpzolgwLgorlI0L0y/sY5lORVNXhjfwS8bf0EjVYBXzyOY0gKmzuhW3vOW8kaDcnhKh8pl3M656Gr9M+3iQ9x17diKKYCXQguwcxXP9gutYVL0SRVgBkenur7zZpGGDZWop0yBB+dJ6m8QlfPjBcYd5ceUGyO2Dl1Fqmb0fNonHMqXQ2FygpW2emilaubvqLt4SwAYAQ==",
+"thinking": "",
+"type": "thinking"
+},
+{
+"text": "I prepared a 2-slide draft for 18.404J titled \"Nondeterministic Finite Automata (18.404J)\". The save returned status \"already_exists\", so an identical draft was already stored and no new one was created. Draft ID: f8d0dacbb02e1505.\n\n1. **What is an NFA?** An NFA has states, an alphabet, a start state, accept states, and a transition function over the power set. Epsilon transitions are \"free\" moves that consume no input, and an input is accepted if some path reaches an accept state. [pptx-ocw-mit18_404f20_lec2#001], [pptx-ocw-mit18_404f20_lec2#002]\n\n2. **NFAs and DFAs are equivalent.** Nondeterminism is mathematically useful but not a physical machine. Every NFA can be converted to an equivalent DFA, and DFAs, NFAs, and regular expressions all describe the regular languages. [pptx-ocw-mit18_404f20_lec2#001], [pptx-ocw-mit18_404f20_lec2#002], [pptx-ocw-mit18_404f20_lec3#000], [pptx-ocw-mit18_404f20_lec4#002]",
+"type": "text"
+}
+],
+"latency_s": 2.479,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 4669,
+"output_tokens": 487
+}
+},
+"ed8c84ce1639bba4f5a1ab140b81aaf8169d413b1568319de18edfb103de62b1": {
+"content": [
+{
+"caller": {
+"type": "direct"
+},
+"id": "toolu_0121Egg93zBoHqAx3vWh1zBn",
+"input": {
+"course_id": "6.034",
+"k": 5,
+"query": "grading policy"
+},
+"name": "search_corpus",
+"type": "tool_use"
+}
+],
+"latency_s": 0.85,
+"stop_reason": "tool_use",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 98,
+"output_tokens": 98
+}
+},
+"f4492de1bc8a4e9c0f73b3b8132dec5bfef243f747b6f313b0626e1c0a062566": {
+"content": [
+{
+"signature": "CAQSmRkKEAgUGAI4AUIIdGhpbmtpbmcSDJMMxGZhFQe0D0GWBhoMG/Dbr4WJrh/x2zQZIjAjkY8uMjIEkkRpEKIvFOMkUs7bDjb9YyF45xgPde1M4uFJcZhN8NEndTTaZ209aRwqthjRjwTCpL5N/bNvBwmqSklZocLxJOgEpLADieI2bMEVbOxQ29P9RvyBmqXh8xfLRBMqhwBAGOuEBtMikUZ2JTK/y2R+wYrAIdoFhTeTWoyXWTcSE6w02uy8fnKyz4+srfvbGaucrXH/o6UxcQpYvo7CuCC5gn5mrYjvPPFm6TNxCU3ViJjY9vSvM+78499VqSKEBEGSSnW+zvqNn58z7Tkg23cG5PWCsvrOutKN0bTY4s0BDsDX0lq1u+IikEBZnpizZz2uv+hwkBMO7I0mwZqd8rAqfLentTZLcrh+64v4pcRsDpoqN1U0qBuVLN16oeTZ9PQSlOBzkAby7LfEor91VV0R5iCW1DSGc7xSKfNOFyRdp3OdDEo7z/xp7F23pVRCYkAy60j8reaRm88j5YJUUL/KHOuM6O4obSBP5yyIf7Bxm82hKQi3jws1yBBWB23fTcn8Op83V6QLEF1Tt2o31k1l0wJ7wHcAka3EbEY1Tql6c+sqMs43Xm66cq52Knv/2RbuY5YPMkzeOjPszR5vRlt8ur8kysKhPxlElDpaz6XJuFGnIHFcTE/UciYSxhBY4Q45bTwt0Dsnt8fowsTghCbpdmdxiDsltx9eK46BepPHgvDxgs0s5+4jkBL7i8KzxbMsC6t1RJiPWCecS7uO/J0uuO69g84Ux/09OfDn1vQtaj3D44eKru0q9F0HDc8KCXBF0bVwN8PwyI4kvGmmpTp3P5byYGb4i519dVwjytowsh5r5qS+R4hnBbEitJsja87fRsACEvLmWgxuqkQ+k1S0doEN7Nba4Wb5AGJXDU1IgN8Uu38LZOtRO8mCUlyqK2EbhS03di6SGofv9kvfLYOlsrlFQUNz4fLgvVxiMWk2J4Ehx4alseDlK0dsgQVVM7eBvomMkHQReoEt0vLTh5eaqc/mIr/+s9pd43AS2tDqAWK2kRDO2UwPBSwk1miGgTqXc4m4HaHMjjbSExHSXLyEZi8F1reretgjq36oc5iZzvujc+SFjFhQPYNSbSxFw063vcLVeH8vp3IOPjrPhefQZo9i20aImRoQF0zumzej/tMYRNtF5pnqrEGniLyCMkTzHGCyprLBv3VFs03AQqvl2b6BUsAddanxWCROKZb4Oi8VZTCn56pEInx9aM05Jr3C1zjjkKTxPhFGpViIJhYgNFidcSXvYbpltxmJtWuB6z9NauY24zenrHvkxcC65vaVL+i46UH+qS5Fh2K57pwkldtPGYpU8QDEDywBPQPTArJMbJ+itaz4cTh5XoGtnz0B2ZoJsgS9zpHbPnvslOpOZgOaAqlMxt/VwZ1eXOI7MBzdDE6k2dylwB2lx+1HuPTCmuDF/JuhU762eNMxCt1lNeQlkv7/j2WxYWff3XkPsIhJpxDmEc8CjkeH6HTmKV9bsSSyirmgk7CjfLORMGjnudLfdp09/Zs6rGyNdc0FQH3C2s2u6S11yX904e3/7DbH6VwMsgrkp3sEFA1QrRSSkdkQOwSkyfYOKZISI7odouKj9pcYkR4AcsSAd231GU+IZ6xlq09hgs6lPBxia8UdeFfMnWzUWj2lGb98OUDU3clSYtEeRImBEpdgdCI0vlxW9wW8h3xH6T1/e+xsSIxenJrpP7S9DMo9YcSZRE6i75unOwAmXMFlTouae+ACR4aZSzsR1zkOxRtMMhLvOUTQ2jku3Ogtl45cYUEG/UEqjYDIKgMh/rLb3bNNVXYVywL0ffjDwBNHaso9iSbzm02IkWsDHwl533Mea3KWf7Bqdoqr5JaAmqzRot6lx8ZsUM7AoWCe1hrBNF7MXzDgIM0BlFLVmC0Ya+ROwVW0QJz2xi/1aZPFK+ySsNGXNkFWutqP6Ut+k71YB0ahi0BdMPtA7KQbhe3E12ipfkAN7UUKLHrUQPwjl/4D4jgR9NMI6h+8Tq+BToiIQVd/df2VGZSWyBIX63f+k/VPsU46OYyaYIiDrwa60ZehF01DG5T9bQuHzjV/9LAiOvnnmhV16MsA16gKeBWuVFMgQ/hrbGBQTTYVldjqFBxOJRFMpoYUo+6vAn7U3vGzh+fsjFceLBpahM5A6hU9pau7UPmImAZh8EPmBIfCYDLnOAOgRcVtkBZyMc5IK+PFbZZe6+OD5fgqnmf6CMHEpWf0SRrDTX6zTbOsTL3F8F4ppIs9fmBrNRA9JbzvF69DCfQHecVQsYyvKh/tGPZ3d6YGV4jXfi/sJhmdD0dio71qNwAkrZxhvtgs9C1ZzhM6ysXuhcCqPOlzdSE9Kj7oOxkWgYVJeDbG/B2NtAxV8MhF7IJ+dmGGHN07ap5rNwsVsUDVfdlZt1/PmtflmlAy4JKEcJMp8lZ7NgGhhVxnq3RNd7+FFu82mTIw+99qx36lVC+AOHNX81kncgiETWeu24NcLn/K6h2PZ7GXcDHh1NTukYTqv2clMeveVKRHdbmHqRG7TRF356xPEapczhyzvF+pkGkrHpG8yGh3hBW3rWBntagAYsXSb8FMJzYx23ee1YT2jxfUnxK0vIjTqZDiJVj4NtgokD+1y+N78NxckaXURBtY7iCfzdY8F9dzrebNmYOvuc4wxUiliJMkmIFHs/WDc0d4rkRU4UeXWbZBbDhWcdV9eDxbrstidOgjjhJ88oQCSxDQeJoAj2l+2PO/ewV5lnKk6rCKDVmiwirhYWfx5XfRonL8015rE6PLQTAnP1WSXHRb7g9jjLtrve2lzC70aVCw7QD6ZAy2BYvQfpB/NeWT/Zv41FdgN9U0vwpZkDmh3gknjaARpVHxbd5A1PnnZ2S8uu6JSgGHpTURnPJDBbPqgX7ibQ+/G0SU7fdSSXjW2XA/wRfQKCrwVvV2Z+OR9uweII299KQikRPJHk0FNT9X/OYMERGH2gXaX9tsU2Ew3FpbgXYMM3MS7Pzck48GxAxViyWsYB19u99ZCYqbT5Ly/bNfbKbRyEX9M5QMzrGFP6wqMLrHl03ZoKMqDa8RRaMVycWEn+JaqaSuVqpT4aF8zbpBecb25b4oF5A027PI1zTGW6J+G/E5qtR5BQNrhnP1FDwxGkbeTyVjr88opTqZyYry1I4fk5f+E0HEdRVFZwK4JjeDJIgERtbD0HRm3eNozxVZwZjy50QXLZ0aJ3DbJWppHYgwKXKReyTdzdeDmBtGGt+l5+8GnmY4N2rgKbgNgqWpSsa+Eqw/u/+tPrJePAGzadTLL5s0Ejcscnyw3QIW56N+Pc/07rUxoUbE/6nX1z1PiLl/+eFudNZTgyRXmPd+qO/V0QurntdptfCf+laKKfeVSqtzey3rvxQkNwfNqGOpPMOcQz2BCeZ4IoIfCbcosLq9fJq65CBDbwWK7hmGDDDlQ6QRuo5/YLcvxnFiqAMoBhnBN02k3To8a32XLtou274pukeLEJXCsN26zcTH5jEmWrXe6rR4n7oSFy7PAGxbPx1ZnKe4LFKYEhmPEIR3dyumJXUPEyAlJDGIaBq3E0FEVu4KeMPKPRz0muDamSgU2WVdy10+6JnsjrtLZDR7b+7TYPtFhQeNNMKbD1hTRUZsDhXGi9hMLmuz2IQJG7sVtEafkvqMRMDE83hA2BOGuQODsmCaeviFb3Xshk6XCOgyDwipSYrVOgNpvC0VMy+Sqg/V+zI1TKH7dlKVc5cNnkSSPTWkuHOC15xf8VDVXp/j/jyZoa9GeyHeVQjv3T+IcJeOS6b79wN1ZGcgmLrZrKFEgjQ7D4JHf2hydoW04FosATxL7Qps7KpZUAB0w8YM2F8eQolwS891Wr5AgNSGY7zjA5LKZ8EcoV+w7Regc8RKb++GWxANO3nzMF+AXNVnVM31q6x8UwAvKtWqQxPgliKx+Mzjm7LG7frgk1X2Tcs56fNkY4qO60K7xt6hWnxeLzxZqTM0W0jvAZCdkrntX4p/q1HxLpwfFpnqw0ohUTBxU/+gbj65bAsVUgVp7mV6p6z0wUO33gAyJwMdtjpNPLX7XS6kJpSgi9d2TFAV8yWej+PnySfMwoxsZGzI/64O1cxaaXxXszlTidRgpsmufRMdJ7SPIN3A/8JbT2vjNZmqpx/8hoi4ntPROWNPZyj9gj9NiCL/WlJQTIRPoXgC5td+RkW5DQ7jgchW3CSzQxpnHzJtNqcBwX8FC3c/6Du60ti8Mrs945upins18v1e0XN/be0YAQ==",
+"thinking": "",
+"type": "thinking"
+},
+{
+"text": "I could only run three searches, so this list may not cover every document in the library. Each entry below is from the retrieved text.\n\n**Courses with a grading policy in the retrieved text:**\n\n1. **5.069 Crystal Structure Analysis (Spring 2010):** Problem sets up to 25 points (5 each) and exam up to 65, total 90. Late homework loses points. [html-5-069-s10-syllabus#005]\n2. **10.37 Chemical and Biological Reaction Engineering (Spring 2007):** Weekly homework, unannounced quizzes (one may be dropped), and three exams. No percentages appear in the retrieved text. [html-10-37-s07-syllabus#003]\n3. **12.010 Computational Methods of Scientific Programming (Fall 2011):** Homework 80%, final project 20%. [html-12-010-f11-syllabus#001]\n4. **12.010 Computational Methods of Scientific Programming (Fall 2024):** Each problem set and the final project are worth 25% of the grade. [html-12-010-f24-syllabus#003]\n5. **7.03 Genetics (Fall 2004):** Quizzes I–III at 100 points each, final 200, six problem sets 120; total 620 points. [html-7-03-f04-syllabus#001]\n6. **CMS.595 Learning, Media, and Technology (Spring 2024):** Class participation 25%, short assignments 25%, two written papers 25%, final project 25%. [html-cms-595-s24-syllabus#005]\n7. **5.13 Organic Chemistry II (Fall 2006):** Three remaining 50-minute exams 60% (lowest exam dropped), final exam 30%, problem sets 10%. [html-5-13-f06-syllabus#003]\n8. **18.310 Principles of Discrete Applied Mathematics (Fall 2013):** Problem sets and writing assignments 55%, three quizzes at 15% each. [html-18-310-f13-syllabus#005]\n9. **6.241J Dynamic Systems and Control (Spring 2011):** Involvement (mainly homework) 30%, midterm 30%, final 40%. [html-6-241j-s11-syllabus#002]\n10. **6.007 Electromagnetic Energy: From Motors to Lasers (Spring 2011):** 5 labs 10%, 10 problem sets 20% (lowest dropped), 2 midterms 40%, final 30%; extra-credit lab adds up to 5%. [html-6-007-s11-syllabus#003]\n11. **18.404J Theory of Computation (Fall 2020):** Homework 35%, quizzes 25%, midterm 15%, final 25%. [html-18-404j-f20-syllabus#003, html-18-404j-f20-syllabus#004]\n12. **22.105 Electromagnetic Interactions (Fall 2005):** Homework 25%, midterm 35%, final 35%, class participation 5%. [html-22-105-f05-syllabus#003]\n13. **12.864 Inference from Data and Models (Spring 2005):** Project 60%, homework 40%. [html-12-864-s05-syllabus#003]\n\n**Ukrainian materials:** The retrieved chunks from the Ukrainian documents (course 22272798, career counseling; 14634174, information security; 14634123, DevOps) did not include a grading policy. I did not find one for them.\n\nI did not check every document, so some courses may be missing from this list.",
+"type": "text"
+}
+],
+"latency_s": 8.492,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 13122,
+"output_tokens": 2271
+}
+},
+"f961cd74207796980479dd6b44ef6b7326c439dccd4805af18d0a642354b56ef": {
+"content": [
+{
+"signature": "CAQS2wcKEAgUGAI4AUIIdGhpbmtpbmcSDGelCTPn6TXoZ5lsYRoMsIDQM8bFbvb0j+AvIjDVL2OVlMbkFSLmN25tGHk5OV4rUE4ZdtMiD1cqaNIGgc0t109NdYxYWC5QIQraHyYq+AZgPsz3fSj8+8pG+0HPqenDldNd7VHqsuJz2nA/hXnUYiQjStIX1DbCr2/ZyhGnPQ+9068uH4cQ8Hre40cQxr9LOR+nyt5y1RKrFyHs8Y6tGbLEPJNcQGfgbRkKHNHenafUvy+clSJL/ho7nyBlBDvEw4MjvgCGP4WZjMv0DptzcaqxwfUB34hFuQYwSYa7Md2G6WVoOUvW50ncgzXQBZV+tQHhlBrV8iYlcETT1MTFrWK1bGon1u6q8OLNy6DoNZk6KUSyVhsHyeu0Fqxyael88mV+XemUG7qs2xokEzjqMcjFJg+Geo1GiXygyFvJkeC1xr0YqXt+AADBJzjb/HKwie+09mvL3E+0dNfYRTlKyz9i//uk6279WNZNLHOrKwqkuzx9dlj9/AssXdGK7i805e2heKf8OwVJvp0VbVQF1wUTlSNmM8XPoljpYnp6B4aHno00LXleG5BI97gFa2PXiTZL2Jy/WFIcanCaId/KTzIHPUM69xKcL91cohD4EG5bSLtf1Ul3R747eV/4Yw44uy8HIbTcNNB6+f8gl32YnKZxhXKJ7do94Rejm4CfCCqmdxTsmxipbGYlQkMzJSFJomPQmdYrXvw+xRqL3598WUX775MnVYC6KBHJwyoKOdfuYdZwPjEK8buu/6QVKqKU6Up1sYOKvfM8mDEGiPbW+EyoU8KWbe2vkbiElTMiGzJM9eFKRcomjZ6pWegl+fe9Dge+/epcp+fh7C6Q6UEvb4JHWLrGkWCtv8MqC3x11nUZPDuxBYBvgxrIZbydo2PsQN7WbSuX5x7z791Gkq9G0RtcZjl4PRjS24oFUjviaCNZ6jdte0oVvgUhihVGVyFD+ZL3BeTvhNN8hxF3J100qbn/OIacyG/WFq03VIL7UKfmq82le7dNpDMtfvN/Mw1W7nIm5mRU9w3Dj2Dq0tBzMp7vwe5Ilgo36RWk2+Ci1zY34UBKXJ5dhwC5olpbeFUq0yraPfV7PDqlsdcgwVuCIY5aTkm5kf53CU6EX3UTMnd7sHqQfqOVCKEsxpTLib8T6AGV11g6ERADS1FZYUE3+sFDCHPmJgOUfP+94Rdn4GoTtnUGa0luGCC+3/8PDxw4yRjrYYB49G8RaC5eN50tmBxZ4wWheXGm6xCIIWLjj+WWSALSXgqtEOF8y9VcaO5qZHJg+gVFxXEYAQ==",
+"thinking": "",
+"type": "thinking"
+},
+{
+"caller": {
+"type": "direct"
+},
+"id": "toolu_01Bjd7rzRxfJsMKQocA8UXqx",
+"input": {
+"k": 8,
+"query": "оцінювання курсу форми контролю підсумкова оцінка"
+},
+"name": "search_corpus",
+"type": "tool_use"
+},
+{
+"caller": {
+"type": "direct"
+},
+"id": "toolu_01T6YcEZvoqM5RtuQckwZEmM",
+"input": {
+"k": 8,
+"query": "final grade weighting percent of grade quizzes project participation"
+},
+"name": "search_corpus",
+"type": "tool_use"
+}
+],
+"latency_s": 1.736,
+"stop_reason": "tool_use",
+"usage": {
+"cache_read_tokens": 2684,
+"cache_write_tokens": 0,
+"input_tokens": 4189,
+"output_tokens": 275
+}
+}
+}
