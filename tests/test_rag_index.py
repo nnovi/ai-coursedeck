@@ -1,11 +1,20 @@
 import hashlib
+import json
 
 import numpy as np
 import pytest
 from qdrant_client import QdrantClient
 
 from coursedeck.rag.eval_retrieval import is_relevant
-from coursedeck.rag.index import Retriever, matches, parse_filters, qdrant_filter, tokenize
+from coursedeck.rag.index import (
+    Retriever,
+    agent_queries,
+    eval_questions,
+    matches,
+    parse_filters,
+    qdrant_filter,
+    tokenize,
+)
 
 
 class BagOfWordsEmbedder:
@@ -88,3 +97,15 @@ def test_relevance_by_document_and_evidence():
     q = {"relevant": [{"doc_id": "d3", "evidence": "problem sets 35% of the grade"}]}
     assert is_relevant(CHUNKS[2], q)
     assert not is_relevant(CHUNKS[3], q)
+
+
+def test_rebuild_keeps_the_agent_search_queries(tmp_path):
+    """Their vectors must survive `index build`, or a replay of the agent tasks loads bge-m3."""
+    run = tmp_path / "haiku" / "run1.jsonl"
+    run.parent.mkdir()
+    trace = [{"event": "tool_call", "tool": "search_corpus", "args": {"query": "12.010 grading"}},
+             {"event": "tool_call", "tool": "get_course_notes", "args": {"query": "not a search"}},
+             {"event": "tool_ok", "tool": "search_corpus"}]
+    run.write_text(json.dumps({"id": "t01", "trace": trace}) + "\n", encoding="utf-8")
+    assert agent_queries(tmp_path) == {"12.010 grading"}
+    assert agent_queries() <= eval_questions()  # the committed runs are in the keep set

@@ -252,12 +252,28 @@ def main() -> None:
 
 
 def eval_questions() -> set[str]:
-    """Eval questions (retrieval and answer testsets) keep their cached embeddings, so CI
-    does not need the model."""
+    """Texts the evals embed keep their cached embeddings, so CI and replays do not need the
+    model: the retrieval and answer testset questions, and the search queries of the
+    recorded agent task runs."""
     from coursedeck.rag.eval_answers import TESTSET, read_jsonl
     from coursedeck.rag.eval_retrieval import QUESTIONS, read_questions
 
-    return {q["question"] for q in read_questions(QUESTIONS) + read_jsonl(TESTSET)}
+    return ({q["question"] for q in read_questions(QUESTIONS) + read_jsonl(TESTSET)}
+            | agent_queries())
+
+
+def agent_queries(root: Path = Path("results/agent")) -> set[str]:
+    """`search_corpus` queries in the traces of results/agent/**/run*.jsonl. Without them a
+    rebuild would prune their vectors, and `python main.py --agent` would load bge-m3."""
+    out = set()
+    for path in sorted(root.glob("**/run*.jsonl")):
+        for line in path.read_text("utf-8").splitlines():
+            for event in json.loads(line).get("trace", []):
+                if event.get("event") == "tool_call" and event.get("tool") == "search_corpus":
+                    query = (event.get("args") or {}).get("query")
+                    if isinstance(query, str):
+                        out.add(query)
+    return out
 
 
 if __name__ == "__main__":
