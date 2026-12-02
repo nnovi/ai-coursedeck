@@ -1,14 +1,14 @@
 {
  "summary": {
-  "documents": 131,
+  "documents": 134,
   "formats": {
    "pdf": 43,
-   "html": 55,
+   "html": 58,
    "docx": 8,
    "pptx": 25
   },
   "dedup": {
-   "keep": 130,
+   "keep": 133,
    "drop_near": 1
   },
   "params": {
@@ -1926,6 +1926,64 @@
     "heading": 4,
     "paragraph": 7,
     "table": 1
+   },
+   "dropped": {},
+   "dedup": {
+    "action": "keep"
+   },
+   "chunks_structure": 2,
+   "duplicate_chunks_structure": 0,
+   "chunks_fixed": 1,
+   "duplicate_chunks_fixed": 0
+  },
+  "html-cd-501-late-policy-2024": {
+   "format": "html",
+   "kind": "policy",
+   "lang": "en",
+   "chars": 523,
+   "content_hash": "159bad8b78b64889dbaee049b15c6345d4fc7649747216bb107e4abe97de2932",
+   "blocks": {
+    "heading": 3,
+    "paragraph": 4
+   },
+   "dropped": {},
+   "dedup": {
+    "action": "keep"
+   },
+   "chunks_structure": 1,
+   "duplicate_chunks_structure": 0,
+   "chunks_fixed": 1,
+   "duplicate_chunks_fixed": 0
+  },
+  "html-cd-501-late-policy-2025": {
+   "format": "html",
+   "kind": "policy",
+   "lang": "en",
+   "chars": 514,
+   "content_hash": "67ec7e5a8156c52b0208b6929b7943de1957037675b66cbaa420561821c1daac",
+   "blocks": {
+    "heading": 3,
+    "paragraph": 4
+   },
+   "dropped": {},
+   "dedup": {
+    "action": "keep"
+   },
+   "chunks_structure": 1,
+   "duplicate_chunks_structure": 0,
+   "chunks_fixed": 1,
+   "duplicate_chunks_fixed": 0
+  },
+  "html-cd-501-s25-syllabus": {
+   "format": "html",
+   "kind": "syllabus",
+   "lang": "en",
+   "chars": 1179,
+   "content_hash": "19df386ca24b6c8080e339a2c40cfabe1d3225aaf7f53dc71f1c0be54879f816",
+   "blocks": {
+    "heading": 5,
+    "paragraph": 6,
+    "list_item": 4
    },
    "dropped": {},
    "dedup": {

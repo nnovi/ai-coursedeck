@@ -7,6 +7,8 @@
     python main.py --dry-run       # show what would run
     python main.py --rag           # RAG part: index, retrieval eval, answer eval + judge,
                                    # quality thresholds (same as `make rag`)
+    python main.py --agent         # agent part: unit tests, the agent task set (cached
+                                   # replies; starts the coursedeck-catalog MCP server)
 
 Experiments are defined in configs/experiments.toml. Results are reused when
 results/runs/<name>/summary.json exists, so re-running is free; the comparison table is
@@ -81,11 +83,15 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--rag", action="store_true",
                     help="run the RAG pipeline and its evals instead of the extraction benchmark")
+    ap.add_argument("--agent", action="store_true",
+                    help="run the agent tests and task set instead of the extraction benchmark")
     args = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     load_dotenv()
     if args.rag:
         sys.exit(run_rag())
+    if args.agent:
+        sys.exit(run_agent())
 
     experiments = load_experiments(args.config)
     if args.only:
@@ -123,6 +129,22 @@ def main() -> None:
     print()
     print(md)
     print(f"written to {COMPARISON}")
+
+
+def run_agent() -> int:
+    """Agent unit tests (no API), then the task set. Model replies are cached in
+    data/agent/llm_cache.json, so a re-run of the committed tasks costs nothing."""
+    import subprocess
+
+    steps = [["pytest", "-q", "tests/test_agent.py", "tests/test_mcp.py",
+              "tests/test_memory.py"],
+             ["coursedeck.agent.evals", "--models", "haiku:3", "sonnet:1"]]
+    for step in steps:
+        print(f"\n$ python -m {' '.join(step)}", flush=True)
+        code = subprocess.call([sys.executable, "-m", *step])
+        if code:
+            return code
+    return 0
 
 
 def run_rag() -> int:

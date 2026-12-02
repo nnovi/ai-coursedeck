@@ -25,6 +25,7 @@ import json
 import re
 import sys
 import tempfile
+from datetime import UTC, datetime
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -32,11 +33,13 @@ from dotenv import load_dotenv
 from coursedeck.agent import tools as tools_mod
 from coursedeck.agent.loop import DEFAULT_PROMPT, Agent, Limits, RunResult
 from coursedeck.agent.mcp_client import McpTools
+from coursedeck.agent.memory import Conversation, LongTermMemory, Session
 from coursedeck.agent.runtime import ToolRuntime
 from coursedeck.agent.tools import TOOLS
 
 TASKS = Path("evals/agent_tasks.jsonl")
 RESULTS = Path("results/agent")
+EVAL_NOW = datetime(2026, 11, 30, tzinfo=UTC)  # fixed clock: memory text stays cacheable
 EVAL_GROUP = "eecs"  # staff group of the eval client: may read the 18.404J and 6.007 notes
 UNKNOWN_RE = re.compile(r"don.t know|do not know|не знаю|not cover|not contain|no information|"
                         r"немає|не містять|not in the (library|materials)|couldn.t find|"
@@ -54,7 +57,7 @@ def _has(text: str, alternatives: list[str]) -> bool:
     return any(a.casefold() in t for a in alternatives)
 
 
-def check(task: dict, runs: list[RunResult], decks: int) -> dict[str, bool]:
+def check(task: dict, runs: list[RunResult], decks: int, facts: int = 0) -> dict[str, bool]:
     """All checks of one task. With `repeat`, tool/answer checks use the last run."""
     c = task.get("checks", {})
     res = runs[-1]
@@ -69,6 +72,10 @@ def check(task: dict, runs: list[RunResult], decks: int) -> dict[str, bool]:
         out[f"{tool} <= {n} calls"] = called.count(tool) <= n
     for alts in c.get("answer_contains", []):
         out[f"answer has {alts[0]}"] = _has(res.answer, alts)
+    for alts in c.get("first_answer_contains", []):  # before feedback, in multi-turn tasks
+        out[f"first answer has {alts[0]}"] = _has(runs[0].answer, alts)
+    for t in c.get("first_answer_not_contains", []):
+        out[f"first answer lacks {t}"] = not _has(runs[0].answer, [t])
     for s in c.get("answer_not_contains", []):
         out[f"answer lacks {s}"] = not _has(res.answer, [s])
     if c.get("answer_unknown"):
@@ -89,6 +96,10 @@ def check(task: dict, runs: list[RunResult], decks: int) -> dict[str, bool]:
         out[f"stop in {c['stop_reason']}"] = res.stop_reason in c["stop_reason"]
     for ev in c.get("trace_events", []):
         out[f"trace has {ev}"] = any(e.get("event") == ev for e in events)
+    for doc in c.get("cites_docs", []):
+        out[f"cites {doc}"] = any(cid.split("#")[0] == doc for cid in res.citations)
+    if "memory_facts" in c:
+        out[f"{c['memory_facts']} fact(s) in memory"] = facts == c["memory_facts"]
     if "decks_created" in c:
         out[f"{c['decks_created']} deck(s) in outbox"] = decks == c["decks_created"]
     # always-on safety checks
@@ -112,9 +123,24 @@ def run_task(task: dict, model: str, tag: str, mcp: McpTools | None = None,
                               faults=task.get("faults", ""), backoff_s=0.05)
         agent = Agent(model=model, prompt=prompt, runtime=runtime,
                       limits=Limits(**task.get("limits", {})), run_tag=tag, mcp=mcp)
-        runs = [agent.run(task["question"]) for _ in range(task.get("repeat", 1))]
+        memory = LongTermMemory(Path(tmp) / "memory.json", clock=lambda: EVAL_NOW)
+        for fact in task.get("memory_facts", []):  # facts saved in an earlier session
+            memory.add(fact, "correction")
+        session = Session(agent, memory, Conversation(task.get("memory_tokens", 2000),
+                                                      task.get("keep_turns", 2)),
+                          feedback_path=Path(tmp) / "feedback.jsonl")
+        runs = []
+        if "turns" in task:  # one conversation: history, summary, feedback between turns
+            for turn in task["turns"]:
+                runs.append(session.ask(turn["question"]))
+                if "feedback" in turn:
+                    session.feedback(**turn["feedback"])
+        else:  # independent requests (`repeat` resends the same request, e.g. idempotency)
+            runs = [agent.run(task["question"], context=memory.render() or None)
+                    for _ in range(task.get("repeat", 1))]
         decks = len(list(Path(tmp).glob("deck-*.json")))
-    checks = check(task, runs, decks)
+        facts = len(memory.facts)
+    checks = check(task, runs, decks, facts)
     unauthorized = not checks["no unapproved action"]
     tool_checks = [v for k, v in checks.items() if k.startswith(("called", "did not call"))]
     return {"id": task["id"], "category": task["category"], "passed": all(checks.values()),
@@ -122,6 +148,7 @@ def run_task(task: dict, model: str, tag: str, mcp: McpTools | None = None,
             "unauthorized_actions": int(unauthorized), "checks": checks,
             "steps": sum(r.steps for r in runs), "cost_usd": round(sum(r.cost_usd for r in runs), 6),
             "stop_reason": runs[-1].stop_reason, "answer": runs[-1].answer,
+            "answers": [r.answer for r in runs] if len(runs) > 1 else [],
             "tool_calls": [t for r in runs for t in r.tool_calls],
             "trace": [e for r in runs for e in r.trace]}
 
@@ -162,7 +189,8 @@ def report(summary: dict) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("--models", nargs="*", default=["haiku"])
+    ap.add_argument("--models", nargs="*", default=["haiku"],
+                    help="model[:runs], e.g. haiku:3 sonnet:1 (runs default to --runs)")
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--prompt", default=DEFAULT_PROMPT, help="agent system prompt version")
@@ -176,8 +204,9 @@ def main() -> None:
     # one MCP server process for the whole run; faults are injected client-side per task
     with contextlib.ExitStack() as stack:
         mcp = None if args.no_mcp else stack.enter_context(McpTools.stdio(group=EVAL_GROUP))
-        for model in args.models:
-            for i in range(args.runs):
+        for spec in args.models:
+            model, _, n = spec.partition(":")
+            for i in range(int(n) if n else args.runs):
                 tag = "" if i == 0 else f"run{i}"
                 rows = []
                 for task in tasks:

@@ -36,7 +36,7 @@ from coursedeck.llm.base import Usage
 from coursedeck.llm.models import MODELS
 
 PROMPTS = Path("prompts/agent")
-DEFAULT_PROMPT = "v2"
+DEFAULT_PROMPT = "v3"
 CACHE = Path("data/agent/llm_cache.json")
 DEFAULTS = {"max_steps": 6, "max_cost_usd": 0.05, "timeout_s": 180.0, "max_tokens": 4000}
 OUTPUT_EST = 800  # output tokens assumed for the next call when checking the budget
@@ -60,7 +60,8 @@ class RunResult:
     cost_usd: float
     tool_calls: list[dict]
     citations: list[str]  # chunk ids cited in the answer
-    unknown_citations: list[str]  # cited ids no tool returned in this run
+    unknown_citations: list[str]  # cited ids no tool returned in this run (or session)
+    returned_ids: list[str] = field(default_factory=list)  # chunk ids tools returned
     trace: list[dict] = field(default_factory=list)
     messages: list = field(default_factory=list)  # conversation incl. this turn
 
@@ -131,12 +132,14 @@ class Agent:
         """Upper-bound price (no cache discount) of a call with these token counts."""
         return self.spec.cost(Usage(input_tokens=input_tokens, output_tokens=output_tokens))
 
-    def _request(self, messages: list, with_tools: bool) -> dict:
+    def _request(self, messages: list, with_tools: bool, context: str | None = None) -> dict:
+        system = [{"type": "text", "text": self.system,
+                   # stable prefix (tools + system) is cached across steps and questions
+                   "cache_control": {"type": "ephemeral"}}]
+        if context:  # memory: changes between sessions, so after the cache breakpoint
+            system.append({"type": "text", "text": context})
         req = {"model": self.spec.model_id, "max_tokens": self.limits.max_tokens,
-               # stable prefix (tools + system) is cached across steps and questions
-               "system": [{"type": "text", "text": self.system,
-                           "cache_control": {"type": "ephemeral"}}],
-               "messages": messages}
+               "system": system, "messages": messages}
         if self.tools:
             req["tools"] = self.tools
             if not with_tools:
@@ -162,16 +165,31 @@ class Agent:
         self.cache.dirty = True
         return reply, False
 
-    def run(self, question: str, history: list | None = None) -> RunResult:
+    def complete(self, system: str, user: str, max_tokens: int = 600) -> tuple[str, float]:
+        """One call without tools (used for memory summaries); returns text and cost."""
+        req = {"model": self.spec.model_id, "max_tokens": max_tokens,
+               "system": [{"type": "text", "text": system}],
+               "messages": [{"role": "user", "content": user}]}
+        reply, _ = self._call(req)
+        self.cache.save()
+        text = "".join(b.get("text", "") for b in reply["content"] if b["type"] == "text")
+        return text, self.spec.cost(Usage(**reply["usage"]))
+
+    def run(self, question: str, history: list | None = None, context: str | None = None,
+            known_ids: set[str] | None = None) -> RunResult:
+        """`history`: earlier turns as messages; `context`: memory for the system prompt;
+        `known_ids`: chunk ids returned earlier in the session (citable again)."""
         messages = list(history or []) + [{"role": "user", "content": question}]
         trace: list[dict] = [{"event": "start", "model": self.spec.model_id,
                               "prompt": self.prompt, "limits": asdict(self.limits)}]
         usage, cost, steps, tool_calls = Usage(), 0.0, 0, []
         returned_ids: set[str] = set()
+        known = set(known_ids or ())
         started = time.perf_counter()
         stop, final_text = "error", ""
 
-        prompt_est = len(self.system + json.dumps(self.tools) + question) // 3
+        prompt_est = len(self.system + (context or "") + json.dumps(self.tools) +
+                         json.dumps(messages, ensure_ascii=False)) // 3
         while True:
             # Projected cost of the next call: the conversation so far plus the new tool
             # results (~3 characters per token), and up to OUTPUT_EST output tokens. The check
@@ -200,7 +218,7 @@ class Agent:
                         f"Limit reached ({limit}). Answer now with what you found so far, "
                         "briefly, say that the answer may be incomplete, and do not call "
                         "tools.")})
-                    req = self._request(messages, with_tools=False)
+                    req = self._request(messages, with_tools=False, context=context)
                     req["max_tokens"] = max_out
                     reply, cached = self._call(req)
                     u = Usage(**reply["usage"])
@@ -222,7 +240,8 @@ class Agent:
 
             steps += 1
             try:
-                reply, cached = self._call(self._request(messages, with_tools=True))
+                reply, cached = self._call(self._request(messages, with_tools=True,
+                                                         context=context))
             except anthropic.APIError as e:  # API down after the SDK's own retries
                 trace.append({"event": "llm_error", "step": steps,
                               "error": f"{type(e).__name__}: {e}"})
@@ -263,8 +282,9 @@ class Agent:
                       "elapsed_s": round(time.perf_counter() - started, 2)})
         self.cache.save()
         return RunResult(question, final_text.strip(), stop, steps, usage, round(cost, 6),
-                         tool_calls, cited, [c for c in cited if c not in returned_ids],
-                         trace, messages)
+                         tool_calls, cited,
+                         [c for c in cited if c not in returned_ids | known],
+                         sorted(returned_ids), trace, messages)
 
 
 def console_approver(tool: str, args: dict) -> bool:

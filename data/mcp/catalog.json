@@ -736,6 +736,35 @@
    }
   ]
  },
+ "CD.501": {
+  "course_title": "Teaching with AI Tools",
+  "runs": [
+   {
+    "version": "2024-08-26",
+    "year": 2024,
+    "is_latest": false,
+    "document_kinds": [
+     "policy"
+    ]
+   },
+   {
+    "version": "2025-08-25",
+    "year": 2025,
+    "is_latest": true,
+    "document_kinds": [
+     "policy"
+    ]
+   },
+   {
+    "version": "Spring 2025",
+    "year": 2025,
+    "is_latest": true,
+    "document_kinds": [
+     "syllabus"
+    ]
+   }
+  ]
+ },
  "CMS.595": {
   "course_title": "Learning, Media, and Technology",
   "runs": [

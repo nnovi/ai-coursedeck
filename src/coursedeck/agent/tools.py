@@ -150,13 +150,15 @@ def create_deck_draft(args: DeckArgs, outbox: Path | None = None) -> dict:
     key = idempotency_key(args)
     path = outbox / f"deck-{key}.json"
     if path.exists():
-        return {"deck_id": key, "status": "already_exists", "path": path.as_posix()}
+        return {"deck_id": key, "status": "already_exists", "path": path.name}
     outbox.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps({"deck_id": key, **args.model_dump()}, ensure_ascii=False,
                               indent=1), encoding="utf-8")
     tmp.replace(path)  # atomic: a crash never leaves a half-written draft under the key
-    return {"deck_id": key, "status": "created", "path": path.as_posix()}
+    # the file name only: the model needs no local directory, and the reply stays the same
+    # wherever the outbox is (the evals use a temporary one), so cached replies replay
+    return {"deck_id": key, "status": "created", "path": path.name}
 
 
 # --- specs --------------------------------------------------------------------------------

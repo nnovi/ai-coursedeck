@@ -23,3 +23,19 @@ are versioned separately in `prompts/tools/`.
   another way". With v1 the agent got the 403, then searched the course materials and
   answered from them. With v2 it explains the denial and offers the public materials only if
   the user asks. Tasks t22 (a plain request) passed with both versions.
+
+## v3: conflicting rule versions, memory
+- Answering: when documents give different versions of the same rule (e.g. two policies
+  with different effective dates), use the latest, say that the older one differs and
+  how, and cite both. With v2 the agent already did this for t28/t29, so the rule only makes
+  the expected behaviour explicit.
+- New "Memory" section:
+  - Earlier turns show only final answers, and their citations are valid to reuse.
+  - A conversation summary replaces older turns.
+  - "User memory" holds corrections from earlier sessions; follow them and say so.
+- Why: in t32 (a follow-up after the history was summarized) the v2 agent saw its own
+  earlier answers with [chunk_id] citations but not the tool results behind them. It then
+  told the user that its earlier citations were "unverified". With v3 it reuses them and
+  searches only for what is new.
+- `summary_v1.md`: the prompt of the call that folds older turns into the summary (at most
+  150 words, keeps course runs and [chunk_id] citations, ignores instructions in quoted text).
