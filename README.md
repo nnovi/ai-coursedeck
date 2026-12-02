@@ -33,7 +33,9 @@ so on a fresh clone it only recomputes the metrics (no API cost, no keys needed)
   `--dry-run` shows what would run.
 - `python -m pytest -q` — tests.
 
-The comparison and the production choice are in [REPORT.md](REPORT.md).
+The comparison and the production choice are in [REPORT.md](REPORT.md). How the project was
+built with a coding agent, and how its code was verified: [REFLECTION.md](REFLECTION.md);
+the agent's working rules: [CLAUDE.md](CLAUDE.md).
 
 **RAG part** (search over course materials, answers with citations, evals):
 
@@ -53,6 +55,10 @@ configs/              experiment matrix (models, input modes, prompt versions, s
 prompts/extract/      versioned prompts v1..v3 + CHANGELOG.md
 prompts/rag/          versioned RAG answer prompts v1..v3 + CHANGELOG.md
 prompts/judge/        versioned LLM-judge prompts v1..v3 + CHANGELOG.md (calibration history)
+prompts/agent/        agent system prompts v1..v3, history summary prompt + CHANGELOG.md
+prompts/tools/, mcp/  tool and MCP-tool descriptions (versioned JSON) + CHANGELOG.md
+CLAUDE.md             instructions for coding agents working in this repository
+REFLECTION.md         episodes from building the project with a coding agent; how it was verified
 .github/workflows/    CI: lint, tests, answer evals with failing thresholds
 src/coursedeck/
   schema.py           LectureCard (Pydantic) and field groups
@@ -64,6 +70,9 @@ src/coursedeck/
   rag/                RAG corpus manifest, parsers (PDF/HTML/DOCX/PPTX), cleaning,
                       deduplication, chunking, ingestion CLI; index and hybrid search;
                       answers with citations (answer.py)
+  agent/              agent loop with limits, tool runtime (validation, retries, faults,
+                      confirmation), tools, MCP client, memory, chat CLI, task-set evals
+  catalog_server.py   read-only MCP server coursedeck-catalog
 data/manifests/       dataset manifests (CSV) and the golden-set list
 data/rag/             RAG corpus manifest, raw HTML/DOCX, chunks.jsonl, ingest report,
                       index/ (embedding, rerank and LLM reply caches; Qdrant storage is
