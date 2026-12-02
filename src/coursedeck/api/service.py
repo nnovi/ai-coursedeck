@@ -1,0 +1,150 @@
+"""One question through the agent, as the API and the job worker run it: the answer cache,
+the per-key budget, the agent with the caller's MCP group, and pending actions.
+
+What goes into the answer-cache key: everything the answer depends on. That is the
+normalized question, the model, the prompt and tool-description versions (including the
+MCP server's tool definitions), the corpus version and the caller's staff group. The group
+matters because the staff notes one group may read must never be served from the cache to
+another.
+
+What is never cached (see README, "What is not cached"):
+- errors and partial answers (any stop other than end_turn, any failed tool call);
+- answers that proposed an action: the action is per caller and must be confirmed;
+- answers citing a chunk id no tool returned.
+"""
+
+import hashlib
+import json
+import secrets
+import unicodedata
+from dataclasses import dataclass, field
+from functools import lru_cache
+from pathlib import Path
+
+from coursedeck.agent.loop import DEFAULT_PROMPT, Agent, Limits, ReplyCache, Sink
+from coursedeck.agent.runtime import ToolRuntime
+from coursedeck.api.settings import ApiKey, Settings
+from coursedeck.api.store import Reservation, Store
+from coursedeck.llm.models import MODELS
+
+CACHE_VERSION = "answer-v1"  # bump when the cached value's shape changes
+CHUNKS = Path("data/rag/chunks.jsonl")
+TOOLS_VERSION = "v1"
+
+
+def normalize(question: str) -> str:
+    """Unicode NFKC, case-folded, whitespace collapsed, trailing punctuation dropped:
+    "How is 12.010 graded?" and "how is  12.010 graded" share a cache entry."""
+    q = " ".join(unicodedata.normalize("NFKC", question).split()).casefold()
+    return q.rstrip(" ?!.;:")
+
+
+@lru_cache(maxsize=1)
+def corpus_version() -> str:
+    """Hash of the chunk file the search runs on: a re-ingested corpus invalidates every
+    cached answer."""
+    return hashlib.sha256(CHUNKS.read_bytes()).hexdigest()[:16] if CHUNKS.exists() else "none"
+
+
+class BudgetExceeded(Exception):
+    pass
+
+
+@dataclass
+class Answer:
+    question: str
+    answer: str
+    stop_reason: str
+    citations: list[str]
+    steps: int
+    cost_usd: float
+    cached: bool
+    model: str
+    prompt: str
+    pending_actions: list[dict] = field(default_factory=list)
+    tool_calls: list[dict] = field(default_factory=list)
+    trace: list[dict] = field(default_factory=list)
+
+    def public(self) -> dict:
+        d = self.__dict__.copy()
+        d.pop("trace")
+        return d
+
+
+class AgentService:
+    def __init__(self, settings: Settings, store: Store, llm, mcp: dict | None = None):
+        """`llm`: the AsyncAnthropic client made at startup (a fake in tests); `mcp`: an
+        McpTools connection per staff group."""
+        self.settings, self.store, self.llm, self.mcp = settings, store, llm, mcp or {}
+        self.prompt = settings.prompt or DEFAULT_PROMPT
+        self.model_id = MODELS[settings.model].model_id
+
+    def cache_key(self, question: str, key: ApiKey) -> str:
+        mcp = self.mcp.get(key.group)
+        parts = {"v": CACHE_VERSION, "q": normalize(question), "model": self.model_id,
+                 "prompt": self.prompt, "tools": TOOLS_VERSION,
+                 "mcp_tools": sorted(json.dumps(d, sort_keys=True)
+                                     for d in mcp.definitions.values()) if mcp else [],
+                 "tool_names": self.settings.tool_names, "corpus": corpus_version(),
+                 "group": key.group}
+        return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
+
+    async def cached(self, question: str, key: ApiKey) -> Answer | None:
+        hit = await self.store.get_answer(self.cache_key(question, key))
+        if hit is None:
+            return None
+        return Answer(**{**hit, "question": question, "cached": True, "cost_usd": 0.0})
+
+    async def reserve(self, key: ApiKey) -> Reservation:
+        res = await self.store.reserve(key.key_id, self.settings.request_max_usd,
+                                       self.settings.daily_budget_usd)
+        if res is None:
+            raise BudgetExceeded(key.key_id)
+        return res
+
+    def agent(self, key: ApiKey, approver, max_cost_usd: float) -> Agent:
+        mcp = self.mcp.get(key.group)
+        runtime = ToolRuntime(approver=approver)
+        return Agent(model=self.settings.model, prompt=self.prompt, runtime=runtime,
+                     limits=Limits(max_cost_usd=max_cost_usd), cache=ReplyCache(None),
+                     client=self.llm, tool_names=self.settings.tool_names, mcp=mcp)
+
+    async def run(self, question: str, key: ApiKey, reservation: Reservation,
+                  sink: Sink | None = None) -> Answer:
+        """Run the agent within the reserved budget; settle the budget, keep proposed
+        actions pending for this key, and cache the answer if it may be cached."""
+        proposed: list[tuple[str, str, dict]] = []
+
+        def approver(tool: str, args: dict) -> str:  # never runs an action: keeps it pending
+            action_id = secrets.token_urlsafe(9)
+            proposed.append((action_id, tool, args))
+            return action_id
+
+        spent = reservation.usd  # if the run fails unexpectedly, the reservation is kept
+        try:
+            res = await self.agent(key, approver, reservation.usd).arun(question, sink=sink)
+            spent = res.cost_usd
+        finally:
+            await self.store.settle(reservation, spent)
+
+        pending = []
+        for action_id, tool, args in proposed:
+            await self.store.add_pending(key.key_id, action_id, tool, args,
+                                         self.settings.pending_ttl_s)
+            pending.append({"action_id": action_id, "tool": tool, "args": args,
+                            "confirm_url": f"/v1/actions/{action_id}/confirm",
+                            "expires_in_s": self.settings.pending_ttl_s})
+        out = Answer(question=question, answer=res.answer, stop_reason=res.stop_reason,
+                     citations=res.citations, steps=res.steps, cost_usd=res.cost_usd,
+                     cached=False, model=self.model_id, prompt=self.prompt,
+                     pending_actions=pending, tool_calls=res.tool_calls, trace=res.trace)
+        cacheable = (res.stop_reason == "end_turn" and res.answer and not pending
+                     and not res.unknown_citations
+                     and not any(c["is_error"] for c in res.tool_calls))
+        if cacheable:
+            value = out.public()
+            for k in ("question", "cached", "cost_usd", "pending_actions"):
+                value.pop(k)
+            await self.store.set_answer(self.cache_key(question, key), value,
+                                        self.settings.cache_ttl_s)
+        return out

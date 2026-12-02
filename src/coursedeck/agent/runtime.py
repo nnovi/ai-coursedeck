@@ -28,8 +28,13 @@ from pydantic import ValidationError
 
 from coursedeck.agent.tools import TOOLS, ToolError, ToolSpec
 
-Approver = Callable[[str, dict], bool]
+# True: run it now (a person said yes); False: refused; a string: the id of an action kept
+# pending until the person confirms it outside the conversation (the API).
+Approver = Callable[[str, dict], bool | str]
 FAULT_KINDS = {"timeout", "slow", "503", "429", "schema", "drop"}
+# One pool for every runtime: the API makes a runtime per request, and a pool per runtime
+# would leave its idle threads behind after each request.
+POOL = ThreadPoolExecutor(max_workers=16, thread_name_prefix="tool")
 
 
 class ToolUnavailable(Exception):
@@ -109,7 +114,7 @@ class ToolRuntime:
         self.max_retries, self.backoff_s = max_retries, backoff_s
         self.specs = specs or TOOLS
         self.remote = remote or {}
-        self.pool = ThreadPoolExecutor(max_workers=4)
+        self.pool = POOL
 
     def _fault(self, tool: str) -> Fault | None:
         for f in self.faults:
@@ -172,7 +177,15 @@ class ToolRuntime:
             side_effect, safe = not tool.read_only, tool.read_only
 
         if side_effect:
-            approved = bool(self.approver(name, payload))
+            decision = self.approver(name, payload)
+            if isinstance(decision, str):  # pending: confirmed later, by a separate request
+                events.append({"event": "confirmation", "tool": name, "approved": False,
+                               "pending_action": decision})
+                return Outcome(f"Not executed yet: the action is waiting for the user's "
+                               f"confirmation (action id {decision}). Tell the user what it "
+                               "will do and that it runs only after they confirm it. Do not "
+                               "call it again.", False, events)
+            approved = bool(decision)
             events.append({"event": "confirmation", "tool": name, "approved": approved})
             if not approved:
                 return Outcome("Not executed: the user did not confirm this action. Do not "

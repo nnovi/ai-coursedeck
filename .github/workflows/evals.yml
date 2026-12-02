@@ -1,20 +1,15 @@
-name: evals
+name: ci
 
 on:
-  push:
-    branches: [main]
+  push:            # every branch
   pull_request:
   workflow_dispatch:
 
 jobs:
-  rag-evals:
+  tests-and-evals:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # Answers and judge verdicts come from the committed cache (data/rag/index/llm.json).
-      # If a prompt, the testset or the corpus changed, the missing replies are requested
-      # from the API, which needs this repository secret (optional otherwise).
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       HF_HUB_DISABLE_TELEMETRY: "1"
     steps:
       - uses: actions/checkout@v5
@@ -29,14 +24,30 @@ jobs:
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -e ".[dev]"
 
+      - name: Cache the Hugging Face tokenizer
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/huggingface
+          key: hf-bge-m3-tokenizer-v1
+
+      - name: Fetch the tokenizer (the only network step before the tests)
+        run: python -c "from coursedeck.rag.chunk import tokenizer; tokenizer()"
+
       - name: Lint
         run: ruff check .
 
-      - name: Unit tests
+      - name: Unit tests (no network, no API key; tests/conftest.py blocks connections)
+        env:
+          ANTHROPIC_API_KEY: ""
+          HF_HUB_OFFLINE: "1"
         run: python -m pytest -q
 
       - name: Answer evals with thresholds
         # Deterministic metrics + calibrated LLM judge; exits 1 below evals/thresholds.toml.
+        # Replies come from the committed cache (data/rag/index/llm.json). If a prompt, the
+        # testset or the corpus changed, the missing replies need this repository secret.
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python -m coursedeck.rag.eval_answers --judge --check
 
       - name: Upload eval report
@@ -47,3 +58,29 @@ jobs:
           path: |
             results/rag/answers.md
             results/rag/answers.json
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Compose file is valid
+        run: cp .env.example .env && docker compose config --quiet
+
+      - name: Build the image
+        run: docker compose build api
+
+      - name: The API starts and answers /health (Redis up; no model call)
+        run: |
+          docker compose up -d redis api
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8000/health; then exit 0; fi
+            sleep 2
+          done
+          docker compose logs api
+          exit 1
+
+      - name: Stop
+        if: always()
+        run: docker compose down -v

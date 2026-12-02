@@ -1,0 +1,26 @@
+# Only what the Dockerfile copies is needed; keep the build context small and secret-free.
+.git
+.github
+.venv
+venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.env
+.env.*
+!.env.example
+outbox
+results
+data/pdfs
+data/pdfs_extra
+data/cache
+data/golden
+data/manifests
+data/agent
+data/rag/raw
+data/rag/index/qdrant
+data/rag/index/llm.json
+data/rag/chunks_fixed.jsonl
+evals
+scripts
+tests

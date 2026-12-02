@@ -47,6 +47,12 @@ make ask Q="How was 12.010 graded in Fall 2011?"
 On a fresh clone it runs from the committed caches (embeddings, rerank scores, model
 replies): no GPU and no API key needed. Results: [REPORT.md, section 7](REPORT.md#7-rag-on-course-materials-retrieval-answers-evals).
 
+**API** (the agent as a service, with Redis):
+
+```bash
+docker compose up --build         # http://localhost:8000/docs; see "API (production service)"
+```
+
 ## Layout
 
 ```
@@ -73,6 +79,9 @@ src/coursedeck/
   agent/              agent loop with limits, tool runtime (validation, retries, faults,
                       confirmation), tools, MCP client, memory, chat CLI, task-set evals
   catalog_server.py   read-only MCP server coursedeck-catalog
+  api/                FastAPI app, Redis store (cache, limits, budgets, jobs), agent service,
+                      background-job worker
+Dockerfile, compose.yaml   the API, the worker and Redis: docker compose up --build
 data/manifests/       dataset manifests (CSV) and the golden-set list
 data/rag/             RAG corpus manifest, raw HTML/DOCX, chunks.jsonl, ingest report,
                       index/ (embedding, rerank and LLM reply caches; Qdrant storage is
@@ -670,6 +679,169 @@ confirmation. The catalog and the staff notes are different:
   `tools/list`, so the server can change or add tools without a change to the agent.
 - **Cost.** One more process, and the tool list is fetched at start-up. For tools that are
   this application's own, function calling is simpler, so they stay local.
+
+## API (production service)
+
+The agent behind an HTTP API: FastAPI with JSON and server-sent-event (SSE) answers, Redis
+for the answer cache, rate limits, daily budgets, pending actions and the job queue, and a
+separate worker for background jobs. Code: `src/coursedeck/api/`.
+
+```bash
+cp .env.example .env     # set ANTHROPIC_API_KEY and COURSEDECK_API_KEYS (name:group:key,...)
+docker compose up --build            # redis + api (http://localhost:8000/docs) + worker
+```
+
+The first question that needs a search downloads the bge-m3 embedding and reranker models
+(about 4.5 GB) into the `models` volume, so it is slow once. The index itself is built from
+the committed embedding cache at the first search.
+
+Without Docker, with a local Redis: `uvicorn coursedeck.api.app:app` and
+`python -m coursedeck.api.worker`.
+
+| endpoint | what it does |
+|---|---|
+| `POST /v1/ask` | `{"question": ...}` → answer, citations, stop reason, cost, pending actions |
+| `POST /v1/ask/stream` | the same as SSE: `text` deltas, `tool_call`, `tool_result`, `limit`, then `done` (the full answer) or `error` |
+| `POST /v1/actions/{id}/confirm` | runs an action the agent proposed (a deck draft): once, and only with the key that asked |
+| `POST /v1/jobs` | `{"questions": [...]}` (1–20) → `202` with `job_id` and `Location` |
+| `GET /v1/jobs/{id}` | status `queued` / `running` / `done` / `failed`, progress, results |
+| `GET /v1/usage` | today's spend of this key and its limits |
+| `GET /health` | liveness and Redis |
+
+Every `/v1` request needs `X-API-Key`. Every response carries `X-Trace-Id`.
+
+```bash
+curl -s localhost:8000/v1/ask -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+     -d '{"question": "How was 12.010 graded in Fall 2011?"}'
+curl -N localhost:8000/v1/ask/stream -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+     -d '{"question": "Як оцінювався курс 12.010?"}'
+```
+
+### Requests and errors
+
+- **Schemas:** Pydantic models in `api/schemas.py`, and unknown fields are rejected. A
+  malformed request (no body, broken JSON, wrong type, a question under 3 or over 2,000
+  characters, an unknown field, a bad id in the path) gets **422** with the field named,
+  never 500.
+- **Other errors:**
+  - 401: unknown key;
+  - 429: rate limit or daily budget, with `Retry-After`;
+  - 503: the model or Redis is unavailable, with `Retry-After`;
+  - 404: someone else's job or action, which this key cannot even see.
+
+### Async path
+
+- **One model client.** One `AsyncAnthropic` client is created in the FastAPI `lifespan`
+  and shared by all requests. The agent loop is `async` (`Agent.arun`). The synchronous
+  `Agent.run` is only a wrapper for the CLI and the eval tasks.
+- **Tools run in worker threads.** Search is CPU work (bge-m3 and the reranker), so tools
+  run through `asyncio.to_thread`. A search never blocks the event loop.
+- **One search at a time.** The local Qdrant client and the in-memory caches are not
+  thread-safe, so searches in one process take turns under a lock. That makes search the
+  saturation point of the service. Step 2 measures it.
+- **Tested.** `test_slow_model_calls_run_concurrently` sends 8 requests to a model that
+  takes 0.4 s each. They finish together, not in 3.2 s.
+
+### Cache
+
+Whole answers are cached in Redis for 24 hours (`ANSWER_CACHE_TTL_S`). The key is a
+SHA-256 of everything the answer depends on:
+
+- the question, normalized: Unicode NFKC, case-folded, whitespace collapsed, trailing
+  punctuation dropped;
+- the model id;
+- the agent prompt version;
+- the tool-description version and the MCP server's tool definitions;
+- the corpus version (a hash of `data/rag/chunks.jsonl`);
+- the caller's staff group.
+
+A new prompt, model or corpus therefore never serves an old answer.
+
+**What is not cached, and why:**
+
+- **Errors and partial answers.** These are a model outage, a failed or timed-out tool,
+  and a stop on a step, cost or time limit. They describe a moment, not the answer. Cached,
+  they would serve "the service is unavailable" for a day after it recovered.
+- **Answers that proposed an action** (a deck draft). The action belongs to the caller and
+  must be confirmed by them. A cached copy would show another caller an action id they
+  cannot use, or skip the proposal.
+- **Answers citing a chunk id no tool returned.** Those citations cannot be checked.
+- **Across staff groups.** The group is part of the key: the `eecs` group's staff notes
+  must never reach `eaps` from the cache.
+- **Not cached at all:**
+  - confirmations of actions (side effects);
+  - job status (it changes);
+  - rate-limit and budget counters (they are state, not answers).
+- **Personal memory:** the API does not use the per-user long-term memory of the chat CLI.
+  If it did, answers shaped by one user's facts could not be shared through the cache.
+
+### Rate limit and budget per key
+
+- **Rate limit.** `RATE_LIMIT_PER_WINDOW` requests per `RATE_LIMIT_WINDOW_S`, 30 per 60 s
+  by default, as a fixed window per key. `INCR` and `EXPIRE NX` run in one `MULTI/EXEC`
+  transaction. Over the limit the API returns **429** with `Retry-After`, the remaining
+  TTL of the window.
+- **Daily budget.** `DAILY_BUDGET_USD` per key and UTC day, $1 by default.
+  1. Before the agent runs, a request *reserves* its maximum cost (`REQUEST_MAX_USD`,
+     $0.05) with `INCRBY`.
+  2. Afterwards it returns what it did not spend.
+  3. The reserved amount is also the agent's own cost limit for that request.
+
+  Concurrent requests therefore cannot together pass the budget, which "check the spend,
+  then run" would allow. When less than $0.002 is left, the API returns **429** with
+  `Retry-After` until midnight UTC. A cached answer costs nothing and reserves nothing.
+- **Keys and groups.** Keys live only in `.env` (`COURSEDECK_API_KEYS=name:group:key,...`).
+  The API keeps their SHA-256 digests, and Redis keys and logs use the first 12 hex
+  digits. The key's group decides which staff notes the MCP server returns. The request
+  cannot choose it.
+
+### Human confirmation through the API
+
+The agent never runs an action with a side effect during a request. When it calls
+`create_deck_draft`:
+
+1. The runtime keeps the action *pending* in Redis for 15 minutes, under the caller's key.
+2. The model is told the action waits for confirmation.
+3. The response lists the action with its `confirm_url`.
+
+`POST /v1/actions/{id}/confirm` with the same key runs it once: `GETDEL` makes a second
+confirmation a 404. The idempotency key of the tool still applies. Another key gets 404.
+
+### Background jobs: a Redis queue and a worker
+
+`POST /v1/jobs` stores the job in Redis and puts its id on a queue, then answers **202**.
+The `worker` service takes jobs with `BLMOVE` into its own processing list, answers the
+questions through the same service (cache, budget, MCP group), and saves the results after
+every question.
+
+**Why not `BackgroundTasks`:** a background task lives inside the API process. A restart or
+crash of the API would lose every running and waiting job, and long jobs would compete with
+live requests for the API's event loop and threads.
+
+| restart | what happens to a job |
+|---|---|
+| API | nothing: the job is in Redis and the worker keeps running |
+| worker (or a crash) | the running job is still in the worker's processing list. On start, the worker moves it back to the queue, and it resumes after the last saved answer. Answering is read-only, so a question answered twice costs money but changes nothing. |
+| Redis | jobs, budgets and pending actions survive through the append-only file in the `redis-data` volume |
+
+Tested in `tests/test_api.py` (`test_worker_restart_requeues_and_resumes_the_job`).
+
+### Tests without the network
+
+`tests/test_api.py` runs the app with:
+
+- `app.dependency_overrides` for the model client (a scripted async fake), Redis
+  (fakeredis) and the MCP connections;
+- `tests/conftest.py`, which fails any test that opens a connection to a host other than
+  localhost.
+
+CI (`.github/workflows/evals.yml`, on every push) runs lint, the tests with an empty
+`ANTHROPIC_API_KEY` and `HF_HUB_OFFLINE=1`, and the answer evals. It also builds the
+Docker image and checks that the API starts and answers `/health`.
+
+The guard found one real case: the ingestion tests asked the Hugging Face Hub for the
+bge-m3 tokenizer on every run. The tokenizer is now loaded from the local cache, and CI
+fetches it once, before the tests.
 
 ## Attribution
 

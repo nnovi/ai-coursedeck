@@ -1,0 +1,79 @@
+"""API settings from the environment (.env locally, compose `env_file` in Docker).
+
+API keys: COURSEDECK_API_KEYS is a comma list of `name:group:key`. The group is the staff
+group of that client on the coursedeck-catalog MCP server (which staff notes it may read), so
+access is decided by the key, never by the request. Keys are kept only as SHA-256 digests in
+memory; Redis keys and logs use a short `key_id`, never the key itself.
+"""
+
+import hashlib
+import os
+from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)
+class ApiKey:
+    key_id: str  # first 12 hex digits of the key's SHA-256
+    name: str
+    group: str
+
+
+def digest(key: str) -> str:
+    return hashlib.sha256(key.encode()).hexdigest()
+
+
+def parse_keys(spec: str) -> dict[str, ApiKey]:
+    """`name:group:key,...` -> {sha256(key): ApiKey}."""
+    out = {}
+    for item in filter(None, (s.strip() for s in spec.split(","))):
+        name, group, key = item.split(":", 2)
+        if len(key) < 16:
+            raise ValueError(f"API key of {name!r} is shorter than 16 characters")
+        d = digest(key)
+        out[d] = ApiKey(key_id=d[:12], name=name, group=group)
+    return out
+
+
+def _env(name: str, default: str) -> str:
+    return os.environ.get(name, default)
+
+
+@dataclass
+class Settings:
+    api_keys: dict[str, ApiKey] = field(default_factory=dict)
+    redis_url: str = "redis://localhost:6379/0"
+    model: str = "haiku"
+    prompt: str | None = None  # None: the agent's default prompt version
+    use_mcp: bool = True
+    tool_names: list[str] | None = None  # None: all tools (tests narrow it)
+    # limits per API key
+    rate_limit: int = 30  # requests per window
+    rate_window_s: int = 60
+    daily_budget_usd: float = 1.0
+    request_max_usd: float = 0.05  # reserved per request; also the agent's cost limit
+    # answer cache and other state
+    cache_ttl_s: int = 24 * 3600
+    pending_ttl_s: int = 15 * 60
+    job_ttl_s: int = 7 * 24 * 3600
+    job_max_questions: int = 20
+    worker_id: str = "w1"
+
+    @classmethod
+    def from_env(cls) -> "Settings":
+        return cls(
+            api_keys=parse_keys(_env("COURSEDECK_API_KEYS", "")),
+            redis_url=_env("REDIS_URL", cls.redis_url),
+            model=_env("COURSEDECK_MODEL", cls.model),
+            prompt=os.environ.get("COURSEDECK_PROMPT") or None,
+            use_mcp=_env("COURSEDECK_USE_MCP", "1") != "0",
+            rate_limit=int(_env("RATE_LIMIT_PER_WINDOW", str(cls.rate_limit))),
+            rate_window_s=int(_env("RATE_LIMIT_WINDOW_S", str(cls.rate_window_s))),
+            daily_budget_usd=float(_env("DAILY_BUDGET_USD", str(cls.daily_budget_usd))),
+            request_max_usd=float(_env("REQUEST_MAX_USD", str(cls.request_max_usd))),
+            cache_ttl_s=int(_env("ANSWER_CACHE_TTL_S", str(cls.cache_ttl_s))),
+            worker_id=_env("WORKER_ID", cls.worker_id),
+        )
+
+    @property
+    def groups(self) -> set[str]:
+        return {k.group for k in self.api_keys.values() if k.group}

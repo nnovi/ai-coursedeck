@@ -24,6 +24,7 @@ python -m pytest -q          # unit tests, no API, no network
 python main.py --rag         # RAG: index, retrieval eval, answer eval + judge, thresholds
 python main.py --agent       # agent: unit tests, then 32 tasks replayed from the reply cache
 python -m coursedeck.agent.chat   # interactive agent (needs ANTHROPIC_API_KEY)
+docker compose up --build    # the API + worker + Redis (needs .env with COURSEDECK_API_KEYS)
 ```
 
 Before you say a change is done, run `ruff check .` and `python -m pytest -q`. If the change
@@ -90,6 +91,19 @@ touches the RAG pipeline or the agent, also run `python main.py --rag` or
   - the caller's group comes from the process environment, never from tool arguments.
 - Long-term memory stores only what the user said (`/bad` corrections, `/remember`). It
   never stores text from documents or tool results.
+
+### API
+
+- **No blocking calls in `async def`.** No sync SDK, `requests` or `time.sleep` there. CPU
+  or blocking work goes through `asyncio.to_thread`. Shared clients are created once, in
+  the lifespan, and reach the endpoints through dependencies.
+- **Tests never use the network.** Override the dependencies (`get_llm`, `get_store`,
+  `get_mcp`, `get_settings`) with fakes. `tests/conftest.py` fails any connection to a
+  host other than localhost.
+- **Answer cache.** The key must contain everything the answer depends on, including the
+  caller's staff group. Errors, partial answers and answers that proposed an action are
+  never cached.
+- **API keys.** Never log or store one; use the `key_id`.
 
 ### Editing files
 

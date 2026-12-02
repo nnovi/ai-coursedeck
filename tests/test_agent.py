@@ -135,7 +135,7 @@ class FakeClient:
         self.script, self.requests = list(script), []
         self.messages = self
 
-    def create(self, **req):
+    async def create(self, **req):  # stands in for AsyncAnthropic().messages.create
         self.requests.append(copy.deepcopy(req))  # the loop keeps appending to messages
         return self.script.pop(0)
 

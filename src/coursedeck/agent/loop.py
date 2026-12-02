@@ -15,14 +15,22 @@ A manual loop (not the SDK tool runner) because every step is checked by code:
 
 Model replies are cached (data/agent/llm_cache.json) by the hash of the full request, so a
 re-run of the eval tasks replays them for free; `run_tag` separates repeated runs.
+
+The loop is async (`arun`, AsyncAnthropic): the API serves many requests on one event loop.
+Tools run in worker threads (`asyncio.to_thread`): search is CPU work (embeddings, reranking)
+and the runtime's timeouts and backoff are thread-based. `run` is a synchronous wrapper for
+the CLI, the chat and the eval tasks. With a `sink`, model text is streamed token by token
+and tool events are reported as they happen (the API's SSE endpoint).
 """
 
 import argparse
+import asyncio
 import contextlib
 import hashlib
 import json
 import sys
 import time
+from collections.abc import Awaitable, Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -40,6 +48,8 @@ DEFAULT_PROMPT = "v3"
 CACHE = Path("data/agent/llm_cache.json")
 DEFAULTS = {"max_steps": 6, "max_cost_usd": 0.05, "timeout_s": 180.0, "max_tokens": 4000}
 OUTPUT_EST = 800  # output tokens assumed for the next call when checking the budget
+
+Sink = Callable[[dict], Awaitable[None]]  # receives stream events: text deltas, tool calls
 
 
 @dataclass
@@ -72,12 +82,18 @@ class RunResult:
 
 
 class ReplyCache:
-    def __init__(self, path: Path = CACHE):
+    def __init__(self, path: Path | None = CACHE):
+        """`path=None`: nothing is read or written (the API, which caches whole answers in
+        Redis and must not replay or grow the committed eval cache)."""
         self.path = path
-        self.data: dict = json.loads(path.read_text("utf-8")) if path.exists() else {}
+        self.data: dict = (json.loads(path.read_text("utf-8"))
+                           if path is not None and path.exists() else {})
         self.dirty = False
 
     def save(self) -> None:
+        if self.path is None:
+            self.data.clear()  # per-request memory only
+            return
         if self.dirty:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             self.path.write_text(json.dumps(self.data, ensure_ascii=False, sort_keys=True,
@@ -121,12 +137,22 @@ class Agent:
         self.cache = cache or ReplyCache()
         self._client = client
         self.run_tag = run_tag
+        self._loop: asyncio.AbstractEventLoop | None = None  # for the sync wrappers
 
     @property
     def client(self):
+        """An AsyncAnthropic client. The API passes the one it created at startup; the CLI
+        gets its own on first use (bound to this agent's event loop)."""
         if self._client is None:
-            self._client = anthropic.Anthropic(timeout=60.0, max_retries=2)
+            self._client = anthropic.AsyncAnthropic(timeout=60.0, max_retries=2)
         return self._client
+
+    def _sync(self, coro):
+        """Run a coroutine on this agent's own event loop, kept across calls: the async
+        client's connection pool belongs to the loop it was first used on."""
+        if self._loop is None or self._loop.is_closed():
+            self._loop = asyncio.new_event_loop()
+        return self._loop.run_until_complete(coro)
 
     def _price(self, input_tokens: int, output_tokens: int) -> float:
         """Upper-bound price (no cache discount) of a call with these token counts."""
@@ -148,37 +174,64 @@ class Agent:
             req["output_config"] = {"effort": self.effort}
         return req
 
-    def _call(self, req: dict) -> tuple[dict, bool]:
+    async def _call(self, req: dict, sink: Sink | None = None) -> tuple[dict, bool]:
         key = hashlib.sha256((self.run_tag + json.dumps(req, sort_keys=True,
                                                         ensure_ascii=False)).encode()).hexdigest()
         if key in self.cache.data:
-            return self.cache.data[key], True
+            reply = self.cache.data[key]
+            if sink is not None:  # a cached reply is "streamed" in one piece
+                for b in reply["content"]:
+                    if b["type"] == "text" and b.get("text"):
+                        await sink({"event": "text", "text": b["text"]})
+            return reply, True
         t0 = time.perf_counter()
-        resp = self.client.messages.create(**req)
+        ttft = None
+        if sink is None:
+            resp = await self.client.messages.create(**req)
+        else:
+            async with self.client.messages.stream(**req) as stream:
+                async for delta in stream.text_stream:
+                    if ttft is None:
+                        ttft = round(time.perf_counter() - t0, 3)
+                    await sink({"event": "text", "text": delta})
+                resp = await stream.get_final_message()
         u = resp.usage
         reply = {"content": _plain(resp.content), "stop_reason": resp.stop_reason,
                  "usage": {"input_tokens": u.input_tokens, "output_tokens": u.output_tokens,
                            "cache_read_tokens": u.cache_read_input_tokens or 0,
                            "cache_write_tokens": u.cache_creation_input_tokens or 0},
                  "latency_s": round(time.perf_counter() - t0, 3)}
+        if ttft is not None:
+            reply["ttft_s"] = ttft
         self.cache.data[key] = reply
         self.cache.dirty = True
         return reply, False
 
-    def complete(self, system: str, user: str, max_tokens: int = 600) -> tuple[str, float]:
+    async def acomplete(self, system: str, user: str,
+                        max_tokens: int = 600) -> tuple[str, float]:
         """One call without tools (used for memory summaries); returns text and cost."""
         req = {"model": self.spec.model_id, "max_tokens": max_tokens,
                "system": [{"type": "text", "text": system}],
                "messages": [{"role": "user", "content": user}]}
-        reply, _ = self._call(req)
+        reply, _ = await self._call(req)
         self.cache.save()
         text = "".join(b.get("text", "") for b in reply["content"] if b["type"] == "text")
         return text, self.spec.cost(Usage(**reply["usage"]))
 
+    def complete(self, system: str, user: str, max_tokens: int = 600) -> tuple[str, float]:
+        return self._sync(self.acomplete(system, user, max_tokens))
+
     def run(self, question: str, history: list | None = None, context: str | None = None,
             known_ids: set[str] | None = None) -> RunResult:
+        """Synchronous `arun` (CLI, chat, eval tasks)."""
+        return self._sync(self.arun(question, history, context, known_ids))
+
+    async def arun(self, question: str, history: list | None = None,
+                   context: str | None = None, known_ids: set[str] | None = None,
+                   sink: Sink | None = None) -> RunResult:
         """`history`: earlier turns as messages; `context`: memory for the system prompt;
-        `known_ids`: chunk ids returned earlier in the session (citable again)."""
+        `known_ids`: chunk ids returned earlier in the session (citable again); `sink`:
+        receives text deltas and tool events while the run goes on."""
         messages = list(history or []) + [{"role": "user", "content": question}]
         trace: list[dict] = [{"event": "start", "model": self.spec.model_id,
                               "prompt": self.prompt, "limits": asdict(self.limits)}]
@@ -220,7 +273,9 @@ class Agent:
                         "tools.")})
                     req = self._request(messages, with_tools=False, context=context)
                     req["max_tokens"] = max_out
-                    reply, cached = self._call(req)
+                    if sink is not None:
+                        await sink({"event": "limit", "limit": limit})
+                    reply, cached = await self._call(req, sink)
                     u = Usage(**reply["usage"])
                     usage, cost = usage + u, cost + self.spec.cost(u)
                     trace.append({"event": "llm", "step": steps + 1, "final": True,
@@ -240,8 +295,8 @@ class Agent:
 
             steps += 1
             try:
-                reply, cached = self._call(self._request(messages, with_tools=True,
-                                                         context=context))
+                reply, cached = await self._call(self._request(messages, with_tools=True,
+                                                               context=context), sink)
             except anthropic.APIError as e:  # API down after the SDK's own retries
                 trace.append({"event": "llm_error", "step": steps,
                               "error": f"{type(e).__name__}: {e}"})
@@ -262,7 +317,14 @@ class Agent:
                 break
             results = []
             for b in calls:
-                out = self.runtime.execute(b["name"], b["input"])
+                if sink is not None:
+                    await sink({"event": "tool_call", "tool": b["name"], "args": b["input"]})
+                # in a worker thread: search is CPU-bound, and the runtime's timeouts,
+                # backoff and the MCP bridge block
+                out = await asyncio.to_thread(self.runtime.execute, b["name"], b["input"])
+                if sink is not None:
+                    await sink({"event": "tool_result", "tool": b["name"],
+                                "is_error": out.is_error})
                 tool_calls.append({"tool": b["name"], "args": b["input"],
                                    "is_error": out.is_error})
                 trace.append({"event": "tool_call", "step": steps, "tool": b["name"],

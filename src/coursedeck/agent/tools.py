@@ -12,7 +12,9 @@ Anthropic tool format. Every tool does one thing:
 
 import hashlib
 import json
+import os
 import re
+import threading
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import lru_cache
@@ -67,12 +69,22 @@ def retriever():
     return Retriever("structure")
 
 
+# One search at a time per process: the local Qdrant client and the in-memory embedding and
+# rerank caches are not safe for concurrent threads, and the search is CPU-bound anyway.
+SEARCH_LOCK = threading.Lock()
+# The API sets this to 0: writing the embedding cache (several MB) after every new query
+# would slow requests down; the cache files in the image are for replays, not for traffic.
+WRITE_CACHES = os.environ.get("COURSEDECK_SEARCH_CACHE_WRITE", "1") != "0"
+
+
 def search_corpus(args: SearchArgs) -> dict:
     filters = {k: v for k, v in (("course_id", args.course_id), ("year", args.year),
                                  ("lang", args.lang)) if v is not None}
-    r = retriever()
-    hits = r.search(args.query, args.k, "hybrid_rerank", filters or None)
-    r.save_caches()
+    with SEARCH_LOCK:
+        r = retriever()
+        hits = r.search(args.query, args.k, "hybrid_rerank", filters or None)
+        if WRITE_CACHES:
+            r.save_caches()
     return {"results": [{
         "chunk_id": h.chunk["chunk_id"], "doc_id": h.chunk["doc_id"],
         "course_id": h.chunk.get("course_id") or "", "course_run": h.chunk.get("version") or "",

@@ -26,7 +26,15 @@ SENTENCE_RE = re.compile(r"(?<=[.!?…;])\s+(?=[\"«(\[]?[A-ZА-ЯІЇЄҐ0-9])"
 
 @lru_cache(maxsize=1)
 def tokenizer() -> Tokenizer:
-    return Tokenizer.from_pretrained(TOKENIZER)
+    """The tokenizer file from the local Hugging Face cache; downloaded only if it is not
+    there yet. (`Tokenizer.from_pretrained` asks the Hub on every call, even when cached.)"""
+    from huggingface_hub import hf_hub_download
+
+    try:
+        path = hf_hub_download(TOKENIZER, "tokenizer.json", local_files_only=True)
+    except Exception:  # noqa: BLE001 - not cached yet (any hub error): download it
+        path = hf_hub_download(TOKENIZER, "tokenizer.json")
+    return Tokenizer.from_file(path)
 
 
 def n_tokens(text: str) -> int:

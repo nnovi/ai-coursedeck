@@ -1,0 +1,56 @@
+# docker compose up --build    ->  API on http://localhost:8000 (docs: /docs)
+#
+# Needs a .env next to this file (copy .env.example): ANTHROPIC_API_KEY and
+# COURSEDECK_API_KEYS. The first search downloads the bge-m3 embedding and reranker models
+# (about 4.5 GB) into the `models` volume; later starts reuse them.
+
+x-app: &app
+  image: coursedeck:local
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    REDIS_URL: redis://redis:6379/0
+  volumes:
+    - models:/models
+    - outbox:/app/outbox
+  depends_on:
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  redis:
+    image: redis:7.4-alpine
+    # append-only file: queued jobs, budgets and pending actions survive a Redis restart.
+    # No LRU eviction: it could drop a key's budget counter (it has a TTL) and reset it.
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    <<: *app
+    build: .      # the worker runs the same image, built once here
+    ports:
+      - "8000:8000"
+
+  worker:
+    <<: *app
+    pull_policy: never   # built by the api service, not pulled
+    command: ["python", "-m", "coursedeck.api.worker"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      WORKER_ID: w1
+    healthcheck:
+      disable: true
+
+volumes:
+  redis-data:
+  models:
+  outbox:
