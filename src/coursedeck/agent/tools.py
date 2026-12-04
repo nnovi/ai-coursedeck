@@ -15,6 +15,7 @@ import json
 import os
 import re
 import threading
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import lru_cache
@@ -27,6 +28,10 @@ TOOL_PROMPTS = Path("prompts/tools")
 OUTBOX = Path("outbox/decks")
 COURSE_ID = r"^[A-Za-z0-9.\-]{1,16}$"
 CHUNK_ID_RE = re.compile(r"\[([A-Za-z0-9_.\-]+#\d{3})\]")
+# A handler may return its stage timings under this key. The runtime moves them to the
+# trace before the result is validated: timings differ on every call, and a tool result the
+# model sees must be the same for the same input (or the reply cache misses).
+TIMINGS = "_timings"
 
 
 class Args(BaseModel):
@@ -77,15 +82,28 @@ SEARCH_LOCK = threading.Lock()
 WRITE_CACHES = os.environ.get("COURSEDECK_SEARCH_CACHE_WRITE", "1") != "0"
 
 
+# Hybrid candidates the cross-encoder rescores per search. Reranking is most of a search on
+# CPU and grows linearly with this number: 30 candidates took about 8.5 s per new query in
+# the HW4 benchmark. 15 kept retrieval recall and the agent task pass rate (REPORT §9); the
+# block-2 RAG pipeline keeps its own default of 30.
+RERANK_TOP = int(os.environ.get("COURSEDECK_RERANK_TOP", "15"))
+
+
 def search_corpus(args: SearchArgs) -> dict:
     filters = {k: v for k, v in (("course_id", args.course_id), ("year", args.year),
                                  ("lang", args.lang)) if v is not None}
+    t0 = time.perf_counter()
+    timings: dict = {}
     with SEARCH_LOCK:
-        r = retriever()
-        hits = r.search(args.query, args.k, "hybrid_rerank", filters or None)
+        t1 = time.perf_counter()
+        timings["lock_wait_s"] = t1 - t0  # queued behind other searches
+        r = retriever()  # the first call loads the chunks, builds BM25 and opens Qdrant
+        timings["init_s"] = time.perf_counter() - t1
+        hits = r.search(args.query, args.k, "hybrid_rerank", filters or None,
+                        rerank_top=RERANK_TOP, timings=timings)
         if WRITE_CACHES:
             r.save_caches()
-    return {"results": [{
+    return {TIMINGS: {k: round(v, 4) for k, v in timings.items()}, "results": [{
         "chunk_id": h.chunk["chunk_id"], "doc_id": h.chunk["doc_id"],
         "course_id": h.chunk.get("course_id") or "", "course_run": h.chunk.get("version") or "",
         "title": h.chunk["title"][:120], "section": (h.chunk.get("section") or "")[-150:],

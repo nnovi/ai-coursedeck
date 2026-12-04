@@ -11,6 +11,7 @@ cache loads the model (GPU if available) and is added to the cache.
 import hashlib
 import json
 import os
+import time
 from pathlib import Path
 
 import numpy as np
@@ -34,6 +35,7 @@ class Embedder:
     def __init__(self, model: str = EMBED_MODEL, cache: Path = INDEX_DIR / "embeddings.npz"):
         self.model_name, self.cache_path = model, cache
         self._model = None
+        self.load_s = 0.0  # time the model took to load (0 until it is first needed)
         self._cache: dict[str, np.ndarray] = {}
         if cache.exists():
             data = np.load(cache)
@@ -45,7 +47,9 @@ class Embedder:
             os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
             from sentence_transformers import SentenceTransformer
 
+            t0 = time.perf_counter()
             self._model = SentenceTransformer(self.model_name, device=_device())
+            self.load_s = time.perf_counter() - t0
         return self._model
 
     def encode(self, texts: list[str], batch_size: int = 32) -> np.ndarray:
@@ -81,6 +85,7 @@ class Reranker:
     def __init__(self, model: str = RERANK_MODEL, cache: Path = INDEX_DIR / "rerank.json"):
         self.model_name, self.cache_path = model, cache
         self._model = None
+        self.load_s = 0.0
         self._cache: dict[str, float] = (json.loads(cache.read_text(encoding="utf-8"))
                                          if cache.exists() else {})
         self.dirty = False
@@ -90,7 +95,9 @@ class Reranker:
             os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
             from sentence_transformers import CrossEncoder
 
+            t0 = time.perf_counter()
             self._model = CrossEncoder(self.model_name, device=_device())
+            self.load_s = time.perf_counter() - t0
         return self._model
 
     def score(self, query: str, texts: list[str]) -> list[float]:

@@ -11,6 +11,8 @@ x-app: &app
       required: false
   environment:
     REDIS_URL: redis://redis:6379/0
+    # the benchmark turns the answer cache off: ANSWER_CACHE_TTL_S=0 docker compose up -d
+    ANSWER_CACHE_TTL_S: ${ANSWER_CACHE_TTL_S:-86400}
   volumes:
     - models:/models
     - outbox:/app/outbox

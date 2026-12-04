@@ -87,6 +87,13 @@ def test_every_mode_finds_the_chunk_and_respects_filters(retriever, mode):
     assert hits[0].chunk["doc_id"] == "d2"
 
 
+def test_search_reports_its_stage_timings(retriever):
+    timings = {}
+    retriever.search("grading problem sets", k=2, timings=timings)
+    assert set(timings) == {"embed_s", "vector_s", "bm25_s", "rerank_s"}  # no model loaded
+    assert all(v >= 0 for v in timings.values())
+
+
 def test_hybrid_fuses_both_rank_lists(retriever):
     hit = retriever.search("problem sets grade", k=1, mode="hybrid")[0]
     assert hit.vector_rank and hit.bm25_rank

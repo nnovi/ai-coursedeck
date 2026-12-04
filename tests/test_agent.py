@@ -88,6 +88,22 @@ def test_changed_format_is_caught_by_the_result_schema():
     assert out.events[-1]["event"] == "schema_error"
 
 
+def timed(args):
+    return {"_timings": {"rerank_s": 0.5}, "text": args.text}
+
+
+def test_stage_timings_go_to_the_trace_not_to_the_model():
+    """Timings differ on every call: in the tool result they would break the reply cache."""
+    specs = {"timed": ToolSpec("timed", EchoArgs, EchoResult, timed)}
+    out = ToolRuntime(specs=specs).execute("timed", {"text": "hi"})
+    assert out.content == '{"text": "hi"}' and "_timings" not in out.data
+    assert out.events[-1] == {"event": "tool_ok", "tool": "timed", "attempts": 1,
+                              "timings": {"rerank_s": 0.5}}
+    # the injected format change still hits the result, not the timings
+    out = ToolRuntime(specs=specs, faults="schema").execute("timed", {"text": "hi"})
+    assert out.is_error and out.events[-1]["event"] == "schema_error"
+
+
 def test_side_effects_need_confirmation_and_are_not_retried():
     asked = []
     deny = runtime(approver=lambda t, a: asked.append(t) or False)

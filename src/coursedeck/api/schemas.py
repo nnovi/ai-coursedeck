@@ -37,6 +37,10 @@ class AskResponse(BaseModel):
     model: str
     prompt: str
     pending_actions: list[PendingAction] = []
+    usage: dict = Field(default={}, description="tokens of this request; empty when cached")
+    timings: dict = Field(default={}, description=(
+        "seconds: total_s, ttft_s (first text, streaming only), llm_s, tools_s, search_s and "
+        "the search stages; empty when cached"))
 
 
 class ActionResult(BaseModel):

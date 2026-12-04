@@ -80,7 +80,7 @@ src/coursedeck/
                       confirmation), tools, MCP client, memory, chat CLI, task-set evals
   catalog_server.py   read-only MCP server coursedeck-catalog
   api/                FastAPI app, Redis store (cache, limits, budgets, jobs), agent service,
-                      background-job worker
+                      background-job worker, latency and cost benchmark (bench.py)
 Dockerfile, compose.yaml   the API, the worker and Redis: docker compose up --build
 data/manifests/       dataset manifests (CSV) and the golden-set list
 data/rag/             RAG corpus manifest, raw HTML/DOCX, chunks.jsonl, ingest report,
@@ -90,6 +90,7 @@ evals/                retrieval questions, answer testset, judge labels + labell
                       thresholds.toml (CI gates)
 results/rag/          chunking comparison, retrieval quality (recall@k, MRR), answers per
                       prompt version and answer quality (answers.md)
+results/bench/        API latency and cost benchmark per configuration (REPORT §9)
 data/pdfs/            core documents (tier 50, committed)
 data/golden/          hand-labelled golden set (+ annotation guide)
 results/runs/         model outputs per experiment (config, per-document JSON, summary)
@@ -825,6 +826,32 @@ live requests for the API's event loop and threads.
 | Redis | jobs, budgets and pending actions survive through the append-only file in the `redis-data` volume |
 
 Tested in `tests/test_api.py` (`test_worker_restart_requeues_and_resumes_the_job`).
+
+### Latency and cost benchmark
+
+```bash
+ANSWER_CACHE_TTL_S=0 docker compose up -d --build   # the answer cache off, a fresh process
+python -m coursedeck.api.bench --label baseline --cold    # one request: the cold start
+python -m coursedeck.api.bench --label baseline --runs 3  # 37 questions x 3
+python -m coursedeck.api.bench --compare baseline rerank15
+```
+
+- **Client side.** `src/coursedeck/api/bench.py` sends the 37 questions of
+  `evals/answer_testset.jsonl` to `/v1/ask/stream`. It measures TTFT (the first `text`
+  event) and the end-to-end time on the client.
+- **Server side.** Every answer carries `usage` (tokens) and `timings`, the seconds per
+  stage, summed from the trace:
+  - model calls, with latency and TTFT per call;
+  - tool calls;
+  - inside each search: the wait for the search lock, the retriever's start, the query
+    embedding, the vector and BM25 search, reranking, and model loads.
+- **Timings stay out of the tool result.** A tool reports its timings under `_timings`,
+  and the runtime moves them to the trace before the result is validated. What the model
+  sees stays the same for the same input, so the replay caches keep working.
+- **Cold requests are reported separately.** These are the first request of a process and
+  the first one that loads a model.
+- **Output:** `results/bench/<label>/` (`requests.jsonl`, `summary.md`). Results, cost per
+  1000 requests and the optimization: [REPORT.md §9](REPORT.md#9-cost-and-latency).
 
 ### Tests without the network
 

@@ -195,7 +195,12 @@ def main() -> None:
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--prompt", default=DEFAULT_PROMPT, help="agent system prompt version")
     ap.add_argument("--no-mcp", action="store_true", help="local tools only (no MCP server)")
+    ap.add_argument("--rerank-top", type=int, default=tools_mod.RERANK_TOP,
+                    help="candidates reranked per search; a non-default value writes to "
+                         "results/agent/<model>-rerank<N>/")
     args = ap.parse_args()
+    default_rerank = args.rerank_top == tools_mod.RERANK_TOP
+    tools_mod.RERANK_TOP = args.rerank_top
     load_dotenv()
     if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
         sys.stdout.reconfigure(encoding="utf-8")
@@ -218,12 +223,14 @@ def main() -> None:
                           f"${row['cost_usd']:.5f} {row['stop_reason']}"
                           f"{' | failed: ' + '; '.join(bad) if bad else ''}", flush=True)
                 folder = model if args.prompt == DEFAULT_PROMPT else f"{model}-{args.prompt}"
+                if not default_rerank:
+                    folder += f"-rerank{args.rerank_top}"
                 out = RESULTS / folder / f"run{i + 1}.jsonl"
                 out.parent.mkdir(parents=True, exist_ok=True)
                 out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
                                encoding="utf-8", newline="\n")
                 summary.setdefault(folder, []).append(summarize(rows))
-    if not args.only and args.prompt == DEFAULT_PROMPT:
+    if not args.only and args.prompt == DEFAULT_PROMPT and default_rerank:
         (RESULTS / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
         (RESULTS / "summary.md").write_text(report(summary), encoding="utf-8", newline="\n")
     print(json.dumps(summary, indent=1))

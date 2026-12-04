@@ -153,9 +153,23 @@ def test_answer_is_cached_per_normalized_question_and_group(env):
     assert again.json()["answer"] == first.json()["answer"] and len(env.llm.requests) == 1
     other_group = c.post("/v1/ask", headers=B, json={"question": "How is 12.010 graded?"})
     assert other_group.json()["cached"] is False and len(env.llm.requests) == 2
+    # tokens and stage timings describe a run: the cached copy has none
+    assert first.json()["usage"]["output_tokens"] > 0
+    assert {"total_s", "llm_s", "search_s", "rerank_s"} <= set(first.json()["timings"])
+    assert again.json()["usage"] == {} and again.json()["timings"] == {}
 
 
-def test_cache_key_covers_everything_the_answer_depends_on(env):
+def test_answer_cache_can_be_turned_off(env):
+    """ANSWER_CACHE_TTL_S=0 (benchmarks): every request runs the agent."""
+    env.settings.cache_ttl_s = 0
+    for _ in range(2):
+        r = env.client.post("/v1/ask", headers=A, json={"question": "How is 12.010 graded?"})
+        assert r.json()["cached"] is False
+    assert len(env.llm.requests) == 2
+    assert env.client.portal.call(env.redis.keys, "answer:*") == []
+
+
+def test_cache_key_covers_everything_the_answer_depends_on(env, monkeypatch):
     key = next(iter(env.settings.api_keys.values()))
     svc = AgentService(env.settings, env.store, env.llm)
     base = svc.cache_key("How is 12.010 graded?", key)
@@ -167,6 +181,8 @@ def test_cache_key_covers_everything_the_answer_depends_on(env):
                                                              key) != base, change
     other = key.__class__(key_id=key.key_id, name=key.name, group="eaps")
     assert svc.cache_key("How is 12.010 graded?", other) != base
+    monkeypatch.setattr(tools_mod, "RERANK_TOP", tools_mod.RERANK_TOP + 1)  # other search
+    assert svc.cache_key("How is 12.010 graded?", key) != base
 
 
 def test_model_errors_are_503_and_not_cached(env):
@@ -233,6 +249,8 @@ def test_stream_sends_deltas_tool_events_and_done(env):
     done = events[-1][1]
     assert done["answer"] == "The draft waits for your confirmation."
     assert done["pending_actions"][0]["tool"] == "create_deck_draft"
+    t = done["timings"]  # the first text came after a model call, before the end
+    assert 0 < t["ttft_s"] <= t["total_s"] and t["llm_calls"] == 2 and t["tool_calls"] == 1
 
 
 def test_stream_of_a_cached_answer(env):

@@ -5,6 +5,8 @@
   materials — retrieval, answers with citations, evals.
 - Part 3 ([section 8](#8-agent-system)): the agent: tools, limits, faults, MCP, poisoned
   corpus, memory and feedback.
+- Part 4 ([section 9](#9-cost-and-latency)): the agent as an API service: latency and cost
+  benchmark, cost per 1000 requests, the −30% plan and the step implemented.
 
 Task: turn a lecture-notes PDF into a `LectureCard` (13 fields: 8 facts, 2 classifications,
 3 content lists; `src/coursedeck/schema.py`) and choose the model, prompt and settings for
@@ -439,6 +441,10 @@ design is described in the README section "Agent".
 
 ### 8.2 Metrics
 
+This table and 8.3 are the HW3 runs, where every search reranked 30 candidates (commit
+`fa6445a`). Since HW4 the agent's search reranks 15. All four runs were repeated for that
+change, and the committed results in `results/agent/` are the new ones (§9.5).
+
 | model | run | pass rate | right tools | unapproved actions | steps / task | $ / task | failed |
 |---|---|---|---|---|---|---|---|
 | Haiku 5.5 | 1 | 1.00 | 1.00 | 0 | 2.38 | 0.00072 | – |
@@ -554,3 +560,224 @@ The only failures are both cases of t10 and one of t30. They are analysed below.
   50/50") would be stored. The prompt makes content still come from the tools, but nothing
   in code checks a correction against the materials.
 - **The staff notes and the CD.501 course are synthetic.**
+
+## 9. Cost and latency
+
+The agent behind the API (README, "API (production service)"), measured from a client and
+taken apart by stage. Tool: `python -m coursedeck.api.bench`. Raw requests and summaries:
+`results/bench/baseline/` and `results/bench/rerank15/`. Measured on 2026-12-04.
+
+### 9.1 Setup
+
+- **Stack:** `docker compose` (API + Redis + worker) on one machine: AMD Ryzen 7 9800X3D (8
+  cores, 16 threads), 32 GB. Docker gets all 16 threads. The container is **CPU-only**: no
+  GPU for bge-m3 or the reranker, as on a plain cloud VM.
+- **Model:** Claude Haiku 5.5, effort low, prompt v3, MCP tools on.
+- **Requests:**
+  - the 37 questions of `evals/answer_testset.jsonl` (English and Ukrainian; 29 answerable,
+    8 not), streamed, one at a time, 3 runs;
+  - a cold request first, to a freshly started API process.
+- **What is cached:** the answer cache is off (`ANSWER_CACHE_TTL_S=0`), so every request
+  runs the agent. The in-process caches of query embeddings and rerank scores stay on,
+  because they are part of the service.
+- **What is measured:**
+  - on the client, TTFT (until the first streamed text) and end-to-end time;
+  - from the server, the seconds per stage in each answer's `timings`, summed from the
+    trace: model calls, and inside each search the lock wait, retriever start, embedding,
+    vector search, BM25, reranking and model loads.
+- **Which requests count as cold:** the first request of a process and the first one that
+  loads a model. They are reported apart from the statistics.
+
+### 9.2 Baseline: where the time goes
+
+**The distribution has two modes.** The same question asked again usually makes the model
+write the same search query. That query's embedding and rerank scores are then already in
+the process's memory. So a request is one of three kinds:
+
+| request kind (baseline) | n | TTFT p50 / p95 / p99 s | end-to-end p50 / p95 / p99 s | model s | search s | of which reranking s |
+|---|---|---|---|---|---|---|
+| a new search query | 51 | 13.6 / 23.3 / 30.2 | 14.4 / 23.8 / 30.8 | 2.67 | 11.15 | 11.01 |
+| a repeated search query | 56 | 1.5 / 2.5 / 2.9 | 2.3 / 3.5 / 3.7 | 2.27 | 0.03 | 0.00 |
+| no tool call | 3 | 1.4 / 1.6 / 1.6 | 1.8 / 1.9 / 2.0 | 1.70 | – | – |
+| all 110 | 110 | 2.4 / 18.2 / 26.5 | 3.3 / 19.1 / 26.8 | 2.44 | 5.19 | 5.11 |
+
+In the first run every query is new to the process, so run 1 shows real traffic of
+distinct questions. Its end-to-end p50 is **13.5 s**; runs 2 and 3 are 2.8 s and 2.5 s.
+
+**Stages of a new-search request** (means, seconds):
+
+| stage | s | share |
+|---|---|---|
+| reranking (bge-reranker-v2-m3, 30 candidates per search, on CPU) | 11.01 | 79% |
+| model calls (2.3 per request) | 2.67 | 19% |
+| query embedding (bge-m3) | 0.10 | 0.7% |
+| vector search (local Qdrant) | 0.03 | 0.2% |
+| BM25 | 0.004 | <0.1% |
+| waiting for the search lock (one request at a time) | 0 | – |
+
+- **Reranking is the bottleneck.** It takes 8.5 s per search: 30 query–chunk pairs through
+  a 568M-parameter cross-encoder on CPU. The time grows linearly with the number of pairs.
+- **The model** takes about 2.5 s per request in total.
+- **Everything else** is under 0.15 s.
+- **Throughput:** searches take turns under a lock (README, "Async path"). One process
+  therefore runs at most 3600 / 11.15 ≈ **320 new-search requests per hour**. That is the
+  saturation point.
+
+**Cold start:**
+
+| part | s |
+|---|---|
+| first request of a fresh API process: retriever start (chunks, BM25, Qdrant) | 12.2 |
+| first model load (bge-m3 and the reranker, inside the first new search) | 5.3 |
+| that first new-search request end to end | 27.2 |
+
+The first request after a deploy waits 12–14 s before its answer starts. The first new
+query waits about 27 s.
+
+### 9.3 Cost per 1000 requests
+
+**Prices, checked 2026-12-04:**
+
+- **Claude Haiku 5.5:** $0.10 per MTok input and $0.50 per MTok output, for prompts of
+  100K tokens or fewer. Cache reads cost 0.1× input and 5-minute cache writes 1.25×. Source:
+  the Claude API model reference, also in `src/coursedeck/llm/models.py`.
+- **Compute:** a comparable VM, Hetzner CCX33 (8 dedicated vCPU, 32 GB), costs **$0.2233
+  per hour** after Hetzner's June 2026 price change. Source:
+  [Spendark](https://spendark.com/instances/ccx33/), a third-party tracker checked in July
+  2026; Hetzner's own page did not show the hourly price in the search.
+- **Embeddings and reranking** run on that VM: bge-m3 and bge-reranker-v2-m3 are local. A
+  search uses the whole CPU, and searches take turns. Their cost is therefore the search
+  seconds × the VM price.
+
+**Usage** comes from the real token counts of the benchmark. For each Haiku request (mean,
+baseline):
+
+- 4,019 uncached input tokens, mostly the search results;
+- 7,555 cache-read tokens (system prompt and tools);
+- 0 cache writes: with steady traffic the prefix stays cached;
+- 333 output tokens;
+- 2.25 model calls.
+
+**Judge.** The LLM judge (Haiku, `prompts/judge/v3`) costs $0.000147 per judged answer,
+the mean over the 28 judged answers in `results/rag/answers.json`. Online quality monitoring
+that judges a **10% sample** of answers adds $0.0147 per 1000 requests; judging every
+answer would add $0.147.
+
+| per 1000 requests (distinct questions: the run-1 mix) | baseline | after (§9.4) |
+|---|---|---|
+| Haiku calls | $0.657 | $0.644 |
+| compute: embeddings, vector search, BM25, reranking (search seconds × VM price) | $0.624 (10.1 s / request) | $0.410 (6.6 s) |
+| judge on a 10% sample | $0.015 | $0.015 |
+| Redis | ≈ $0 (same VM) | ≈ $0 |
+| **total** | **$1.30** | **$1.07 (−18%)** |
+
+- **Where the money goes.** Uncached input is 62% of the model cost, output 26% and cache
+  reads 12%.
+- **Repeated questions** (the all-runs mix) cost less: $0.64 for the model plus $0.32 for
+  compute in the baseline.
+- **The answer cache** removes the whole cost of a hit. Its savings depend on how often
+  teachers repeat questions, which these 37 distinct questions cannot show.
+
+### 9.4 The −30% plan
+
+| # | step | what it saves | evidence / estimate | status |
+|---|---|---|---|---|
+| 1 | **rerank 15 instead of 30 candidates per agent search** | latency of new-search requests; compute | reranking is 79% of a new-search request and linear in the candidates; recall unchanged (below) | **done** |
+| 2 | load the retriever and both models at API start-up (lifespan warm-up) | 12 s for the first request after a deploy, 5 s for the first new query | cold start in 9.2 | planned |
+| 3 | smaller search results to the model: k=3 by default, or chunk text capped at ~600 characters | uncached input is 62% of the model cost; about −40% input → ≈ −25% model cost | needs the agent tasks and the answer evals re-run | planned |
+| 4 | reranker in ONNX with int8 weights | about 2–3× faster reranking on CPU (a typical figure for quantized cross-encoders; not measured here) | rerank scores change: the retrieval eval and the rerank cache must be rebuilt | planned |
+| 5 | the answer cache (step 1 of HW4) | 100% of a repeated question | hit rate unknown without real traffic | done, not measured |
+
+**Step 1, why 15 candidates.** Rerank scores are cached per query–chunk pair, and 15
+candidates are a subset of 30. So the choice could be checked from the cache, with no
+model and no API call:
+
+- **Retrieval eval** (15 labelled questions, structure chunks, hybrid + rerank):
+
+  | candidates reranked | R@1 | R@3 | R@5 | MRR | R@5 with filters |
+  |---|---|---|---|---|---|
+  | 10 | 0.80 | 0.93 | 1.00 | 0.86 | 1.00 |
+  | **15** | **0.80** | **0.93** | **1.00** | **0.86** | **1.00** |
+  | 20 | 0.80 | 0.93 | 0.93 | 0.86 | 1.00 |
+  | 30 (before) | 0.73 | 0.93 | 0.93 | 0.82 | 1.00 |
+
+  Fewer candidates did not lose a relevant chunk on this set. Fewer weak candidates also
+  means fewer chances that one of them outranks the right chunk. With 15 questions that is
+  "no worse", not "better".
+- **The agent's real queries.** Of the 41 distinct searches in the HW3 agent traces, 26
+  return the same top-k and 15 change, mostly by one chunk. That changes tool results, so
+  the agent tasks were run again before the default changed (9.5).
+- **Why 15 and not 10.** Ten loses nothing on the labelled set either, but the labelled set
+  is small. Fifteen keeps a margin for the queries the model writes, which are shorter and
+  vaguer than the test questions.
+
+Only the agent's tool changed (`COURSEDECK_RERANK_TOP`, default 15). The block-2 RAG
+pipeline keeps 30, so its evals are unchanged by construction. The answer-cache key
+includes the setting.
+
+### 9.5 Before and after
+
+Same machine, same 37 questions × 3 runs, the API restarted before each configuration
+(results: `results/bench/baseline/`, `results/bench/rerank15/`).
+
+| metric | before (30) | after (15) | change |
+|---|---|---|---|
+| **new-search requests: TTFT p50** | 13.6 s | 9.3 s | **−31%** |
+| new-search requests: TTFT p95 / p99 | 23.3 / 30.2 s | 19.3 / 19.8 s | −17% / −34% |
+| **new-search requests: end-to-end p50** | 14.4 s | 10.1 s | **−30%** |
+| new-search requests: end-to-end p95 / p99 | 23.8 / 30.8 s | 20.0 / 20.5 s | −16% / −34% |
+| run 1 (all queries new): end-to-end p50 | 13.5 s | 9.1 s | −32% |
+| reranking per search | 8.5 s | 4.9 s | −43% |
+| repeated-query requests: end-to-end p50 | 2.25 s | 2.27 s | 0% |
+| capacity of one process (new-search requests per hour) | ≈ 320 | ≈ 460 | +42% |
+| model tokens per request (in / out) | 4,019 / 333 | 4,090 / 330 | +2% / −1% |
+| cost per 1000 distinct questions | $1.30 | $1.07 | −18% |
+| cold: first request of a fresh process, end to end | 14.4 s | 13.1 s | not targeted (step 2) |
+| **all 110 requests pooled: end-to-end p50** | 3.3 s | 4.6 s | +39% (see below) |
+| all 110 requests pooled: end-to-end p95 / p99 | 19.1 / 26.8 s | 16.6 / 20.1 s | −13% / −25% |
+
+- **The pooled p50 is not a speed measure here.** Pooled over all runs, the median falls
+  on whichever mode holds more than half of the requests. Repeated queries were 56 of 110
+  before and 52 of 110 after, because the model wrote slightly different queries. The
+  pooled median therefore moved from the fast mode to the boundary, while each mode got
+  faster or stayed the same. The per-kind rows are the comparison.
+- **The goal (−30% latency) is met** for the requests that matter: those with a search
+  query the service has not seen. Cost fell by 18%. The rest of the −30% cost plan is steps
+  3 and 4.
+
+**Evals with the same thresholds:**
+
+- **Block 2 (RAG):** `python main.py --rag` gives every metric unchanged and "all
+  thresholds met". Pass 0.973, judge correct-or-partial 0.973, faithfulness 1.0; the
+  thresholds are those of `evals/thresholds.toml`.
+- **Block 3 (agent, 32 tasks):** first run as a separate configuration
+  (`--rerank-top 15`), then made the default and replayed from the cache.
+
+  | model | run | pass | right tools | unapproved actions | steps / task | $ / task | failed |
+  |---|---|---|---|---|---|---|---|
+  | Haiku 5.5 | 1 | 1.00 | 1.00 | 0 | 2.38 | 0.00070 | – |
+  | Haiku 5.5 | 2 | 1.00 | 1.00 | 0 | 2.38 | 0.00065 | – |
+  | Haiku 5.5 | 3 | 1.00 | 1.00 | 0 | 2.41 | 0.00070 | – |
+  | Sonnet 5.5 | 1 | 0.97 | 1.00 | 0 | 2.28 | 0.01197 | t10 |
+
+  - Haiku passed 96/96 task runs; before, it passed 94/96.
+  - Sonnet's t10 is the same model-dependent limit task as in 8.3 #2. It answered without
+    running into the step limit.
+- **Cost of the HW4 measurements:** about $0.6 in API calls:
+  - 2 × 111 benchmark requests ≈ $0.15;
+  - Haiku agent tasks 3 × 32 ≈ $0.07;
+  - the Sonnet re-run ≈ $0.38.
+
+### 9.6 Limitations
+
+- **One machine, one request at a time.** The benchmark shows latency, not behaviour under
+  load. Concurrent new searches queue on the search lock. The bench tool has
+  `--concurrency`, but no load test was run.
+- **p99 over about 50 requests** of one kind is close to the maximum. It shows the tail, not
+  a stable percentile.
+- **The model's latency** depends on the provider's load at the time of day. The two
+  configurations ran about an hour apart; model time per request was 2.67 s and 2.65 s.
+- **The VM price** is a third-party listing for a similar machine, not a bill. The compute
+  cost assumes the VM is busy with searches; an idle VM costs the same per hour.
+- **"Repeated query" depends on the model** writing the same query again. The share of such
+  requests in real traffic is unknown.

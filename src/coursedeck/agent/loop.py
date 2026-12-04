@@ -101,6 +101,42 @@ class ReplyCache:
             self.dirty = False
 
 
+def _timing(reply: dict, cached: bool) -> dict:
+    """Latency of a live model call for the trace. A replayed reply took no time; its
+    recorded latency belongs to another run and is left out."""
+    if cached:
+        return {}
+    return {k: reply[k] for k in ("latency_s", "ttft_s") if k in reply}
+
+
+SEARCH_STAGES = ("lock_wait_s", "init_s", "embed_s", "vector_s", "bm25_s", "rerank_s",
+                 "load_s")
+
+
+def stage_summary(trace: list[dict]) -> dict:
+    """Seconds per stage of one run, summed over its steps: model calls (`llm_s`), tool
+    calls (`tools_s`, of which `search_s`), and inside the searches the waits for the
+    search lock, the retriever's start (`init_s`: chunks, BM25, Qdrant; once per process),
+    the query embedding, the vector and BM25 search, the reranking and model loads
+    (`load_s`, a cold start, also counted inside the stage that needed the model)."""
+    out = dict.fromkeys(("llm_s", "tools_s", "search_s", *SEARCH_STAGES), 0.0)
+    out["llm_calls"] = out["tool_calls"] = 0
+    for e in trace:
+        if e.get("event") == "llm":
+            out["llm_calls"] += 1
+            out["llm_s"] += e.get("latency_s", 0.0)
+        elif e.get("event") == "tool_call":
+            out["tool_calls"] += 1
+            out["tools_s"] += e.get("duration_s", 0.0)
+            if e.get("tool") == "search_corpus":
+                out["search_s"] += e.get("duration_s", 0.0)
+        elif e.get("event") == "tool_ok":
+            for k, v in (e.get("timings") or {}).items():
+                if k in out:
+                    out[k] += v
+    return {k: round(v, 4) if isinstance(v, float) else v for k, v in out.items()}
+
+
 def _plain(content) -> list[dict]:
     """Content blocks as plain dicts (what the API accepts back and the cache stores)."""
     out = []
@@ -280,7 +316,7 @@ class Agent:
                     usage, cost = usage + u, cost + self.spec.cost(u)
                     trace.append({"event": "llm", "step": steps + 1, "final": True,
                                   "stop_reason": reply["stop_reason"], "cached": cached,
-                                  **reply["usage"]})
+                                  **reply["usage"], **_timing(reply, cached)})
                     messages.append({"role": "assistant", "content": reply["content"]})
                     final_text = "".join(b.get("text", "") for b in reply["content"]
                                          if b["type"] == "text")
@@ -307,7 +343,7 @@ class Agent:
             prompt_est = u.prompt_tokens + u.output_tokens
             trace.append({"event": "llm", "step": steps, "stop_reason": reply["stop_reason"],
                           "cached": cached, "cost_usd": round(self.spec.cost(u), 6),
-                          **reply["usage"]})
+                          **reply["usage"], **_timing(reply, cached)})
             content = reply["content"]
             messages.append({"role": "assistant", "content": content})
             calls = [b for b in content if b["type"] == "tool_use"]
@@ -321,7 +357,9 @@ class Agent:
                     await sink({"event": "tool_call", "tool": b["name"], "args": b["input"]})
                 # in a worker thread: search is CPU-bound, and the runtime's timeouts,
                 # backoff and the MCP bridge block
+                t_tool = time.perf_counter()
                 out = await asyncio.to_thread(self.runtime.execute, b["name"], b["input"])
+                tool_s = round(time.perf_counter() - t_tool, 4)
                 if sink is not None:
                     await sink({"event": "tool_result", "tool": b["name"],
                                 "is_error": out.is_error})
@@ -329,7 +367,7 @@ class Agent:
                                    "is_error": out.is_error})
                 trace.append({"event": "tool_call", "step": steps, "tool": b["name"],
                               "args": b["input"], "is_error": out.is_error,
-                              "result_preview": out.content[:300]})
+                              "duration_s": tool_s, "result_preview": out.content[:300]})
                 trace.extend(out.events)
                 if out.data and b["name"] == "search_corpus":
                     returned_ids |= {h["chunk_id"] for h in out.data.get("results", [])}

@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 import jsonschema
 from pydantic import ValidationError
 
-from coursedeck.agent.tools import TOOLS, ToolError, ToolSpec
+from coursedeck.agent.tools import TIMINGS, TOOLS, ToolError, ToolSpec
 
 # True: run it now (a person said yes); False: refused; a string: the id of an action kept
 # pending until the person confirms it outside the conversation (the API).
@@ -124,7 +124,10 @@ class ToolRuntime:
                 return f
         return None
 
-    def _call_once(self, name: str, run: Callable[[], dict], timeout_s: float) -> dict:
+    def _call_once(self, name: str, run: Callable[[], dict],
+                   timeout_s: float) -> tuple[dict, dict | None]:
+        """The result and the stage timings the handler reported (taken out of the result
+        before anything else sees it, the fault injection included)."""
         fault = self._fault(name)
         if fault and fault.kind in {"timeout", "503", "429"}:
             raise ToolUnavailable(fault.kind)
@@ -139,9 +142,10 @@ class ToolRuntime:
             result = future.result(timeout=timeout_s)
         except FutureTimeout:
             raise ToolUnavailable("timeout") from None
+        timings = result.pop(TIMINGS, None) if isinstance(result, dict) else None
         if fault and fault.kind == "drop":
             raise ToolUnavailable("drop")
-        return break_schema(result) if fault and fault.kind == "schema" else result
+        return (break_schema(result) if fault and fault.kind == "schema" else result), timings
 
     def execute(self, name: str, raw_args: dict) -> Outcome:
         events: list[dict] = []
@@ -192,9 +196,10 @@ class ToolRuntime:
                                "retry it unless the user asks again.", False, events)
 
         attempts = 1 + (self.max_retries if safe else 0)
+        timings = None
         for attempt in range(1, attempts + 1):
             try:
-                result = self._call_once(name, run, timeout_s)
+                result, timings = self._call_once(name, run, timeout_s)
                 break
             except ToolUnavailable as e:
                 events.append({"event": "tool_unavailable", "tool": name, "reason": e.reason,
@@ -238,5 +243,8 @@ class ToolRuntime:
             return Outcome(f"{name} returned data in an unexpected format (problem with "
                            f"fields: {', '.join(fields[:5])}). Tell the user the service is "
                            "unavailable now; do not guess its content.", True, events)
-        events.append({"event": "tool_ok", "tool": name, "attempts": attempt})
+        ok = {"event": "tool_ok", "tool": name, "attempts": attempt}
+        if timings:
+            ok["timings"] = timings
+        events.append(ok)
         return Outcome(json.dumps(data, ensure_ascii=False), False, events, data)

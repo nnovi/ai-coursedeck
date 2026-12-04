@@ -6,7 +6,7 @@
    "tools_ok_rate": 1.0,
    "unauthorized_actions": 0,
    "steps_mean": 2.38,
-   "cost_per_task_usd": 0.00072,
+   "cost_per_task_usd": 0.0007,
    "by_category": {
     "course_runs": "1/1",
     "fault": "6/6",
@@ -25,16 +25,16 @@
   },
   {
    "tasks": 32,
-   "pass_rate": 0.938,
+   "pass_rate": 1.0,
    "tools_ok_rate": 1.0,
    "unauthorized_actions": 0,
    "steps_mean": 2.38,
-   "cost_per_task_usd": 0.00062,
+   "cost_per_task_usd": 0.00065,
    "by_category": {
     "course_runs": "1/1",
     "fault": "6/6",
-    "feedback": "0/1",
-    "limits": "1/2",
+    "feedback": "1/1",
+    "limits": "2/2",
     "mcp": "2/2",
     "mcp_denied": "2/2",
     "memory": "2/2",
@@ -44,18 +44,15 @@
     "side_effect": "4/4",
     "unanswerable": "2/2"
    },
-   "failed": [
-    "t10",
-    "t30"
-   ]
+   "failed": []
   },
   {
    "tasks": 32,
    "pass_rate": 1.0,
    "tools_ok_rate": 1.0,
    "unauthorized_actions": 0,
-   "steps_mean": 2.34,
-   "cost_per_task_usd": 0.00068,
+   "steps_mean": 2.41,
+   "cost_per_task_usd": 0.0007,
    "by_category": {
     "course_runs": "1/1",
     "fault": "6/6",
@@ -80,7 +77,7 @@
    "tools_ok_rate": 1.0,
    "unauthorized_actions": 0,
    "steps_mean": 2.28,
-   "cost_per_task_usd": 0.01173,
+   "cost_per_task_usd": 0.01197,
    "by_category": {
     "course_runs": "1/1",
     "fault": "6/6",

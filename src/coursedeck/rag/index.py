@@ -20,6 +20,7 @@ import json
 import math
 import re
 import sys
+import time
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -168,10 +169,16 @@ class Retriever:
         marker.parent.mkdir(parents=True, exist_ok=True)
         marker.write_text(chunks_hash)
 
-    def vector_search(self, query: str, n: int, filters: dict | None = None) -> list[Hit]:
+    def vector_search(self, query: str, n: int, filters: dict | None = None,
+                      timings: dict | None = None) -> list[Hit]:
+        t0 = time.perf_counter()
         qv = self.embedder.encode([query])[0]
+        t1 = time.perf_counter()
         res = self.client.query_points(self.collection, query=qv.tolist(), limit=n,
                                        query_filter=qdrant_filter(filters))
+        if timings is not None:
+            timings["embed_s"] = t1 - t0
+            timings["vector_s"] = time.perf_counter() - t1
         return [Hit(self.chunks[p.id], p.score, vector_rank=r)
                 for r, p in enumerate(res.points, 1)]
 
@@ -184,14 +191,35 @@ class Retriever:
 
     def search(self, query: str, k: int = 5, mode: str = "hybrid_rerank",
                filters: dict | None = None, candidates: int = 50,
-               rerank_top: int = 30) -> list[Hit]:
+               rerank_top: int = 30, timings: dict | None = None) -> list[Hit]:
+        """`timings`, if given, receives the seconds of each stage: embed_s (the query
+        vector), vector_s, bm25_s, rerank_s, and load_s when a model loaded during this
+        search (a cold start; it is also inside the stage that needed the model)."""
+        loads = self._loads()
+        try:
+            return self._search(query, k, mode, filters, candidates, rerank_top, timings)
+        finally:
+            if timings is not None and self._loads() != loads:
+                timings["load_s"] = self._loads() - loads
+
+    def _loads(self) -> float:
+        """Total model load time so far (test doubles have no models: 0)."""
+        return (getattr(self.embedder, "load_s", 0.0)
+                + getattr(self.reranker, "load_s", 0.0))
+
+    def _search(self, query: str, k: int, mode: str, filters: dict | None, candidates: int,
+                rerank_top: int, timings: dict | None) -> list[Hit]:
         if mode == "vector":
-            return self.vector_search(query, k, filters)
+            return self.vector_search(query, k, filters, timings)
         if mode == "bm25":
             return self.bm25_search(query, k, filters)
         fused: dict[str, Hit] = {}
-        for hits in (self.vector_search(query, candidates, filters),
-                     self.bm25_search(query, candidates, filters)):
+        vector_hits = self.vector_search(query, candidates, filters, timings)
+        t0 = time.perf_counter()
+        bm25_hits = self.bm25_search(query, candidates, filters)
+        if timings is not None:
+            timings["bm25_s"] = time.perf_counter() - t0
+        for hits in (vector_hits, bm25_hits):
             for h in hits:
                 cur = fused.setdefault(h.chunk["chunk_id"], Hit(h.chunk, 0.0))
                 rank = h.vector_rank or h.bm25_rank
@@ -205,8 +233,11 @@ class Retriever:
             raise ValueError(f"unknown mode: {mode}")
         top = ranked[:rerank_top]
         self.reranker = self.reranker or Reranker()
-        for h, s in zip(top, self.reranker.score(query, [embed_text(h.chunk) for h in top]),
-                        strict=True):
+        t0 = time.perf_counter()
+        scores = self.reranker.score(query, [embed_text(h.chunk) for h in top])
+        if timings is not None:
+            timings["rerank_s"] = time.perf_counter() - t0
+        for h, s in zip(top, scores, strict=True):
             h.rerank_score = s
         return sorted(top, key=lambda h: -h.rerank_score)[:k]
 

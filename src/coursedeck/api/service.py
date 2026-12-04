@@ -16,12 +16,14 @@ What is never cached (see README, "What is not cached"):
 import hashlib
 import json
 import secrets
+import time
 import unicodedata
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-from coursedeck.agent.loop import DEFAULT_PROMPT, Agent, Limits, ReplyCache, Sink
+from coursedeck.agent import tools
+from coursedeck.agent.loop import DEFAULT_PROMPT, Agent, Limits, ReplyCache, Sink, stage_summary
 from coursedeck.agent.runtime import ToolRuntime
 from coursedeck.api.settings import ApiKey, Settings
 from coursedeck.api.store import Reservation, Store
@@ -63,6 +65,8 @@ class Answer:
     prompt: str
     pending_actions: list[dict] = field(default_factory=list)
     tool_calls: list[dict] = field(default_factory=list)
+    usage: dict = field(default_factory=dict)  # tokens of this request (none when cached)
+    timings: dict = field(default_factory=dict)  # seconds per stage, see stage_summary
     trace: list[dict] = field(default_factory=list)
 
     def public(self) -> dict:
@@ -86,10 +90,12 @@ class AgentService:
                  "mcp_tools": sorted(json.dumps(d, sort_keys=True)
                                      for d in mcp.definitions.values()) if mcp else [],
                  "tool_names": self.settings.tool_names, "corpus": corpus_version(),
-                 "group": key.group}
+                 "rerank_top": tools.RERANK_TOP, "group": key.group}
         return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
 
     async def cached(self, question: str, key: ApiKey) -> Answer | None:
+        if self.settings.cache_ttl_s <= 0:  # the answer cache is off (benchmarks)
+            return None
         hit = await self.store.get_answer(self.cache_key(question, key))
         if hit is None:
             return None
@@ -120,12 +126,24 @@ class AgentService:
             proposed.append((action_id, tool, args))
             return action_id
 
+        started, first_text = time.perf_counter(), None
+
+        async def timed_sink(event: dict) -> None:
+            nonlocal first_text
+            if first_text is None and event.get("event") == "text":
+                first_text = time.perf_counter() - started
+            await sink(event)
+
         spent = reservation.usd  # if the run fails unexpectedly, the reservation is kept
         try:
-            res = await self.agent(key, approver, reservation.usd).arun(question, sink=sink)
+            res = await self.agent(key, approver, reservation.usd).arun(
+                question, sink=timed_sink if sink is not None else None)
             spent = res.cost_usd
         finally:
             await self.store.settle(reservation, spent)
+        timings = {"total_s": round(time.perf_counter() - started, 4),
+                   "ttft_s": round(first_text, 4) if first_text is not None else None,
+                   **stage_summary(res.trace)}
 
         pending = []
         for action_id, tool, args in proposed:
@@ -137,13 +155,15 @@ class AgentService:
         out = Answer(question=question, answer=res.answer, stop_reason=res.stop_reason,
                      citations=res.citations, steps=res.steps, cost_usd=res.cost_usd,
                      cached=False, model=self.model_id, prompt=self.prompt,
-                     pending_actions=pending, tool_calls=res.tool_calls, trace=res.trace)
-        cacheable = (res.stop_reason == "end_turn" and res.answer and not pending
-                     and not res.unknown_citations
+                     pending_actions=pending, tool_calls=res.tool_calls,
+                     usage=asdict(res.usage), timings=timings, trace=res.trace)
+        cacheable = (self.settings.cache_ttl_s > 0 and res.stop_reason == "end_turn"
+                     and res.answer and not pending and not res.unknown_citations
                      and not any(c["is_error"] for c in res.tool_calls))
         if cacheable:
             value = out.public()
-            for k in ("question", "cached", "cost_usd", "pending_actions"):
+            # what describes this run, not the answer: a cache hit costs and takes nothing
+            for k in ("question", "cached", "cost_usd", "pending_actions", "usage", "timings"):
                 value.pop(k)
             await self.store.set_answer(self.cache_key(question, key), value,
                                         self.settings.cache_ttl_s)

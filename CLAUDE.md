@@ -25,6 +25,7 @@ python main.py --rag         # RAG: index, retrieval eval, answer eval + judge, 
 python main.py --agent       # agent: unit tests, then 32 tasks replayed from the reply cache
 python -m coursedeck.agent.chat   # interactive agent (needs ANTHROPIC_API_KEY)
 docker compose up --build    # the API + worker + Redis (needs .env with COURSEDECK_API_KEYS)
+python -m coursedeck.api.bench --label NAME --runs 3   # latency/cost benchmark (paid, ~$0.09)
 ```
 
 Before you say a change is done, run `ruff check .` and `python -m pytest -q`. If the change
