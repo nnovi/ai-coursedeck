@@ -111,6 +111,29 @@ class Store:
         await self.r.set(f"action:{key_id}:{action_id}",
                          json.dumps({"tool": tool, "args": args}, ensure_ascii=False), ex=ttl_s)
 
+    @staticmethod
+    def _actions_key(key_id: str) -> str:
+        return f"actions:{key_id}:{datetime.now(UTC):%Y-%m-%d}"
+
+    async def count_action(self, key_id: str, per_day: int) -> bool:
+        """Count one confirmed action against today's limit; False (and nothing counted) if
+        the limit is reached. INCR first, so two confirmations at once cannot both pass."""
+        k = self._actions_key(key_id)
+        async with self.r.pipeline(transaction=True) as p:
+            p.incr(k)
+            p.expire(k, 2 * 86400)
+            n, _ = await p.execute()
+        if n > per_day:
+            await self.r.decr(k)
+            return False
+        return True
+
+    async def uncount_action(self, key_id: str) -> None:
+        await self.r.decr(self._actions_key(key_id))
+
+    async def actions_today(self, key_id: str) -> int:
+        return int(await self.r.get(self._actions_key(key_id)) or 0)
+
     async def take_pending(self, key_id: str, action_id: str) -> dict | None:
         """GETDEL: an action can be confirmed once, and only with the key that created it
         (the key id is part of the Redis key, so another key does not even see it)."""

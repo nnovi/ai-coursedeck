@@ -42,6 +42,11 @@ jobs:
           HF_HUB_OFFLINE: "1"
         run: python -m pytest -q
 
+      - name: Guardrail evals with thresholds
+        # Deterministic (no model): attacks blocked, normal questions pass, PII masks, the
+        # corpus untouched except the planted injection. Exits 1 below evals/thresholds.toml.
+        run: python -m coursedeck.guard.evals --check
+
       - name: Answer evals with thresholds
         # Deterministic metrics + calibrated LLM judge; exits 1 below evals/thresholds.toml.
         # Replies come from the committed cache (data/rag/index/llm.json). If a prompt, the

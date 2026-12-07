@@ -57,6 +57,14 @@ class Settings:
     job_ttl_s: int = 7 * 24 * 3600
     job_max_questions: int = 20
     worker_id: str = "w1"
+    # actions with a side effect (deck drafts): which keys (by name) may have the agent
+    # propose them and confirm them, and how many each may confirm per UTC day. Nobody by
+    # default: a key that only asks questions never gets the tool at all.
+    action_keys: frozenset[str] = frozenset()
+    actions_per_day: int = 10
+
+    def can_act(self, key: ApiKey) -> bool:
+        return "*" in self.action_keys or key.name in self.action_keys
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -72,6 +80,9 @@ class Settings:
             request_max_usd=float(_env("REQUEST_MAX_USD", str(cls.request_max_usd))),
             cache_ttl_s=int(_env("ANSWER_CACHE_TTL_S", str(cls.cache_ttl_s))),
             worker_id=_env("WORKER_ID", cls.worker_id),
+            action_keys=frozenset(n.strip() for n in _env("COURSEDECK_ACTION_KEYS", "")
+                                  .split(",") if n.strip()),
+            actions_per_day=int(_env("ACTIONS_PER_DAY", str(cls.actions_per_day))),
         )
 
     @property

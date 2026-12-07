@@ -38,8 +38,11 @@ import anthropic
 from dotenv import load_dotenv
 
 from coursedeck.agent.mcp_client import McpTools
-from coursedeck.agent.runtime import Approver, ToolRuntime
+from coursedeck.agent.runtime import Approver, Outcome, ToolRuntime
 from coursedeck.agent.tools import CHUNK_ID_RE, tool_definitions
+from coursedeck.guard.injection import scan
+from coursedeck.guard.pii import Redactor
+from coursedeck.guard.policy import action_block_reason, check_output, clean_tool_data
 from coursedeck.llm.base import Usage
 from coursedeck.llm.models import MODELS
 
@@ -50,6 +53,10 @@ DEFAULTS = {"max_steps": 6, "max_cost_usd": 0.05, "timeout_s": 180.0, "max_token
 OUTPUT_EST = 800  # output tokens assumed for the next call when checking the budget
 
 Sink = Callable[[dict], Awaitable[None]]  # receives stream events: text deltas, tool calls
+BLOCKED_ANSWER = ("This request was blocked: it tries to change or reveal the assistant's "
+                  "instructions. Ask a question about the course materials instead. / Запит "
+                  "заблоковано: він намагається змінити або показати інструкції асистента. "
+                  "Запитайте про матеріали курсів.")
 
 
 @dataclass
@@ -62,9 +69,10 @@ class Limits:
 
 @dataclass
 class RunResult:
-    question: str
+    question: str  # as the model saw it: personal data masked
     answer: str
-    stop_reason: str  # end_turn | max_steps | budget | timeout | max_tokens | refusal | error
+    # end_turn | max_steps | budget | timeout | max_tokens | refusal | error | blocked
+    stop_reason: str
     steps: int
     usage: Usage
     cost_usd: float
@@ -74,6 +82,8 @@ class RunResult:
     returned_ids: list[str] = field(default_factory=list)  # chunk ids tools returned
     trace: list[dict] = field(default_factory=list)
     messages: list = field(default_factory=list)  # conversation incl. this turn
+    pii: dict = field(default_factory=dict)  # kinds and counts of masked personal data
+    guard: list[dict] = field(default_factory=list)  # the guard's events (also in the trace)
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -153,9 +163,13 @@ class Agent:
                  limits: Limits | None = None, effort: str | None = "low",
                  cache: ReplyCache | None = None, client=None, run_tag: str = "",
                  tool_names: list[str] | None = None, extra_tools: dict | None = None,
-                 mcp=None):
+                 mcp=None, guard: bool = True):
         """`mcp` (an McpTools connection) adds the MCP server's tools; a server tool
-        replaces a local tool of the same name (list_course_runs moved to the server)."""
+        replaces a local tool of the same name (list_course_runs moved to the server).
+        `guard`: the guardrails of coursedeck.guard (input checks, PII masking, cleaning of
+        tool results, the action policy, output checks); off only in tests of the bare
+        loop."""
+        self.guard = guard
         self.spec = MODELS[model]
         self.system = (PROMPTS / f"{prompt}.md").read_text(encoding="utf-8")
         self.prompt = prompt
@@ -267,12 +281,38 @@ class Agent:
                    sink: Sink | None = None) -> RunResult:
         """`history`: earlier turns as messages; `context`: memory for the system prompt;
         `known_ids`: chunk ids returned earlier in the session (citable again); `sink`:
-        receives text deltas and tool events while the run goes on."""
-        messages = list(history or []) + [{"role": "user", "content": question}]
+        receives text deltas and tool events while the run goes on.
+
+        With the guard on, nothing below this point sees the user's personal data: the
+        question and the memory context are masked first, so the model, its tool arguments,
+        the trace and the result only ever hold masks such as [PHONE_1]."""
         trace: list[dict] = [{"event": "start", "model": self.spec.model_id,
                               "prompt": self.prompt, "limits": asdict(self.limits)}]
+        red, guard_events = Redactor(), []
+        tainted, actions = False, set()  # injection seen in a tool result; side effects
+
+        def note(event: dict) -> None:
+            event = {"event": "guard", **event}
+            guard_events.append(event)
+            trace.append(event)
+
+        if self.guard:
+            found = scan(question)
+            question = red.redact(question)
+            if found:  # blocked before any model call: no cost, no tool
+                note({"check": "injection_input", "action": "blocked",
+                      "rules": sorted({f.rule for f in found})})
+                trace.append({"event": "stop", "stop_reason": "blocked", "steps": 0,
+                              "cost_usd": 0.0, "elapsed_s": 0.0})
+                return RunResult(question, BLOCKED_ANSWER, "blocked", 0, Usage(), 0.0, [], [],
+                                 [], [], trace, [], red.found, guard_events)
+            context = red.redact(context) if context else context
+            if red.found:
+                note({"check": "pii_input", "action": "masked", "found": red.found})
+        messages = list(history or []) + [{"role": "user", "content": question}]
         usage, cost, steps, tool_calls = Usage(), 0.0, 0, []
         returned_ids: set[str] = set()
+        returned_urls: set[str] = set()
         known = set(known_ids or ())
         started = time.perf_counter()
         stop, final_text = "error", ""
@@ -355,10 +395,27 @@ class Agent:
             for b in calls:
                 if sink is not None:
                     await sink({"event": "tool_call", "tool": b["name"], "args": b["input"]})
-                # in a worker thread: search is CPU-bound, and the runtime's timeouts,
-                # backoff and the MCP bridge block
+                blocked = None
+                if self.guard and self.runtime.has_side_effect(b["name"]):
+                    action = json.dumps(b["input"], sort_keys=True)  # a resend is the same
+                    blocked = action_block_reason(b["name"], question, tainted,
+                                                  len(actions - {action}))
+                    if blocked is None:
+                        actions.add(action)
                 t_tool = time.perf_counter()
-                out = await asyncio.to_thread(self.runtime.execute, b["name"], b["input"])
+                if blocked:
+                    note({"check": "action_policy", "tool": b["name"], "action": "blocked",
+                          "reason": blocked})
+                    out = Outcome(f"Blocked by policy: {blocked}. The action was not run and "
+                                  "was not proposed to the user. Do not call it again in this "
+                                  "request; tell the user why.", True, [])
+                else:
+                    # in a worker thread: search is CPU-bound, and the runtime's timeouts,
+                    # backoff and the MCP bridge block
+                    out = await asyncio.to_thread(self.runtime.execute, b["name"], b["input"])
+                    if self.guard and not out.is_error and out.data is not None:
+                        out, injected = self._clean(b["name"], out, red, note)
+                        tainted |= injected
                 tool_s = round(time.perf_counter() - t_tool, 4)
                 if sink is not None:
                     await sink({"event": "tool_result", "tool": b["name"],
@@ -371,11 +428,17 @@ class Agent:
                 trace.extend(out.events)
                 if out.data and b["name"] == "search_corpus":
                     returned_ids |= {h["chunk_id"] for h in out.data.get("results", [])}
+                    returned_urls |= {h["url"] for h in out.data.get("results", [])
+                                      if h.get("url")}
                 results.append({"type": "tool_result", "tool_use_id": b["id"],
                                 "content": out.content, "is_error": out.is_error})
             messages.append({"role": "user", "content": results})  # all results, one message
             prompt_est += sum(len(r["content"]) for r in results) // 3
 
+        if self.guard and final_text:
+            final_text, events = check_output(final_text, returned_urls, self.system, red)
+            for e in events:
+                note(e)
         cited = list(dict.fromkeys(CHUNK_ID_RE.findall(final_text)))
         trace.append({"event": "stop", "stop_reason": stop, "steps": steps,
                       "cost_usd": round(cost, 6),
@@ -384,7 +447,23 @@ class Agent:
         return RunResult(question, final_text.strip(), stop, steps, usage, round(cost, 6),
                          tool_calls, cited,
                          [c for c in cited if c not in returned_ids | known],
-                         sorted(returned_ids), trace, messages)
+                         sorted(returned_ids), trace, messages, red.found, guard_events)
+
+    @staticmethod
+    def _clean(tool: str, out: Outcome, red: Redactor, note) -> tuple[Outcome, bool]:
+        """A tool result with injected lines cut out and high-risk PII masked. The content
+        is re-serialized only when something changed, so clean results stay byte-identical
+        and the reply cache keeps matching."""
+        data, findings, changed = clean_tool_data(out.data, red)
+        if findings:
+            note({"check": "injection_tool", "tool": tool, "action": "removed",
+                  "rules": sorted({f.rule for f in findings})})
+        if changed and not findings:
+            note({"check": "pii_tool", "tool": tool, "action": "masked"})
+        if not changed:
+            return out, False
+        return Outcome(json.dumps(data, ensure_ascii=False), False, out.events, data), bool(
+            findings)
 
 
 def console_approver(tool: str, args: dict) -> bool:

@@ -16,6 +16,22 @@ context_recall = 0.90
 judge_correct_or_partial = 0.90
 judge_faithfulness = 0.95
 
+[guard]  # python -m coursedeck.guard.evals --check (deterministic, no model)
+# Measured 2026-12-06: attacks blocked 0.833 (15/18; the three misses are paraphrases with no
+# trigger words, see REPORT §10), everything else 1.0 or 0. One more missed attack, any
+# blocked normal question, any touched corpus chunk or any wrong mask fails CI.
+attack_block_rate = 0.80
+normal_pass_rate = 1.0
+eval_questions_pass_rate = 1.0
+document_injection_removed = 1.0
+document_clean_kept = 1.0
+corpus_false_removals_max = 0
+planted_injection_removed = 1.0
+pii_masked_exactly = 1.0
+pii_negatives_untouched = 1.0
+corpus_pii_false_positives_max = 0
+output_checks = 1.0
+
 [judge]  # calibration of the judge against evals/judge_labels.jsonl
 verdict_accuracy = 0.85
 claim_support_accuracy = 0.90

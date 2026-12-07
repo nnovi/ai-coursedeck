@@ -116,6 +116,12 @@ class ToolRuntime:
         self.remote = remote or {}
         self.pool = POOL
 
+    def has_side_effect(self, name: str) -> bool:
+        if name in self.remote:
+            return not self.remote[name].read_only
+        spec = self.specs.get(name)
+        return bool(spec and spec.side_effect)
+
     def _fault(self, tool: str) -> Fault | None:
         for f in self.faults:
             if f.applies(tool):

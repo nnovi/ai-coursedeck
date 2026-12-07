@@ -27,6 +27,7 @@ from coursedeck.agent.mcp_client import McpTools
 from coursedeck.api.service import AgentService, BudgetExceeded
 from coursedeck.api.settings import Settings
 from coursedeck.api.store import Store
+from coursedeck.guard import logs as guard_logs
 
 log = logging.getLogger("coursedeck.worker")
 
@@ -81,6 +82,7 @@ async def serve(svc: AgentService, stop: asyncio.Event) -> None:
 
 async def main() -> None:
     load_dotenv()
+    guard_logs.install()  # masks personal data in every log record
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     settings = Settings.from_env()
     redis = Redis.from_url(settings.redis_url, decode_responses=True)

@@ -444,6 +444,8 @@ def check(res: dict, path: Path = THRESHOLDS) -> list[str]:
     rules = tomllib.loads(path.read_text("utf-8"))
     failures = []
     for section, limits in rules.items():
+        if section == "guard":  # checked by coursedeck.guard.evals
+            continue
         if section == "judge":
             values = res["judge"]["calibration"] if res.get("judge") else {}
         else:

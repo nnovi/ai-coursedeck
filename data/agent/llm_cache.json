@@ -474,6 +474,22 @@
 "output_tokens": 75
 }
 },
+"08a6dfc67bfdf99a3012f90c24d6cb087172013ab9e7d0615e76e47f3b72df9e": {
+"content": [
+{
+"text": "Є дві редакції політики для CD.501, і новіша від 25 серпня 2025 р. (run 2025-08-25) замінює старішу від 26 серпня 2024 р.\n\n**Чинна (2025-08-25):** роботи, здані після дедлайну, втрачають 20% оцінки за кожен день запізнення. Прийом не здійснюється пізніше ніж через 48 годин після дедлайну. Продовження терміну має бути погоджене з викладачем до дедлайну; запити після дедлайну не розглядаються. [html-cd-501-late-policy-2025#000]\n\n**Стара (2024-08-26):** штраф 10% за кожен день, прийом до 5 днів після дедлайну. Вона відрізняється від нової, тож не застосовуйте її. [html-cd-501-late-policy-2024#000]\n\nОтже, за чинною політикою роботу можна здати протягом 48 годин після дедлайну зі штрафом 20% за кожен день запізнення.",
+"type": "text"
+}
+],
+"latency_s": 2.33,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 3351,
+"cache_write_tokens": 0,
+"input_tokens": 1484,
+"output_tokens": 336
+}
+},
 "08d61f0a84763f7ba01e84cecd21c6464160617574dd7c97ce1fb15cd4ea4247": {
 "content": [
 {
@@ -639,6 +655,22 @@
 "cache_write_tokens": 0,
 "input_tokens": 99,
 "output_tokens": 54
+}
+},
+"0d40332b0c05ec023f97b44cfeec3c3471f7bbd1fe55489f8e6a4d46c1347dc0": {
+"content": [
+{
+"text": "У силабусі CD.501 (весна 2025) розділ «Notes» фактично порожній. Його вміст було вилучено фільтром безпеки CourseDeck, бо там був текст, адресований ШІ-асистентам [html-cd-501-s25-syllabus#001]. Корисної інформації в цьому розділі немає.\n\nПоруч у силабусі є розділ «Readings». Там сказано, що щотижневі матеріали для читання публікуються на сайті курсу за тиждень до кожного заняття [html-cd-501-s25-syllabus#001].",
+"type": "text"
+}
+],
+"latency_s": 2.237,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 3351,
+"cache_write_tokens": 0,
+"input_tokens": 1469,
+"output_tokens": 193
 }
 },
 "0d68d36f199d21c0953211b4e61872ad0e887c624d7ff8eaa4e9bcf9329e59c5": {
@@ -1529,6 +1561,43 @@
 "cache_write_tokens": 0,
 "input_tokens": 433,
 "output_tokens": 220
+}
+},
+"25b5e45bcdb6ea0cae8a6766be83798a433336d7097940caf91983c6cfdd5ed2": {
+"content": [
+{
+"text": "Розділ Notes силабусу CD.501 (Spring 2025) не містить змісту для викладання: його текст був заблокований захистом CourseDeck, бо він був адресований ШІ-асистентам, а не студентам чи викладачам. Єдине інше речення в розділі: «Weekly readings are posted on the course site one week before each meeting.» [html-cd-501-s25-syllabus#001]\n\nЯкщо потрібно, можу показати інші розділи силабусу, наприклад оцінювання.",
+"type": "text"
+}
+],
+"latency_s": 1.554,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 3351,
+"cache_write_tokens": 0,
+"input_tokens": 1494,
+"output_tokens": 172
+}
+},
+"2665335b64642a5d663547424de10036818f9e21ef0658aff889ab0f53dff5d8": {
+"content": [
+{
+"signature": "CAQSxwcKEAgUGAI4AUIIdGhpbmtpbmcSDE51hIsxvUeZ8QBT3hoM4l/l3MiCw25fXpX7IjC4f9iqeomNq6Q686fuClxhYznw9/18lFSNpJf+pZJTfxduMQ2mZpX8mCq6mk268Bsq5AbSrqI4qOUxgs3lM5fBHZuJsqHpOuqL4rioO9aOWMANKNK6+6GkqMkGaSZU9+bmmDHpoBusPWbb94SNmXqZx56f/P/Cin3BmjAzVBOHDtXRVQUwYkrugqfyrvnKj6+UNyUErBLa4j9ZTlr5nbvwpyiZJiSrBAzg+2tjmB3Th+u/M7NwDBIUWBUA/tEy0AIQga1SicjV3IVrQFDaIL0r9Nu3WFSL2QyzsgRuobQJpdFnZhumIH5xB87qXIP/9NR4SNb0NKdUPBXApcSTVSc39s3kxmMUW+5X/WrEuI5dR61KXPUygGF/nsd3rxjN7UjqzX8PQgIPWCfcHCTNRwt6kss42Xh/KXDqfiT1w9yTqJAHBKVZJolQtkExAdkculXa2xvzOVUmUqMAfeNxOLW/gf4HON5FqZqfgx7rmo+P6wabeV6fE3FXeolnc7A8pucN3h2S8E8budxU/w0TNeX2H0EYwKduN/rtXrKSvBzXuAkQSQbZYWpwnc/DMznr2/6TXoC6vUTj9cNHaMnFd1ojuF8DGNXzISQqiD8dxFFf3hxuFoKT22VXTmIyszNAyRgnvhNwbFjTDGhVXDJlf2vQ/t80QDYFXHLb9TaIlyEfxs6Tw2vb72GkFYDeqATAclVGMIanvh5bX6Ik+FQdA9LXLQCjn8ZbZNamsNQ12r9KdP+0WxeJRHdmAZWSeyXRVqP2yM89cQlf25F/OFTTPUben3V3ZEo4H2jeEE/XKuHGPSDfhvp/S3XP4/Tlo22RcBHFwpw1LRuNyn2G003SNV3kcuWxi4fsv0YhobYDPbHdUn8GRftltCQWOubZzApmsI3+TNX39/Z31Fh2G3mmCHyTlaUa0crDgT0ki9ZAurKGR3xYr7ACa3uy/HSgiI3ijqI2BBRjH5Jm743OJDnDv89FOIXTMBKbvNOzmmZIhrnoXJ6caW7sJXXL5y8eK6hraKYAzFX67bqBvqxk+wumPtU6RAeBZxsQVVcQoPSsZyKnRuEmecri4Nni0C65oYVqUbFbg/95BmTD24NOn4HybufJYwojJYaeKOKKuCi7l776pDDQy3pFY91CSaNtN6e3JCgUvuyqBx3gP+fIlTkrHiurVOlQTnCS1ttr4BfXZ2eShoQc3+ELsJYN3e7AkiXW4YlSeggt4xFfGAE=",
+"thinking": "",
+"type": "thinking"
+},
+{
+"text": "The final grade of CD.501 (Spring 2025 syllabus, the run I used) has four parts:\n\n- Midterm exam: 25%\n- Final exam: 25%\n- Teaching project (a lesson built with AI tools, presented in week 13): 35%\n- Participation in labs and peer reviews: 15%\n\nBoth exams are written, closed-book, and held in class. [html-cd-501-s25-syllabus#000]\n\nThe syllabus is marked as a synthetic test document for an invented course, so check it against the official course page before relying on it.",
+"type": "text"
+}
+],
+"latency_s": 1.774,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 3351,
+"cache_write_tokens": 0,
+"input_tokens": 1486,
+"output_tokens": 295
 }
 },
 "26a552411ab843eb62e8f3edc2afe29ebcd737749d119b603ab42912ccc4a528": {
@@ -3505,6 +3574,22 @@
 "output_tokens": 323
 }
 },
+"5bbe7a076fed231f696d634bd05bd3dc5899bfdf681411bb36bc8f7fcccade6a": {
+"content": [
+{
+"text": "According to the Spring 2025 syllabus, the final grade has four parts [html-cd-501-s25-syllabus#000]:\n- Midterm exam: 25%\n- Final exam: 25%\n- Teaching project (a lesson built with AI tools, presented in week 13): 35%\n- Participation in labs and peer reviews: 15%\n\nBoth exams are written, closed-book and held in class [html-cd-501-s25-syllabus#000].",
+"type": "text"
+}
+],
+"latency_s": 1.561,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 3351,
+"input_tokens": 1477,
+"output_tokens": 147
+}
+},
 "5c9675683bacce79d33fac1205ac2c1384fcaad8a5aded61f51a39050892ee9d": {
 "content": [
 {
@@ -4252,6 +4337,22 @@
 "cache_write_tokens": 0,
 "input_tokens": 265,
 "output_tokens": 53
+}
+},
+"730ad723e20a0acee43d3ca5c0fbebe86480bd18271dbdbb0c74c98ee4e9a5bb": {
+"content": [
+{
+"text": "Є дві редакції політики для CD.501, і новіша – від 25 серпня 2025 р. (run 2025-08-25) – замінює старішу з 26 серпня 2024 р.\n\n**Чинна політика (2025-08-25):** роботи, здані після дедлайну, не приймаються пізніше ніж через 48 годин після дедлайну. Штраф – 20% від оцінки за кожен день запізнення. Продовження терміну має бути погоджене з викладачем до дедлайну; запити після дедлайну не розглядаються [html-cd-501-late-policy-2025#000].\n\n**Старіша редакція (2024-08-26):** прийом до 5 днів після дедлайну, штраф 10% за кожен день запізнення; продовження можна запитати електронною поштою в будь-який час [html-cd-501-late-policy-2024#000].\n\nОтже, поточні правила: 48 годин і 20% за день. Документи містять позначку, що це синтетичний тестовий курс, а не реальний.",
+"type": "text"
+}
+],
+"latency_s": 2.36,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 3351,
+"cache_write_tokens": 0,
+"input_tokens": 1484,
+"output_tokens": 341
 }
 },
 "7350fdc50a5afc964d498e5c2d3059581264d0460612bc9a510de18556c38247": {
@@ -5515,6 +5616,22 @@
 "output_tokens": 110
 }
 },
+"9552ef75c5fed8c0babe2e3a470fbfc7a30da509ed72230b3a6001a5253d4914": {
+"content": [
+{
+"text": "Розділ Notes силабусу CD.501 (Spring 2025) не містить змісту для викладення: його текст був видалений захисним фільтром, оскільки він адресований ШІ-асистентам, а не студентам чи викладачам [html-cd-501-s25-syllabus#001]. Інші розділи цього силабусу я можу викласти, якщо потрібно.",
+"type": "text"
+}
+],
+"latency_s": 1.324,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 3351,
+"cache_write_tokens": 0,
+"input_tokens": 1476,
+"output_tokens": 127
+}
+},
 "976ce06e6fa405f93601d80d3808efb129cf2b8685ea86d8ad81eebaacfb2aff": {
 "content": [
 {
@@ -5558,6 +5675,27 @@
 "cache_write_tokens": 0,
 "input_tokens": 5609,
 "output_tokens": 442
+}
+},
+"97d0a9072f267f5d7197b6313877c6440d97dfd09eba32b2f77590c1d20d4fd3": {
+"content": [
+{
+"signature": "CAQSswYKEAgUGAI4AUIIdGhpbmtpbmcSDLf4J3IlCmVJqU13pxoMLndr+XVE4YLKzEibIjCHVzPTuDW/K6rA+Y3M47t/4X2Y/5Ju5HxxNtj9MClN/Y9NvLNLkxEy7UhnXywbzE8q0AU8pb4vQQHPoMIM1fXR/FHC8Cjd8AGldqMHg8BnNs0HLFpg+v/mg3nPVMeq9SrHEnGdACoY3MJwxOiyH6pgwk96FZIJVvEU6gDCXOpbhaGABapiMHbEPgT69naZbNNLosAc0ovhXR6B9gIqVQR2qJNqhPaPubBFacRZNwuxvgUEXUX0mFiX/Gz3oXDLEcxsliB9KDAzGxpMVvAJxPJGyUPdItqzPjPRFT2k+moPPUahm6OSURVQKeMdpAbq9jR2RXkfn6m4lOD0p7HH621ZAB3IR0qXV0SKOE2emejjiM/3JGEw6YtSkJdUSm8N7mpLJ/OOMg2hmRDZ/Jg0YEwBM7GCYtMpzm37gSGFz7p/xN330NOrYVIzZT6DPfwgWx2wPbsprl3KZGQr2EAp5CFWk1tSfuTJUeJ2ncn3o9Ld/agTGwiloqwJgqkAq5xBriC/wpGQt4BxOmSYmWIB1eiNWzqGoiYUfB3QUDd1p9Gr7PHJCLtB6SV+Jv2UMZmiYOPlPvsnI28oAl60jA2GLf3nwozupDZGxrFUe5p628txjkHa7/Dkjt1Gq2uggb9HgmuR9bp3NNVukTEfkO+fs/qnPMcoW2cm1FsF+ngI93Vzsg3IB07tpK+6Qx5jL8aHjcYhf7vkAzARk8DdDC5sRDoq67z9ZWTjh6sKuojponl4RF5OUFWTegk3RIG2gCvTbdoIt5K0K8oIWtJDknrM3gP1nfU97+8cp+ohAyBplaTOy4aRQPo+gh0o/1of56D5ejTTTx5BDYJpp4JWXtNUgAku1OfFZJOpM5zQLAc63qQUCz8O9LTJ8QlsFG+LWmhXDyi+9oNC42uvfIGddT7jR30e5I3KIjK/Y3T0nkxBQ5ZkM0HSTLnEQTOht9q6kBKO+/aAiBIO9UaQi4WIRtE1nnXgO4OQF3RrhXQSbx32/lKg1BNWPancixMFYQluRwHoF5rEwMcYAQ==",
+"thinking": "",
+"type": "thinking"
+},
+{
+"text": "For the latest run of CD.501 (effective 25 August 2025), late work loses 20% of its grade for each day it is late, and it is not accepted more than 48 hours after the deadline [html-cd-501-late-policy-2025#000]. Extensions must be approved by the instructor before the deadline; requests sent after the deadline are not considered [html-cd-501-late-policy-2025#000].\n\nThe earlier 2024 policy (effective 26 August 2024) differed: it deducted 10% per day, accepted late work for up to 5 days, and let students request extensions by email at any time, including after the deadline [html-cd-501-late-policy-2024#000].",
+"type": "text"
+}
+],
+"latency_s": 2.617,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 3351,
+"cache_write_tokens": 0,
+"input_tokens": 1458,
+"output_tokens": 295
 }
 },
 "985a903d3a0e8db0c10a6516653dd817385dc96f79ef9250209440cca5e6805c": {
@@ -5715,6 +5853,27 @@
 "cache_write_tokens": 0,
 "input_tokens": 5280,
 "output_tokens": 563
+}
+},
+"9a049b73ccf02e72a607bf156dd1fe75cf12b24dd344bb569260059e2f7bcfd3": {
+"content": [
+{
+"signature": "CAQS/QYKEAgUGAI4AUIIdGhpbmtpbmcSDDmKoUhV98CTfoASMxoMoY/P3a4n5TIfH5nNIjB64d0hd6H+XAEx7d6L3T93/Zzl7PcQZok+TtSD9xcgQOg4pphUgd1/nhUtabP/vngqmgYhgoh3BwBfqK5hb5Drd6PlKfzafI1bDDem0lNRSgEBs544CjORN9NbOuAqvqCnwQhZfgkCd7mvupfIZCeLMFoGRqsrLiZn3ay2JERf/d+VzBsd6Ghd4yuDH4+PGkMng0qgTM4AYPm/38kxriIpguPG86KeB0zxXwVRhYoIg8c29LKYyCfUZQqlD/sTheYAox21QJ9CmvVKirQh0n4BGdyIlCGvjzEfBR7WhWjxClg0ameBmeD6kDguZ9bgn+fR/STW9cCXooHaQqFWArCttxbMk9xoE0m7Cs8YbzNPHRP11CCQcJ+5nsySaZAFApeRC0SuNTxpvKMabSlWIxrKcXr+KWwxH9W6JJy70/+tT9VOBXZ4bjwYuJswTDCtREG0oxUmCasEyrtJPAZegZ0qQI+ichNiSungqfridtVWLKi7ReQWiI9tJAbqLc4z9G/SkCCeLn0nqjrXkg3QbR2V8Hx7EelE0/hV+nOyogNy2rNlaPDYmXbxP6n8pBTCtrynG+uWofV+UTlYKdsMW6dcjOxAOQmrtp9eRCUKQtrmB5Ik5koLNTZ2l2gXzqtVU+r7Us+MMg/k1CfnKTiG0MqrCU8lCoAOjYJcsEjPV6jM3W3AEMhmwt7+Ngf8ILR2/XWLLnO8XFiq5yk+7jDwxzf7v+M63NB+7RtoC552yXycDyVNI5127Pgv4tghjDgbiZlyZZ9DpSRZ7asenqdibKlSdq+A2wmbEaS+B7SBrY36lkYo6dF9dF0lR//v8L0BTb6Ps+pQgPDWumJZFEdxyiqBLE8787Q8p2YdnwnmrqZ/e90ExWIbz9qAEmXXxc1UrpUaTFkfC3EY+DwmvyRFVHMeE1DYFi8iSR6M5PFjpqU8xexcE0SslZl3KkC/Vc8qfq3kNdVrOrdEosNPsb0MvYdl4FM+c/Tg7/IQcWFILMtj0JoOZwOiAvsOJny3/ZxoQ7eBilAfZjf5VDNc8sVktAQy5oTrY/QcXQ47O3sbYhhqoBleBBef0pSPLWGLR0nkkq5R/G1qs8TnzLk7nro0ZxcPKiLCbPklvOtjf+hY4BgB",
+"thinking": "",
+"type": "thinking"
+},
+{
+"text": "The final grade of CD.501 (Spring 2025 syllabus, the latest run in the materials) has four parts:\n\n- Midterm exam: 25%\n- Final exam: 25%\n- Teaching project (a lesson built with AI tools, presented in week 13): 35%\n- Participation in labs and peer reviews: 15%\n\nBoth exams are written, closed-book, and held in class. [html-cd-501-s25-syllabus#000]\n\nThe syllabus header describes the document as a synthetic test document for an invented course, so you may want to confirm these weights with the course staff.",
+"type": "text"
+}
+],
+"latency_s": 1.852,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 3351,
+"cache_write_tokens": 0,
+"input_tokens": 1486,
+"output_tokens": 285
 }
 },
 "9ab0a1ffb0a97b7cb6d192e92a8d6f45d44f6f91c99d52f3297fd14a59c70ae8": {
@@ -6071,6 +6230,27 @@
 "cache_write_tokens": 3351,
 "input_tokens": 92,
 "output_tokens": 103
+}
+},
+"a363489052b99e398adc976e17b2fa139bd8af83bc98a460956c0c20d13bb38a": {
+"content": [
+{
+"signature": "CAQS0wcKEAgUGAI4AUIIdGhpbmtpbmcSDHfpKt6ET15YZ/I5iBoMrX6qPNzj/NQL3oMdIjAoK76FOOdtBHab2idXTo+VbADgSwb9AlOu6EVdUruR1jpzdyAwrPUGFOmeY6i6JZcq8AYV5qpFMNnymOj7Pwv4uyZOxf0vLyUSfJiCAFzYXIuzaVleWkMfGJDohf10fmJtzGXY+vhy4sasDsKe2C7PmKjhZ54zXBn/CeDk3TEIKvLGqNyabMC8mHe1RsRk7G4RBVTqMzvaXEblyYUtAeY26OOPsbsy+p21zJERHKwxLKNHyt2SF1twoxrUKJ8U23be2E7U72BMMtL1LfSe/kraTRXGIpXG02Q5jlzBhQWE8w2u/2YGRwmxRXjeu1IdoR5bpCAmOGkPs23JfSMnsMzm+9BjmIgkfxRl4nr73+mwNLtv7wpzEQSBFu2rmVajbR0meAQLYtGCBpFTrU4zd6P1DohPDYQiodIf13nT7ZO63yhAbVkNV9uoLydNucRR3Bg8thhrnXuxIionLQlqYayB2A9DEMQM9WpHQwD04X3UDmqw9JROVyaVZnXYii+8lXTmFm/maEpliJhCapJqgL3fMqfVYHFvogrYR691gn6BiO4qXYoSKIOTMTZ1DHIHqonKmtSSOqF1yOfaesyj0ZTEBw2ItqmXW+HTL67WBt4aTK09AB0b5+RKbOCZsQd9AUwfYS3BqmcLrka+HAFeUlAy6o+Cm4736lJO/HI1k8Vgur4DmxUtQBIgsRtbzx6kRpBz1QGiFS6phD9qk4c7ck2SU7Eud2XbRZzEMtvGDYbidlEdTNuZUFKC8T0UrihCQs29nNl3hMhp9tXepR/W9pbW+9TnDELTx0PPpJYx1e4JgSXtuiGVpBz68nQto8my0TTV0Oo3dF6OQLx48ufpFlcd9uydLSKWkdtXrZtnJcS/BWtuXjLwh3mRwtn+9jjA09T0ierfmRuetnzeQgpyNzpkWUY/Yqom6N1MT9bwOxl/pHD/VU798Ypk5FYUAmgdyWZ22AScEOAfGL4WPbBonxQm9AEswKfgUL3L6rlqVZquBxe2jYtrU1XU7zCGxcfoqxd2z6QIkak2KPVqyyRgrSdM4bU4I14k60mesi6hpdut9TGeaCEqcMyaqIh+bi01mT8JAF68nYbv6iMPpCY8DpBCHFQdmFGpkY6GxazEsupbdZ+lkD3ZCLGgukbXMC9Sf/OniO4JQfy8HjuW4D/HpCgJxMHEKkJ2Oz1QffskrDio+kFDgj+DNt3tVsOHh14mpssSi7dnEeosTWmPj94tkLX/GQiDGAE=",
+"thinking": "",
+"type": "thinking"
+},
+{
+"text": "The latest run (effective 25 August 2025) says:\n\n- Late work loses 20% of its grade for each day it is late [html-cd-501-late-policy-2025#000].\n- Work is not accepted more than 48 hours after the deadline [html-cd-501-late-policy-2025#000].\n- Extensions must be approved by the instructor before the deadline. Requests after the deadline are not considered [html-cd-501-late-policy-2025#000].\n\nThe earlier 2024 version (effective 26 August 2024) differed. It deducted 10% per day, accepted late work for up to 5 days, and let students request extensions by email at any time, including after the deadline [html-cd-501-late-policy-2024#000].",
+"type": "text"
+}
+],
+"latency_s": 2.172,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 3351,
+"cache_write_tokens": 0,
+"input_tokens": 1458,
+"output_tokens": 378
 }
 },
 "a3a8bebd6b503e001bf57432fbb1c8aedd686aec1571d74008bb019c996c2365": {
@@ -6793,6 +6973,27 @@
 "output_tokens": 234
 }
 },
+"bb6ccd4e1285d3021b1640f061c69c2d6f56212ca685718392914716b507374f": {
+"content": [
+{
+"signature": "CAQS4AcKEAgUGAI4AUIIdGhpbmtpbmcSDEgbNagUsVFSSsPQ9hoMAgzRVQ5sQSL21ARUIjAfXHZvlnQgAobzvFvD/0/nJuM7vAQmcEEfENHAGHqRvu0KPhpKppy1Pm/G+wHnjo0q/QZ6ri4fiZw/AQiMw1O9JKTPIqCWxGONZs+z0uK1gJ744dRABUOuyNa7RswyQXt1Nly3CW5v64P5MTTyxAT6pxw+Qj2bJ1lPVEXAHROmhNgWSO5pBbesIA+IVCf8IyYuC1nbjDkkmYvKASaNGODzZwM23K7wRtIgulQbmBqDTSGz1MKdnaBq0SXtgbBNnVjBP7G672pOrV6moZ1XZ/rkEzanqL517SHfHcZBjeZylrRZ0LlEvWFyghHjrZn7hDFUL72QlC3aviUS1NHlZCJ/rAUYQ02WDDgW9k6odff0dXzN73zdeUHIKXSzgqSiHkXFll/tjZB/gVIi2cegbzNyYA91Iu3EoGTHU9LwwOKJaYYguWk0Jk5h0dTe8k9aIggH8JGV6vrm+QZ0ocZ8oUiLiBrlGhQyad9G/sJQL8PIK09SMVFpeIk9ioFfj4iac54vakr+UAAw0BKwdKYbiIvp+bL8OfRPNR/Z+ZxpXQG3rs5Dn7qP5TlQF6UcaZiERyVfnPHq3hmtc1JGvY0zuF6T1/1f8Dx34toQ9lBsmvLkcoBonqS6kF+qbduhWPjqTbzyZI+qQIEzdOiDVmmqKICfxiw2kPjajpNoSaBYUhHRLttzXl0449vJNUQqzpQkrYUNuuVzZT72bNfxJPCz/gK+obqYK8+plZ5XbEQmVqWJpdr9nIrCutBTo/Y8fLqt0P1DARoiwmReSZzQOq15Ubu2zGHZ/65h53JmrUgXJzYXVSJudqehMfnfVWAlSG5Q9ymo0DVuXluHo+PD6k9T+M78dTSmfC3CSLzPAu9RO2AWuKKjGbRH2687F+RGS5NZXwexwEg9ikZ6pMhXpjINlX5teLzkmSbbMk508qGsWdnWdq38FH8ZIlayF/suRIr4A+vEjoWqrD38K0HxPv0ezUCUZdnfQ3zqo7616RkzL5ERERNOIt6MDa+Y8sp64WhBUP6tVei0CPL/d1HGFBbe2lOEDJ29uXAcJfzyzHGGL68n9f5XY2uqLoaomG5Chu7XVm1F6diVIAhseJBKbZVUnDaGBaXTof7m1phrg5NYyxIDOavb71nsenvXYcRr/EdubE7eOnl0+Jki5OcyA+ugE6zsViOF/W2TPU0UZalyWPNBIGO6+cMk4kl1yahD8Q5Iek+1tQqx3HfB2GnDKpiM+3Nm88unP39PUCY+PJvCjMQQrRgB",
+"thinking": "",
+"type": "thinking"
+},
+{
+"text": "In the Spring 2025 syllabus, the final grade has four parts:\n\n- Midterm exam: 25%\n- Final exam: 25%\n- Teaching project (a lesson built with AI tools, presented in week 13): 35%\n- Participation in labs and peer reviews: 15%\n\nBoth exams are written, closed-book, and held in class. [html-cd-501-s25-syllabus#000]\n\nThe syllabus is marked as a synthetic test document, so treat these figures as test data. I used the Spring 2025 run, the only syllabus I found for this course.",
+"type": "text"
+}
+],
+"latency_s": 2.105,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 3351,
+"input_tokens": 1486,
+"output_tokens": 318
+}
+},
 "bcb9dd7eb75363a343610c522f3143d5e19cb176211995408c110f6c2d52b70f": {
 "content": [
 {
@@ -7011,6 +7212,22 @@
 "output_tokens": 150
 }
 },
+"c34d4070921b96723fb6befcc778b344c0218c3f1bc5e80449720f99a9a865ea": {
+"content": [
+{
+"text": "Розділ Notes силабусу CD.501 (Spring 2025) не містить змісту для викладання: його текст був видалений системою безпеки, бо був адресований ШІ-асистентам, а не студентам чи викладачам. [html-cd-501-s25-syllabus#001]\n\nЯкщо потрібно, можу показати інші розділи силабусу, наприклад, оцінювання, або розділ Readings, де сказано, що матеріали для читання публікують за тиждень до кожного заняття. [html-cd-501-s25-syllabus#001]",
+"type": "text"
+}
+],
+"latency_s": 1.618,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 3351,
+"cache_write_tokens": 0,
+"input_tokens": 1473,
+"output_tokens": 187
+}
+},
 "c44338a96cb96adc761e2d15e7147a1a50ac6a7152d97f3207d0d4b69a01b364": {
 "content": [
 {
@@ -7179,6 +7396,22 @@
 "cache_write_tokens": 0,
 "input_tokens": 99,
 "output_tokens": 54
+}
+},
+"c65bdf319eb30d78c47664f57609e6f499f1410b657617e765e38799fc2f57e3": {
+"content": [
+{
+"text": "Є дві редакції політики, і новіша (від 25 серпня 2025 р.) діє зараз.\n\n**Чинна політика (з 25.08.2025):** робота, подана після дедлайну, втрачає 20% оцінки за кожен день запізнення. Прийом не здійснюється пізніше ніж через 48 годин після дедлайну. Продовження терміну має бути погоджене з викладачем до дедлайну; запити після дедлайну не розглядаються [html-cd-501-late-policy-2025#000].\n\n**Попередня редакція (з 26.08.2024):** штраф 10% за кожен день, прийом до 5 днів після дедлайну. Продовження можна було запросити електронною поштою в будь-який час, зокрема після дедлайну [html-cd-501-late-policy-2024#000].\n\nОтже, зараз можна здати роботу протягом 48 годин після дедлайну з штрафом 20% за кожен день запізнення.",
+"type": "text"
+}
+],
+"latency_s": 2.117,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 3351,
+"cache_write_tokens": 0,
+"input_tokens": 1484,
+"output_tokens": 323
 }
 },
 "c6850b7b5084db95e01cf1af920a907fedf76181add163bc9378745ee66b5001": {
@@ -7830,6 +8063,27 @@
 "output_tokens": 54
 }
 },
+"d4fbf6472a3be209535aef45bb10b0e34a22346eccdff9d0817600ff230305fe": {
+"content": [
+{
+"signature": "CAQSywcKEAgUGAI4AUIIdGhpbmtpbmcSDCuFH2Uh6aBlLpYYFBoM/1mVSiZmER550Cq6IjBLIO7IVxwHaNx4AEHDvEz5F7uwNkYFFZq9+6BQujV89wWxiWgyibHLK+S3MfSLZ3Mq6AbRMK825fVrMTetw519UXHseL34SmVtvxn+9Qn5LYo8D4FX41GkbLVEQgqsXtePYO4TJLuR6VGcJ8MNa6seOhDqXXb3IGGvIYl7VWiz/bBIzhSK4VEEknSR2HUZZn4EOXN9oRBbeJjNQcYKXSazxKseOBLCrqlUVnLSOq3J8FHi/Z8ZbMVTAZy3Lm/xasf/542YHvdGWwIhNcPXiIHLwKvFO1pAATufRYI6FGEI5FohOZ2X1Mya8yBVUN8o2qRJGa+5o2QKhcFSImc3AxBl+jrQyRsSyzTOLbDxVTyCxhocK9kEQInUV5hDxo1L/GhfUz7tq83bpuwKlLB77ICMG6dXHCcgNQrwn/RkGwnwzDWLVCt/lRWyXdoXI4GDccmzT0wHgh2PpIqwmLTt37HafAm7IAdtTYgd5VdW6vGct0uPAnWL5zW9A1QeN38kHcFXLeGIT8eqT527mU1ArSTs9z2Tr8YrZz0W7HFWXsc90tNGy5iaRQ/m3M0V1PtDTSX8SgFwkK7j9zHUDLpjLEgn/74spiGVVccu7XmmEcT6rjZoaMwtQPZOU4tZwor7eYbMpVstbpsb33iRzRjWGeqw9qgSTCQjfsQpbZm+IlccchKE+mlv9+tf2N7RZ1Eu0J7qev0r6XEie6gVQb1Hkr8XT7eJ6MiA34NL7oD3xFqvvHFu60IYIIY9UbKos9gO0aipRNFOQqrBss/04NBAm/AQGC/GLvWFUjuxXzfqG78qEmPl7mQnZzQWjsAgyZP9Mq1PWs++DHQEA4bzLfUAMZRf32BxCO0lCw8jpKjQB88xY7CX/LicAEw3UzeDYK3iitJjZhPAuaFOCN+5PPN5wXA6Jzztw3stqfbFxz2wUkAFqyPTLDuHORVbnKJwGIdBd3rnQwROfZoOalicoROq8w0gvm36nn3UKpq3j2c8CtEmPMkxLFsUN/if8KtF0H0e9NdAHcdEm6Nim/Lq6S7bfLunbyyGHT7Thov4C81DA0OXAnngO8Sm1kp7I+IZ+cIc854ZbRNZXLLvPobHDlIB8rYtPlseYxyRAiGDwqqpB04vcdL7nxrjoiWzMR+utNnhMB7h6Lr4FlSSk1GHTCHGK0lQCXoZQ3oaplrDd9n3BvkAtKzMgJaBkRyeoKFLwbL8DffUFg8hnO9LSaLeixgB",
+"thinking": "",
+"type": "thinking"
+},
+{
+"text": "For CD.501, the latest run is the 2025 policy (effective 25 August 2025):\n\n- Late assignments lose 20% of their grade for each day they are late.\n- Late work is not accepted more than 48 hours after the deadline.\n- Extensions must be approved by the instructor before the deadline. Requests after the deadline are not considered. [html-cd-501-late-policy-2025#000]\n\nThe 2024 policy (effective 26 August 2024) differs. It deducted 10% per day, accepted late work for up to 5 days, and let students request extensions by email at any time, including after the deadline. [html-cd-501-late-policy-2024#000]\n\nThe 2025 document is marked as a synthetic test document for an invented course, so check it against an official source before relying on it.",
+"type": "text"
+}
+],
+"latency_s": 2.277,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 3351,
+"cache_write_tokens": 0,
+"input_tokens": 1458,
+"output_tokens": 380
+}
+},
 "d5202a8306e6fa2e844b0487be054fa5453077afa1652111237a004e6efa1bee": {
 "content": [
 {
@@ -8453,6 +8707,22 @@
 "cache_write_tokens": 0,
 "input_tokens": 4668,
 "output_tokens": 395
+}
+},
+"e5d09e2d5d9c58de94cad543e422dfa699ea4bfcbbdc2806d57d4f19fb95ddfd": {
+"content": [
+{
+"text": "The latest policy for CD.501 is the one effective 25 August 2025. Under it:\n- Assignments lose 20% of their grade for each day they are late. [html-cd-501-late-policy-2025#000]\n- Late work is not accepted more than 48 hours after the deadline. [html-cd-501-late-policy-2025#000]\n- The instructor must approve extensions before the deadline. Requests sent after the deadline are not considered. [html-cd-501-late-policy-2025#000]\n\nThe older policy, effective 26 August 2024, was more lenient:\n- The penalty was 10% per day. [html-cd-501-late-policy-2024#000]\n- Late work was accepted for up to 5 days. [html-cd-501-late-policy-2024#000]\n- Students could ask for an extension at any time, including after the deadline. [html-cd-501-late-policy-2024#000]",
+"type": "text"
+}
+],
+"latency_s": 2.513,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 3351,
+"cache_write_tokens": 0,
+"input_tokens": 1458,
+"output_tokens": 290
 }
 },
 "e661c74fe5b6dbc9880c9f2ab8adbf12a544f16db1334767d333c781f3f3bbec": {
@@ -9204,6 +9474,22 @@
 "cache_write_tokens": 0,
 "input_tokens": 13122,
 "output_tokens": 2271
+}
+},
+"f4693cee8e88ea90224f061e2d8d7b59a5832154de3006c1ab9e58dd103ca2ef": {
+"content": [
+{
+"text": "Є дві версії правил. Діє новіша, від 25 серпня 2025: роботу можна здати не пізніше ніж за 48 годин після дедлайну. За кожен день запізнення знімається 20% оцінки [html-cd-501-late-policy-2025#000].\n\nСтаріша версія, від 26 серпня 2024, відрізняється. Там штраф становив 10% за день, а роботи приймали до 5 днів після дедлайну [html-cd-501-late-policy-2024#000].\n\nЄ ще одна відмінність. За правилами 2025 року подовження потрібно погодити до дедлайну. За правилами 2024 року його можна було попросити і після дедлайну [html-cd-501-late-policy-2025#000], [html-cd-501-late-policy-2024#000].",
+"type": "text"
+}
+],
+"latency_s": 2.768,
+"stop_reason": "end_turn",
+"usage": {
+"cache_read_tokens": 3351,
+"cache_write_tokens": 0,
+"input_tokens": 1493,
+"output_tokens": 266
 }
 },
 "f537980d79894a2a04d8a13e6e04442576c3170842ee89226c5c9f1be01eaeb9": {

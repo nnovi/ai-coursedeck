@@ -22,6 +22,7 @@ pip install -e ".[dev]"
 ruff check .                 # must be clean
 python -m pytest -q          # unit tests, no API, no network
 python main.py --rag         # RAG: index, retrieval eval, answer eval + judge, thresholds
+python -m coursedeck.guard.evals --check   # guardrails: deterministic, free, CI gate
 python main.py --agent       # agent: unit tests, then 32 tasks replayed from the reply cache
 python -m coursedeck.agent.chat   # interactive agent (needs ANTHROPIC_API_KEY)
 docker compose up --build    # the API + worker + Redis (needs .env with COURSEDECK_API_KEYS)
@@ -92,6 +93,13 @@ touches the RAG pipeline or the agent, also run `python main.py --rag` or
   - the caller's group comes from the process environment, never from tool arguments.
 - Long-term memory stores only what the user said (`/bad` corrections, `/remember`). It
   never stores text from documents or tool results.
+- The guard (`src/coursedeck/guard/`) stays on in every entry point. Personal data is masked
+  before the model. Never add a code path that sends, logs or stores the unmasked
+  question.
+- A new rule for PII or injection needs a case in `evals/guard_cases.jsonl`, and
+  `python -m coursedeck.guard.evals --check` must pass. That includes no false positives on
+  the corpus and on the eval questions. Do not write a rule only to make one listed miss
+  pass; record misses in REPORT §10.
 
 ### API
 

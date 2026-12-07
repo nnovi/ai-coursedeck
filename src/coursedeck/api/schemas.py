@@ -38,6 +38,12 @@ class AskResponse(BaseModel):
     prompt: str
     pending_actions: list[PendingAction] = []
     usage: dict = Field(default={}, description="tokens of this request; empty when cached")
+    pii_masked: dict = Field(default={}, description=(
+        "personal data found in the question, by kind and count; the model saw masks such "
+        "as [PHONE_1] instead, and so does this response"))
+    guard: list[dict] = Field(default=[], description="what the guardrails changed or blocked")
+    unverified_citations: list[str] = Field(default=[], description=(
+        "cited chunk ids that no tool returned in this request"))
     timings: dict = Field(default={}, description=(
         "seconds: total_s, ttft_s (first text, streaming only), llm_s, tools_s, search_s and "
         "the search stages; empty when cached"))
