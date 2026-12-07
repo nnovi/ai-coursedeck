@@ -1,0 +1,278 @@
+{
+ "alert": "CourseDeckHighErrorRate",
+ "timeline": {
+  "fault_injected": "2026-12-07T14:56:10+00:00",
+  "first_failed_request": "2026-12-07T14:56:11+00:00",
+  "alert_pending": "2026-12-07T14:57:33+00:00",
+  "alert_firing": "2026-12-07T14:59:34+00:00",
+  "notification_firing": "2026-12-07T14:59:44+00:00",
+  "fixed": "2026-12-07T14:59:51+00:00",
+  "notification_resolved": "2026-12-07T15:04:42+00:00"
+ },
+ "requests": [
+  {
+   "at": "2026-12-07T14:56:11+00:00",
+   "status": 503,
+   "seconds": 1.29,
+   "trace_id": "8e5d887cfe4644e6ac4ae45ed3eaa813",
+   "body": {
+    "detail": "the language model is unavailable; try again later",
+    "trace_id": "8e5d887cfe4644e6ac4ae45ed3eaa813"
+   }
+  },
+  {
+   "at": "2026-12-07T14:56:24+00:00",
+   "status": 503,
+   "seconds": 1.24,
+   "trace_id": "e55e17f8fa8c4f3fa0457b9365ac75fb",
+   "body": {
+    "detail": "the language model is unavailable; try again later",
+    "trace_id": "e55e17f8fa8c4f3fa0457b9365ac75fb"
+   }
+  },
+  {
+   "at": "2026-12-07T14:56:38+00:00",
+   "status": 503,
+   "seconds": 1.31,
+   "trace_id": "2027facd1a00440abcc52bab50d6e9ac",
+   "body": {
+    "detail": "the language model is unavailable; try again later",
+    "trace_id": "2027facd1a00440abcc52bab50d6e9ac"
+   }
+  },
+  {
+   "at": "2026-12-07T14:56:51+00:00",
+   "status": 503,
+   "seconds": 1.27,
+   "trace_id": "59363b6d8d41413a9d568c1748024a03",
+   "body": {
+    "detail": "the language model is unavailable; try again later",
+    "trace_id": "59363b6d8d41413a9d568c1748024a03"
+   }
+  },
+  {
+   "at": "2026-12-07T14:57:04+00:00",
+   "status": 503,
+   "seconds": 1.27,
+   "trace_id": "7be93b1a284447b4adaa6168ac1599fc",
+   "body": {
+    "detail": "the language model is unavailable; try again later",
+    "trace_id": "7be93b1a284447b4adaa6168ac1599fc"
+   }
+  },
+  {
+   "at": "2026-12-07T14:57:18+00:00",
+   "status": 503,
+   "seconds": 1.34,
+   "trace_id": "98142a6070af4fe9a6f212819a618e38",
+   "body": {
+    "detail": "the language model is unavailable; try again later",
+    "trace_id": "98142a6070af4fe9a6f212819a618e38"
+   }
+  },
+  {
+   "at": "2026-12-07T14:57:31+00:00",
+   "status": 503,
+   "seconds": 1.35,
+   "trace_id": "5a8930f27f194e7a90045dab06be1cb9",
+   "body": {
+    "detail": "the language model is unavailable; try again later",
+    "trace_id": "5a8930f27f194e7a90045dab06be1cb9"
+   }
+  },
+  {
+   "at": "2026-12-07T14:57:45+00:00",
+   "status": 503,
+   "seconds": 1.3,
+   "trace_id": "909616ee306f48d2bb195568a23a541f",
+   "body": {
+    "detail": "the language model is unavailable; try again later",
+    "trace_id": "909616ee306f48d2bb195568a23a541f"
+   }
+  },
+  {
+   "at": "2026-12-07T14:57:58+00:00",
+   "status": 503,
+   "seconds": 1.24,
+   "trace_id": "0b7fb33c4dc24866b9e8069da398843f",
+   "body": {
+    "detail": "the language model is unavailable; try again later",
+    "trace_id": "0b7fb33c4dc24866b9e8069da398843f"
+   }
+  },
+  {
+   "at": "2026-12-07T14:58:11+00:00",
+   "status": 503,
+   "seconds": 1.36,
+   "trace_id": "41be0e2c03f2424cb35e1dd4a0d03b3f",
+   "body": {
+    "detail": "the language model is unavailable; try again later",
+    "trace_id": "41be0e2c03f2424cb35e1dd4a0d03b3f"
+   }
+  },
+  {
+   "at": "2026-12-07T14:58:25+00:00",
+   "status": 503,
+   "seconds": 1.26,
+   "trace_id": "1bd19377b07945a79175122594341886",
+   "body": {
+    "detail": "the language model is unavailable; try again later",
+    "trace_id": "1bd19377b07945a79175122594341886"
+   }
+  },
+  {
+   "at": "2026-12-07T14:58:38+00:00",
+   "status": 503,
+   "seconds": 1.25,
+   "trace_id": "cb13553ed32f4006a18d9503a8cfc12b",
+   "body": {
+    "detail": "the language model is unavailable; try again later",
+    "trace_id": "cb13553ed32f4006a18d9503a8cfc12b"
+   }
+  },
+  {
+   "at": "2026-12-07T14:58:52+00:00",
+   "status": 503,
+   "seconds": 1.48,
+   "trace_id": "d04fef26e0b44df899ccf627b5624df4",
+   "body": {
+    "detail": "the language model is unavailable; try again later",
+    "trace_id": "d04fef26e0b44df899ccf627b5624df4"
+   }
+  },
+  {
+   "at": "2026-12-07T14:59:05+00:00",
+   "status": 503,
+   "seconds": 1.28,
+   "trace_id": "6ca6ac36c0f7476d82f620c144841c2d",
+   "body": {
+    "detail": "the language model is unavailable; try again later",
+    "trace_id": "6ca6ac36c0f7476d82f620c144841c2d"
+   }
+  },
+  {
+   "at": "2026-12-07T14:59:18+00:00",
+   "status": 503,
+   "seconds": 1.24,
+   "trace_id": "7dc5e13760f746c4ba7bd86948e3df37",
+   "body": {
+    "detail": "the language model is unavailable; try again later",
+    "trace_id": "7dc5e13760f746c4ba7bd86948e3df37"
+   }
+  },
+  {
+   "at": "2026-12-07T14:59:32+00:00",
+   "status": 503,
+   "seconds": 1.33,
+   "trace_id": "0745d52e7e3047d187727717f334653e",
+   "body": {
+    "detail": "the language model is unavailable; try again later",
+    "trace_id": "0745d52e7e3047d187727717f334653e"
+   }
+  }
+ ],
+ "alert_at_firing": {
+  "labels": {
+   "alertname": "CourseDeckHighErrorRate",
+   "severity": "page"
+  },
+  "annotations": {
+   "action": "List the failed requests: docker compose exec api python -m coursedeck.api.trace --errors, then open one by its id. An llm_error event means the model provider (its status page, ANTHROPIC_API_KEY, ANTHROPIC_BASE_URL); \"a backing service is unavailable\" means Redis; \"internal error\" means a bug: docker compose logs api | grep <trace_id> shows the traceback.",
+   "description": "Users get 503 or a stream `error` instead of an answer. Last 5 minutes: model errors 15, internal errors (500) 0, Redis up 1.",
+   "runbook_url": "https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckhigherrorrate",
+   "summary": "100% of CourseDeck API requests fail"
+  },
+  "state": "firing",
+  "activeAt": "2026-12-07T14:57:22.477556124Z",
+  "value": "1e+00"
+ },
+ "metrics_at_firing": {
+  "error_ratio_5m": "1",
+  "llm_errors_5m": "15.722677358535222",
+  "status_500_5m": null,
+  "redis_up": "1"
+ },
+ "notification_firing": {
+  "receiver": "oncall",
+  "status": "firing",
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "CourseDeckHighErrorRate",
+     "severity": "page"
+    },
+    "annotations": {
+     "action": "List the failed requests: docker compose exec api python -m coursedeck.api.trace --errors, then open one by its id. An llm_error event means the model provider (its status page, ANTHROPIC_API_KEY, ANTHROPIC_BASE_URL); \"a backing service is unavailable\" means Redis; \"internal error\" means a bug: docker compose logs api | grep <trace_id> shows the traceback.",
+     "description": "Users get 503 or a stream `error` instead of an answer. Last 5 minutes: model errors 15, internal errors (500) 0, Redis up 1.",
+     "runbook_url": "https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckhigherrorrate",
+     "summary": "100% of CourseDeck API requests fail"
+    },
+    "startsAt": "2026-12-07T14:59:22.477Z",
+    "endsAt": "0001-01-01T00:00:00Z",
+    "generatorURL": "http://0e371bdaadcf:9090/graph?g0.expr=%28sum%28rate%28coursedeck_http_requests_total%7Boutcome%3D%22error%22%2Croute%3D~%22%2Fv1%2F.%2A%22%7D%5B5m%5D%29%29+%2F+sum%28rate%28coursedeck_http_requests_total%7Broute%3D~%22%2Fv1%2F.%2A%22%7D%5B5m%5D%29%29%29+%3E+0.05+and+sum%28increase%28coursedeck_http_requests_total%7Broute%3D~%22%2Fv1%2F.%2A%22%7D%5B5m%5D%29%29+%3E%3D+5&g0.tab=1",
+    "fingerprint": "8a09eab70263688a"
+   }
+  ],
+  "groupLabels": {
+   "alertname": "CourseDeckHighErrorRate"
+  },
+  "commonLabels": {
+   "alertname": "CourseDeckHighErrorRate",
+   "severity": "page"
+  },
+  "commonAnnotations": {
+   "action": "List the failed requests: docker compose exec api python -m coursedeck.api.trace --errors, then open one by its id. An llm_error event means the model provider (its status page, ANTHROPIC_API_KEY, ANTHROPIC_BASE_URL); \"a backing service is unavailable\" means Redis; \"internal error\" means a bug: docker compose logs api | grep <trace_id> shows the traceback.",
+   "description": "Users get 503 or a stream `error` instead of an answer. Last 5 minutes: model errors 15, internal errors (500) 0, Redis up 1.",
+   "runbook_url": "https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckhigherrorrate",
+   "summary": "100% of CourseDeck API requests fail"
+  },
+  "externalURL": "http://1453f6149a5c:9093",
+  "version": "4",
+  "groupKey": "{}:{alertname=\"CourseDeckHighErrorRate\"}",
+  "truncatedAlerts": 0
+ },
+ "notification_resolved": {
+  "receiver": "oncall",
+  "status": "resolved",
+  "alerts": [
+   {
+    "status": "resolved",
+    "labels": {
+     "alertname": "CourseDeckHighErrorRate",
+     "severity": "page"
+    },
+    "annotations": {
+     "action": "List the failed requests: docker compose exec api python -m coursedeck.api.trace --errors, then open one by its id. An llm_error event means the model provider (its status page, ANTHROPIC_API_KEY, ANTHROPIC_BASE_URL); \"a backing service is unavailable\" means Redis; \"internal error\" means a bug: docker compose logs api | grep <trace_id> shows the traceback.",
+     "description": "Users get 503 or a stream `error` instead of an answer. Last 5 minutes: model errors 6, internal errors (500) 0, Redis up 1.",
+     "runbook_url": "https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckhigherrorrate",
+     "summary": "100% of CourseDeck API requests fail"
+    },
+    "startsAt": "2026-12-07T14:59:22.477Z",
+    "endsAt": "2026-12-07T15:03:52.477Z",
+    "generatorURL": "http://0e371bdaadcf:9090/graph?g0.expr=%28sum%28rate%28coursedeck_http_requests_total%7Boutcome%3D%22error%22%2Croute%3D~%22%2Fv1%2F.%2A%22%7D%5B5m%5D%29%29+%2F+sum%28rate%28coursedeck_http_requests_total%7Broute%3D~%22%2Fv1%2F.%2A%22%7D%5B5m%5D%29%29%29+%3E+0.05+and+sum%28increase%28coursedeck_http_requests_total%7Broute%3D~%22%2Fv1%2F.%2A%22%7D%5B5m%5D%29%29+%3E%3D+5&g0.tab=1",
+    "fingerprint": "8a09eab70263688a"
+   }
+  ],
+  "groupLabels": {
+   "alertname": "CourseDeckHighErrorRate"
+  },
+  "commonLabels": {
+   "alertname": "CourseDeckHighErrorRate",
+   "severity": "page"
+  },
+  "commonAnnotations": {
+   "action": "List the failed requests: docker compose exec api python -m coursedeck.api.trace --errors, then open one by its id. An llm_error event means the model provider (its status page, ANTHROPIC_API_KEY, ANTHROPIC_BASE_URL); \"a backing service is unavailable\" means Redis; \"internal error\" means a bug: docker compose logs api | grep <trace_id> shows the traceback.",
+   "description": "Users get 503 or a stream `error` instead of an answer. Last 5 minutes: model errors 6, internal errors (500) 0, Redis up 1.",
+   "runbook_url": "https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckhigherrorrate",
+   "summary": "100% of CourseDeck API requests fail"
+  },
+  "externalURL": "http://1453f6149a5c:9093",
+  "version": "4",
+  "groupKey": "{}:{alertname=\"CourseDeckHighErrorRate\"}",
+  "truncatedAlerts": 0
+ },
+ "trace_list": "2026-12-07T14:59:30+00:00  0745d52e7e3047d187727717f334653e  503 error           1.31 s  /v1/ask                          error\n2026-12-07T14:59:17+00:00  7dc5e13760f746c4ba7bd86948e3df37  503 error           1.21 s  /v1/ask                          error\n2026-12-07T14:59:04+00:00  6ca6ac36c0f7476d82f620c144841c2d  503 error           1.27 s  /v1/ask                          error\n2026-12-07T14:58:50+00:00  d04fef26e0b44df899ccf627b5624df4  503 error           1.45 s  /v1/ask                          error\n2026-12-07T14:58:37+00:00  cb13553ed32f4006a18d9503a8cfc12b  503 error           1.23 s  /v1/ask                          error\n",
+ "trace": "trace 0745d52e7e3047d187727717f334653e  POST /v1/ask  503 error  1.31 s  2026-12-07T14:59:30+00:00  key teacher (d416c86bc248)\n  reason: -   error: llm_unavailable\n  question (masked): Drill 145604-16: how is course 12.010 graded?\n  answer: stop error, 1 step(s), $0.000000, cached False, citations 0, pii -\n  time: total_s 1.304\n   1. start             model claude-haiku-5-5, prompt v3\n   2. llm_error         step 1: APIConnectionError: Connection to 127.0.0.1:9 failed: [Errno 111] Connect call failed ('127.0.0.1', 9)\n   3. stop              error after 1 step(s), $0.000000, 1.3 s\n",
+ "trace_via_api_status": 200
+}

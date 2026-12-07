@@ -1,5 +1,6 @@
 """Redis state of the API: rate limits, daily budgets, the answer cache, pending actions and
-background jobs. Every key is namespaced and carries a TTL, except the job queues.
+background jobs, request traces. Every key is namespaced and carries a TTL, except the job
+queues and the two trace indexes (kept at their newest 1000 ids).
 
 Rate limit: a fixed window per API key. INCR and EXPIRE(NX) run in one MULTI/EXEC
 transaction, so the counter never stays without a TTL (a crash between the two commands
@@ -25,6 +26,7 @@ from redis.asyncio import Redis
 MICRO = 1_000_000
 MIN_RESERVE_USD = 0.002  # below this a request cannot even make one model call
 QUEUE = "jobs:queue"
+TRACES_RECENT, TRACES_ERRORS = "traces:recent", "traces:errors"
 
 
 def seconds_to_midnight_utc(now: datetime | None = None) -> int:
@@ -167,6 +169,12 @@ class Store:
     async def queue_length(self) -> int:
         return await self.r.llen(QUEUE)
 
+    async def jobs_running(self) -> int:
+        n = 0
+        async for k in self.r.scan_iter(match="jobs:processing:*"):
+            n += await self.r.llen(k)
+        return n
+
     async def next_job(self, worker_id: str, timeout_s: float = 5.0) -> str | None:
         """Blocks up to `timeout_s`; the job id moves to this worker's processing list."""
         return await self.r.blmove(QUEUE, f"jobs:processing:{worker_id}", timeout_s,
@@ -174,6 +182,30 @@ class Store:
 
     async def finish_job(self, worker_id: str, job_id: str) -> None:
         await self.r.lrem(f"jobs:processing:{worker_id}", 0, job_id)
+
+    # --- traces -------------------------------------------------------------------------
+
+    async def save_trace(self, record: dict, ttl_s: int, index_size: int) -> None:
+        """`trace:<id>` with a TTL, and the id in the indexes of recent and failed requests
+        (sorted sets by time, trimmed to the newest `index_size`)."""
+        trace_id, now = record["trace_id"], time.time()
+        async with self.r.pipeline(transaction=True) as p:
+            p.set(f"trace:{trace_id}", json.dumps(record, ensure_ascii=False, default=str),
+                  ex=ttl_s)
+            indexes = [TRACES_RECENT] + ([TRACES_ERRORS] if record["outcome"] == "error"
+                                         else [])
+            for index in indexes:
+                p.zadd(index, {trace_id: now})
+                p.zremrangebyrank(index, 0, -index_size - 1)
+            await p.execute()
+
+    async def get_trace(self, trace_id: str) -> dict | None:
+        raw = await self.r.get(f"trace:{trace_id}")
+        return json.loads(raw) if raw else None
+
+    async def trace_ids(self, errors: bool = False, n: int = 10) -> list[str]:
+        """Newest first. An id whose trace has expired is skipped by the reader."""
+        return await self.r.zrevrange(TRACES_ERRORS if errors else TRACES_RECENT, 0, n - 1)
 
     async def recover(self, worker_id: str) -> list[str]:
         """Jobs this worker was running when it stopped go back to the queue (they are

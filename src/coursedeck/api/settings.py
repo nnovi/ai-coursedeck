@@ -57,6 +57,10 @@ class Settings:
     job_ttl_s: int = 7 * 24 * 3600
     job_max_questions: int = 20
     worker_id: str = "w1"
+    # observability: how long a request's trace is kept; the internal port of /metrics
+    # (0: no metrics server, as in the tests)
+    trace_ttl_s: int = 7 * 24 * 3600
+    metrics_port: int = 0
     # actions with a side effect (deck drafts): which keys (by name) may have the agent
     # propose them and confirm them, and how many each may confirm per UTC day. Nobody by
     # default: a key that only asks questions never gets the tool at all.
@@ -83,6 +87,8 @@ class Settings:
             action_keys=frozenset(n.strip() for n in _env("COURSEDECK_ACTION_KEYS", "")
                                   .split(",") if n.strip()),
             actions_per_day=int(_env("ACTIONS_PER_DAY", str(cls.actions_per_day))),
+            trace_ttl_s=int(_env("TRACE_TTL_S", str(cls.trace_ttl_s))),
+            metrics_port=int(_env("METRICS_PORT", str(cls.metrics_port))),
         )
 
     @property

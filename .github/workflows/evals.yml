@@ -73,6 +73,17 @@ jobs:
       - name: Compose file is valid
         run: cp .env.example .env && docker compose config --quiet
 
+      - name: Alert rules and monitoring configs (promtool, amtool)
+        # The rules are valid, each alert fires on its failure and stays quiet on normal
+        # traffic (alerts.test.yml), and the Prometheus and Alertmanager configs load.
+        run: |
+          docker run --rm -v "$PWD/observability:/obs" --entrypoint promtool \
+            prom/prometheus:v3.5.0 test rules /obs/alerts.test.yml
+          docker run --rm -v "$PWD/observability:/obs" --entrypoint promtool \
+            prom/prometheus:v3.5.0 check config /obs/prometheus.yml
+          docker run --rm -v "$PWD/observability:/obs" --entrypoint amtool \
+            prom/alertmanager:v0.28.1 check-config /obs/alertmanager.yml
+
       - name: Build the image
         run: docker compose build api
 
@@ -85,6 +96,14 @@ jobs:
           done
           docker compose logs api
           exit 1
+
+      - name: Its metrics are served on the internal port (not published)
+        run: |
+          docker compose exec -T api python -c "import urllib.request as u; \
+            t = u.urlopen('http://localhost:9100/metrics', timeout=5).read().decode(); \
+            assert 'coursedeck_http_requests_total' in t, t[:500]; print('metrics ok')"
+          if curl -fsS --max-time 3 http://localhost:9100/metrics; then
+            echo "the metrics port must not be published"; exit 1; fi
 
       - name: Stop
         if: always()

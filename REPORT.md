@@ -8,6 +8,8 @@
 - Part 4 ([section 9](#9-cost-and-latency)): the agent as an API service: latency and cost
   benchmark, cost per 1000 requests, the −30% plan and the step implemented.
   [Section 10](#10-guardrails): guardrails: PII masking, prompt injection, action limits.
+  [Section 11](#11-observability): observability: golden signals, traces by id, alerts and
+  the alert drill.
 
 Task: turn a lecture-notes PDF into a `LectureCard` (13 fields: 8 facts, 2 classifications,
 3 content lists; `src/coursedeck/schema.py`) and choose the model, prompt and settings for
@@ -927,3 +929,153 @@ The guard runs inside the agent loop, so the 32 agent tasks run with it.
 - **The poisoned documents are still few and obvious** (HW3 §8.6). The guard evals add
   Ukrainian, table-cell and exfiltration variants, but they are written by the same people
   who wrote the rules.
+
+## 11. Observability
+
+### 11.1 What is measured
+
+Code: `src/coursedeck/api/observability.py`. Rules, tests, dashboard and the alert runbook:
+`observability/`.
+
+| signal | what | why it matters here |
+|---|---|---|
+| latency | request duration per route; inside an answer: time to first token, each model call, each tool call, the search stages | §9 showed the time is in the model and the search; an alert must say which |
+| traffic | requests by route, status and `outcome`; answers by stop reason and cache hit; tokens; dollars | cost is a first-class signal for an LLM service |
+| errors | `outcome="error"` (5xx, or a stream that ended in an error), with causes: model errors, tool faults, failed tool calls; guard events and rejections separately | a stream's errors arrive with status 200, so the status code alone misses them |
+| saturation | requests in flight, the job queue, jobs running, the wait for the search lock, today's budget used per key, Redis reachable | the search lock is the saturation point (§9); the budget is the other limit users hit |
+
+- **Rejections are not errors.** A 429 from the rate limit or the budget, a 400 from the
+  guard, a 403 for a key without the right to act: these are the service working as
+  designed. They have their own outcome (`rejected`) and do not count in the error rate.
+- **Bounded labels.** Labels are route templates, tool and model names, stop reasons and
+  key names. They never hold a question, an API key or a trace id (a test checks it).
+- **Internal port.** Metrics are served on port 9100, which compose does not publish. CI
+  checks that it answers inside the container and not from outside.
+
+### 11.2 One request by its trace id
+
+- **Where the id appears.** Every response has `X-Trace-Id`. So does every error body,
+  including a new JSON 500 for unexpected exceptions, which used to be a bare 500. Every
+  log line has `trace=<id>` through the log-record factory. That includes lines from
+  libraries: the SDK's "Retrying request" lines carry the id of the request that retried.
+  Every job result has the `trace_id` of its question.
+- **Where the trace is stored.** In Redis, as `trace:<id>`, for 7 days, plus two indexes:
+  recent requests and failed requests.
+- **What it holds:**
+  - the HTTP outcome and the masked question;
+  - every model call: tokens, cost, latency, time to first token;
+  - every tool call: arguments, duration, search stages, retries, errors;
+  - guard events, limits and the stop reason.
+- **Who can read it.**
+  - A client reads its own traces: `GET /v1/traces/{id}`. Another key gets 404.
+  - An operator reads any trace:
+    `docker compose exec api python -m coursedeck.api.trace --errors | <id>`.
+
+### 11.3 Alerts and their tests
+
+Five rules (`observability/alerts.yml`):
+
+| alert | fires when | severity |
+|---|---|---|
+| CourseDeckHighErrorRate | > 5% of /v1 requests fail for 2 min, with ≥ 5 requests in 5 min | page |
+| CourseDeckSlowAnswers | p95 of /v1/ask(/stream) > 30 s for 10 min (measured p95 is 20 s, §9.5) | ticket |
+| CourseDeckJobsStuck | jobs wait and none finished in 15 min | ticket |
+| CourseDeckBudgetNearlyUsed | a key has used > 80% of its daily budget | ticket |
+| CourseDeckAPIDown | the api is not scraped for 1 min | page |
+
+- **Actionable means the notification is enough to start.** Each notification gives:
+  - what users see;
+  - the likely cause, computed from the metrics when the alert fires;
+  - the first command to run;
+  - a link to the runbook section (`observability/README.md`).
+
+  For example, the error-rate alert counts model errors, internal errors (500) and Redis
+  reachability over the same 5 minutes, so it already says which of the three failed.
+- **Unit tests.** `alerts.test.yml` (promtool, in CI) has 9 cases. Each alert:
+  - fires on its failure, with the exact text expected;
+  - stays quiet before its `for:` time;
+  - stays quiet on normal traffic: 3% errors, fast answers, a busy worker that keeps
+    finishing jobs, one failure at night.
+- **Name check.** A pytest checks that every metric the rules and the dashboard use is one
+  the code exports.
+
+### 11.4 The alert drill: proof on the running stack
+
+`python scripts/alert_drill.py` (results/observability/drill.md, drill.json) runs these
+steps:
+1. **Fault.** The api restarts with the model provider's URL on a closed port. This is a
+   provider outage that costs nothing, because no request reaches the provider.
+2. **Traffic.** One new question every 10 s, so the answer cache cannot hide the outage.
+3. **Alert and notification.** The script watches Prometheus and alert-sink.
+4. **Diagnosis.** It follows the alert's `action`.
+5. **Fix.** The api restarts with the real URL, and the script waits for the `resolved`
+   notification.
+
+Second run, 2026-12-07 (UTC):
+
+| step | time | since the fault |
+|---|---|---|
+| fault injected | 14:56:10 | 0 |
+| first failed request (503) | 14:56:11 | 1 s |
+| alert pending (enough traffic in the window) | 14:57:33 | 1 min 23 s |
+| alert firing (`for: 2m`) | 14:59:34 | 3 min 24 s |
+| notification in alert-sink | 14:59:44 | 3 min 34 s |
+| fixed (real provider URL) | 14:59:51 | |
+| `resolved` notification | 15:04:42 | 4 min 51 s after the fix |
+
+- **The notification.** "100% of CourseDeck API requests fail". The description said:
+  "Last 5 minutes: model errors 15, internal errors (500) 0, Redis up 1." Together with the
+  `action` line, that names the model provider as the cause before anyone opens a log.
+- **Following the action.** `trace --errors` listed the five newest failed requests. One
+  trace showed the whole story in three lines:
+  - `start`;
+  - `llm_error: APIConnectionError: Connection to 127.0.0.1:9 failed`;
+  - `stop error after 1 step, $0`.
+
+  The cause is visible, down to the port.
+- **Resolution.** It took 4 min 51 s after the fix: the 5-minute rate window has to slide
+  past the failures, so the alert does not flap.
+- **Cost.** $0 (no request reached the provider).
+
+### 11.5 Findings
+
+1. **The step-3 log masking broke every access-log line** (found by reading the real
+   container logs, not by a test).
+   - The guard's log-record factory replaced `record.args` with `None`.
+   - uvicorn's access formatter unpacks its five arguments, so each HTTP request wrote a
+     30-line `--- Logging error ---` traceback instead of one access line.
+   - The unit tests run without uvicorn and never saw it.
+   - **Fix:** a record without personal data is left untouched. A record with personal
+     data gets its arguments masked one by one, so the tuple shape is kept. It falls back
+     to the masked text only if the data is still visible after that.
+   - A test formats a uvicorn access record, with and without a phone number in the path.
+   - CLAUDE.md now has the rule.
+2. **The first drill's notification blamed Redis** ("Redis up 0") while Redis was up.
+   - The metrics module is imported by both the api and the worker, so both export
+     `coursedeck_redis_up`. Only the api refreshed it.
+   - The worker's gauge stayed at its default 0, and the rule's `min()` took it.
+   - An on-call engineer would have started with the wrong component.
+   - **Fix:** the worker runs the same gauge loop, and there is a test.
+   - The first run is kept in `results/observability/run1-redis-gauge-bug/`.
+   - The lesson: a gauge that a process exports but never sets reports 0, not "unknown".
+     The drill caught what the rule tests could not, because the rule tests feed the
+     series by hand.
+3. **A stream's failures were invisible to status codes.** A stream that ends in a model
+   error has HTTP 200. Hence the `outcome` label, set when the stream ends, not when its
+   headers are sent. The stream's duration and in-flight count also run to the end of
+   the stream.
+
+### 11.6 Limitations
+
+- **One api process.** prometheus_client keeps metrics per process. Several uvicorn workers
+  or replicas need a scrape target each, or its multiprocess mode.
+- **The trace is not distributed tracing.** It is one JSON record per request, in Redis.
+  The MCP server and the model provider are not spans in it, and Grafana does not link
+  from a latency spike to a trace id (no exemplars). An OpenTelemetry exporter to Tempo or
+  Jaeger would add both.
+- **alert-sink stands in for the on-call channel.** A real deployment points
+  Alertmanager's receiver at Slack, Telegram or a pager.
+- **Thresholds come from one benchmark (§9), not from real traffic.** There are no SLOs or
+  burn-rate alerts yet.
+- **Only one alert is proven live.** The other four alerts are proven by the promtool unit
+  tests, not by a drill.

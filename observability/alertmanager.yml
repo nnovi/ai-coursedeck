@@ -1,0 +1,21 @@
+# Alertmanager (compose service `alertmanager`, UI on localhost:9093).
+# The receiver is the alert-sink service, a stand-in for the on-call channel: it logs each
+# notification and keeps it for GET /alerts. For a real channel replace the webhook with
+# slack_configs / telegram_configs (their tokens go in files, not in this repository).
+route:
+  receiver: oncall
+  group_by: [alertname]
+  group_wait: 10s        # the first notification of a new alert
+  group_interval: 1m     # changes to an alert group already notified
+  repeat_interval: 4h    # a reminder while it keeps firing
+
+receivers:
+  - name: oncall
+    webhook_configs:
+      - url: http://alert-sink:8080/alertmanager
+        send_resolved: true
+
+inhibit_rules:
+  # the API is down: its error rate and latency alerts add nothing
+  - source_matchers: [alertname="CourseDeckAPIDown"]
+    target_matchers: [alertname=~"CourseDeckHighErrorRate|CourseDeckSlowAnswers"]

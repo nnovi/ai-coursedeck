@@ -9,8 +9,12 @@ Endpoints (all /v1 ones need an `X-API-Key` header):
 - POST /v1/actions/{id}/confirm    run an action the agent proposed (a deck draft)
 - POST /v1/jobs                    a batch of questions in the background -> 202 + job_id
 - GET  /v1/jobs/{id}               job status and results
+- GET  /v1/traces/{trace_id}       what one of this key's requests did, step by step
 - GET  /v1/usage                   today's spend and limits of this key
 - GET  /health                     liveness and Redis
+
+Every response carries `X-Trace-Id`; errors also carry it in the body. Metrics for
+Prometheus are served on METRICS_PORT, an internal port (see api/observability.py).
 
 Shared clients are made once, in the lifespan: the AsyncAnthropic client, the Redis
 connection pool, and one coursedeck-catalog MCP connection per staff group. Endpoints get
@@ -30,12 +34,15 @@ import anthropic
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException, Path, Request
 from fastapi.responses import JSONResponse, StreamingResponse
+from prometheus_client import start_http_server
 from redis.asyncio import Redis
 from redis.exceptions import ConnectionError as RedisConnectionError
 from redis.exceptions import TimeoutError as RedisTimeoutError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from coursedeck.agent.mcp_client import McpTools
 from coursedeck.agent.runtime import ToolRuntime
+from coursedeck.api import observability as obs
 from coursedeck.api.schemas import (
     ActionResult,
     AskRequest,
@@ -52,7 +59,7 @@ from coursedeck.guard import logs as guard_logs
 
 log = logging.getLogger("coursedeck.api")
 ACTION_ID = r"^[A-Za-z0-9_-]{6,32}$"
-JOB_ID = r"^[0-9a-f]{32}$"
+JOB_ID = TRACE_ID = r"^[0-9a-f]{32}$"
 
 
 # --- dependencies (tests override these) ---------------------------------------------------
@@ -80,51 +87,75 @@ def get_service(settings: Annotated[Settings, Depends(get_settings)],
     return AgentService(settings, store, llm, mcp)
 
 
-async def api_key(settings: Annotated[Settings, Depends(get_settings)],
+def record(request: Request) -> obs.RequestRecord:
+    return request.state.obs
+
+
+async def api_key(request: Request, settings: Annotated[Settings, Depends(get_settings)],
                   x_api_key: Annotated[str | None, Header()] = None) -> ApiKey:
     key = settings.api_keys.get(digest(x_api_key)) if x_api_key else None
     if key is None:
         raise HTTPException(401, "missing or unknown API key (header X-API-Key)")
+    record(request).key = key
     return key
 
 
-async def rate_limited(key: Annotated[ApiKey, Depends(api_key)],
+async def rate_limited(request: Request, key: Annotated[ApiKey, Depends(api_key)],
                        settings: Annotated[Settings, Depends(get_settings)],
                        store: Annotated[Store, Depends(get_store)]) -> ApiKey:
+    rec = record(request)
+    rec.store, rec.ttl_s = store, settings.trace_ttl_s  # from here on the trace is saved
     allowed, retry_after = await store.hit(key.key_id, settings.rate_limit,
                                            settings.rate_window_s)
     if not allowed:
+        reject(rec, "rate_limit")
         raise HTTPException(429, f"rate limit: {settings.rate_limit} requests per "
                                  f"{settings.rate_window_s} s", {"Retry-After": str(retry_after)})
     return key
 
 
-def check_input(question: str, trace: str, key: ApiKey) -> None:
+def reject(rec: obs.RequestRecord, reason: str) -> None:
+    rec.reason = reason
+    obs.reject(reason)
+
+
+def check_input(question: str, rec: obs.RequestRecord, key: ApiKey) -> None:
     """The input guard, before the cache, the budget and the agent: a prompt-injection
     attempt gets 400 and never reaches the model."""
     rules = injection_rules(question)
     if rules:
-        log.warning("blocked input trace=%s key=%s rules=%s", trace, key.key_id, rules)
+        log.warning("blocked input key=%s rules=%s", key.key_id, rules)
+        reject(rec, "guard")
+        obs.GUARD_EVENTS.labels("injection_input", "blocked").inc()
         raise HTTPException(400, {"error": "blocked by the input guard: the request tries to "
                                            "change or reveal the assistant's instructions",
                                   "rules": rules})
 
 
-def log_answer(trace: str, key: ApiKey, ans) -> None:
-    """One line per answer. Only masked text: `ans.question` is what the model saw."""
+def log_answer(key: ApiKey, ans) -> None:
+    """One line per answer (the trace id is in the log format). Only masked text:
+    `ans.question` is what the model saw."""
     log.info("answer %s", json.dumps({
-        "trace_id": trace, "key": key.key_id, "question": ans.question,
+        "key": key.key_id, "question": ans.question,
         "stop_reason": ans.stop_reason, "cached": ans.cached, "steps": ans.steps,
         "cost_usd": ans.cost_usd, "pii_masked": ans.pii_masked,
         "guard": [g.get("check") for g in ans.guard],
         "total_s": (ans.timings or {}).get("total_s")}, ensure_ascii=False))
-    log.debug("trace %s %s", trace, json.dumps(ans.trace, ensure_ascii=False))
 
 
-def budget_exhausted(settings: Settings) -> HTTPException:
+def budget_exhausted(rec: obs.RequestRecord, settings: Settings) -> HTTPException:
+    reject(rec, "budget")
     return HTTPException(429, f"daily budget of ${settings.daily_budget_usd:.2f} for this key "
                               "is used up; it resets at 00:00 UTC",
                          {"Retry-After": str(seconds_to_midnight_utc())})
+
+
+async def finish(rec: obs.RequestRecord, status: int, outcome: str | None = None) -> None:
+    """Metrics of the request, then its trace (only for the traced routes, once the key is
+    known: a trace belongs to the key that made the request)."""
+    trace = rec.finish(status, outcome)
+    if rec.route in obs.TRACED_ROUTES and rec.store is not None and rec.key is not None:
+        await obs.save_trace(rec.store, trace, rec.ttl_s)
 
 
 Key = Annotated[ApiKey, Depends(rate_limited)]
@@ -135,43 +166,74 @@ Service = Annotated[AgentService, Depends(get_service)]
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     guard_logs.install()  # every log record of the process is masked when it is made
+    obs.install_logging()  # ... and carries the trace id of its request
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         if settings is None:
             load_dotenv()  # local runs; in Docker the variables come from compose
-            logging.basicConfig(level=logging.INFO,
-                                format="%(asctime)s %(levelname)s %(name)s %(message)s")
+            logging.basicConfig(level=logging.INFO, format=obs.LOG_FORMAT)
         s = settings or Settings.from_env()
         app.state.settings = s
         app.state.redis = Redis.from_url(s.redis_url, decode_responses=True)
         app.state.llm = anthropic.AsyncAnthropic(timeout=60.0, max_retries=2)
         app.state.mcp = {}
+        if s.metrics_port:
+            start_http_server(s.metrics_port)  # a daemon thread; internal port only
         with contextlib.ExitStack() as stack:
             if s.use_mcp:  # one server process per staff group: the group is the key's
                 for group in sorted(s.groups):
                     app.state.mcp[group] = await asyncio.to_thread(
                         stack.enter_context, McpTools.stdio(group=group))
+            refresher = (asyncio.create_task(obs.gauge_loop(Store(app.state.redis), s))
+                         if s.metrics_port else None)
             try:
                 yield
             finally:
+                if refresher is not None:
+                    refresher.cancel()
                 await app.state.llm.close()
                 await app.state.redis.aclose()
 
-    app = FastAPI(title="CourseDeck API", version="0.4.0", lifespan=lifespan,
+    app = FastAPI(title="CourseDeck API", version="0.5.0", lifespan=lifespan,
                   responses={401: {"model": ErrorBody}, 429: {"model": ErrorBody}})
 
     @app.middleware("http")
-    async def trace_id(request: Request, call_next):
-        request.state.trace_id = uuid.uuid4().hex
-        response = await call_next(request)
-        response.headers["X-Trace-Id"] = request.state.trace_id
+    async def observe(request: Request, call_next):
+        """Trace id, metrics and the trace of every request. An unexpected exception becomes
+        a JSON 500 with the trace id (and a log line with the traceback), not a bare 500."""
+        trace = uuid.uuid4().hex
+        token = obs.current_trace.set(trace)
+        rec = obs.RequestRecord(trace, route="unmatched", method=request.method)
+        request.state.trace_id, request.state.obs = trace, rec
+        obs.INFLIGHT.inc()
+        try:
+            response = await call_next(request)
+        except Exception as e:
+            log.exception("unhandled error in %s %s", request.method, request.url.path)
+            rec.error = type(e).__name__
+            response = JSONResponse({"detail": "internal error", "trace_id": trace},
+                                    status_code=500)
+        rec.route = getattr(request.scope.get("route"), "path", "unmatched")
+        response.headers["X-Trace-Id"] = trace
+        if not rec.deferred:  # a stream is finished by its producer
+            obs.INFLIGHT.dec()
+            await finish(rec, response.status_code)
+        obs.current_trace.reset(token)
         return response
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, exc: StarletteHTTPException):
+        return JSONResponse({"detail": exc.detail,
+                             "trace_id": getattr(request.state, "trace_id", None)},
+                            status_code=exc.status_code, headers=exc.headers)
 
     @app.exception_handler(RedisConnectionError)
     @app.exception_handler(RedisTimeoutError)
     async def redis_down(request: Request, exc: Exception):
         log.error("redis unavailable: %s", exc)
+        if hasattr(request.state, "obs"):
+            request.state.obs.error = type(exc).__name__
         return JSONResponse({"detail": "a backing service is unavailable; try again later",
                              "trace_id": getattr(request.state, "trace_id", None)},
                             status_code=503, headers={"Retry-After": "5"})
@@ -186,19 +248,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/v1/ask", response_model=AskResponse)
     async def ask(body: AskRequest, request: Request, key: Key, svc: Service):
-        trace = request.state.trace_id
-        check_input(body.question, trace, key)
+        trace, rec = request.state.trace_id, record(request)
+        check_input(body.question, rec, key)
         hit = await svc.cached(body.question, key)
         if hit is not None:
-            log_answer(trace, key, hit)
+            rec.answer = hit
+            obs.observe_answer(hit, "api")
+            log_answer(key, hit)
             return AskResponse(trace_id=trace, **hit.public())
         try:
             reservation = await svc.reserve(key)
         except BudgetExceeded:
-            raise budget_exhausted(svc.settings) from None
+            raise budget_exhausted(rec, svc.settings) from None
         ans = await svc.run(body.question, key, reservation)
-        log_answer(trace, key, ans)
+        rec.answer = ans
+        obs.observe_answer(ans, "api")
+        log_answer(key, ans)
         if ans.stop_reason == "error":
+            rec.error = "llm_unavailable"
             raise HTTPException(503, "the language model is unavailable; try again later",
                                 {"Retry-After": "30"})
         return AskResponse(trace_id=trace, **ans.public())
@@ -208,32 +275,44 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def ask_stream(body: AskRequest, request: Request, key: Key, svc: Service):
         """Server-sent events: `text` (a delta of the model's text), `tool_call`,
         `tool_result`, `limit`, then `done` (the AskResponse) or `error`."""
-        trace = request.state.trace_id
-        check_input(body.question, trace, key)
+        trace, rec = request.state.trace_id, record(request)
+        check_input(body.question, rec, key)
         hit = await svc.cached(body.question, key)
         reservation = None
         if hit is None:  # checked before the stream starts, so it is a real 429
             try:
                 reservation = await svc.reserve(key)
             except BudgetExceeded:
-                raise budget_exhausted(svc.settings) from None
+                raise budget_exhausted(rec, svc.settings) from None
         queue: asyncio.Queue = asyncio.Queue()
+        rec.deferred = True  # the request ends with the stream, not with the headers
 
         async def produce():
+            obs.current_trace.set(trace)  # this task's log lines belong to the request
+            outcome = "error"
             try:
                 if hit is not None:
                     await queue.put({"event": "text", "text": hit.answer})
                     ans = hit
                 else:
                     ans = await svc.run(body.question, key, reservation, sink=queue.put)
-                log_answer(trace, key, ans)
+                rec.answer = ans
+                obs.observe_answer(ans, "stream")
+                log_answer(key, ans)
                 done = AskResponse(trace_id=trace, **ans.public()).model_dump()
                 await queue.put({"event": "done", **done})
-            except Exception:
-                log.exception("stream %s failed", trace)
+                outcome = None  # from the answer: `error` if the model was unavailable
+            except asyncio.CancelledError:
+                outcome, rec.error = "cancelled", "client disconnected"
+                raise
+            except Exception as e:
+                log.exception("stream failed")
+                rec.error = type(e).__name__
                 await queue.put({"event": "error", "detail": "internal error",
                                  "trace_id": trace})
             finally:
+                obs.INFLIGHT.dec()
+                await finish(rec, 200, outcome)
                 await queue.put(None)
 
         async def events():
@@ -250,15 +329,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                                  headers={"Cache-Control": "no-cache"})
 
     @app.post("/v1/actions/{action_id}/confirm", response_model=ActionResult)
-    async def confirm(action_id: Annotated[str, Path(pattern=ACTION_ID)], key: Key,
-                      store: Annotated[Store, Depends(get_store)],
+    async def confirm(action_id: Annotated[str, Path(pattern=ACTION_ID)], request: Request,
+                      key: Key, store: Annotated[Store, Depends(get_store)],
                       settings: Annotated[Settings, Depends(get_settings)]):
         """The human confirmation of an action the agent proposed: it runs only here, once,
         only for the key whose request proposed it, only for keys allowed to act, and at
         most ACTIONS_PER_DAY times a day per key."""
+        rec = record(request)
         if not settings.can_act(key):
+            reject(rec, "action_forbidden")
             raise HTTPException(403, "this API key may not run actions")
         if not await store.count_action(key.key_id, settings.actions_per_day):
+            reject(rec, "action_limit")
             raise HTTPException(429, f"limit of {settings.actions_per_day} actions per day "
                                      "for this key; it resets at 00:00 UTC",
                                 {"Retry-After": str(seconds_to_midnight_utc())})
@@ -271,6 +353,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         out = await asyncio.to_thread(runtime.execute, action["tool"], action["args"])
         if out.is_error or out.data is None:
             await store.uncount_action(key.key_id)
+            rec.error = "action_failed"
             raise HTTPException(502, f"the action failed: {out.content}")
         log.info("action %s by key=%s: %s %s", action_id, key.key_id, action["tool"],
                  out.data["status"])
@@ -282,9 +365,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                          store: Annotated[Store, Depends(get_store)],
                          settings: Annotated[Settings, Depends(get_settings)]):
         for q in body.questions:  # the whole job is refused, before it is queued
-            check_input(q, request.state.trace_id, key)
+            check_input(q, record(request), key)
         job_id = uuid.uuid4().hex
         await store.create_job(job_id, key.key_id, body.questions, settings.job_ttl_s)
+        log.info("job %s queued: %d question(s)", job_id, len(body.questions))
         url = f"/v1/jobs/{job_id}"
         return JSONResponse(JobAccepted(job_id=job_id, status="queued",
                                         status_url=url).model_dump(),
@@ -301,6 +385,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                          done=int(job["done"]), results=json.loads(job["results"]),
                          error=job.get("error"), created=float(job["created"]),
                          updated=float(job["updated"]))
+
+    @app.get("/v1/traces/{trace_id}")
+    async def get_trace(trace_id: Annotated[str, Path(pattern=TRACE_ID)],
+                        key: Annotated[ApiKey, Depends(api_key)],
+                        store: Annotated[Store, Depends(get_store)]):
+        """The stored trace of one request (or job question) of this key: the masked
+        question, the model and tool calls with tokens, timings and errors, guard events,
+        the HTTP outcome. Another key's trace does not exist for the caller."""
+        trace = await store.get_trace(trace_id)
+        if trace is None or trace.get("key_id") != key.key_id:
+            raise HTTPException(404, "no such trace for this key (or it has expired)")
+        return trace
 
     @app.get("/v1/usage")
     async def usage(key: Annotated[ApiKey, Depends(api_key)],

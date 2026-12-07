@@ -79,11 +79,14 @@ src/coursedeck/
   agent/              agent loop with limits, tool runtime (validation, retries, faults,
                       confirmation), tools, MCP client, memory, chat CLI, task-set evals
   catalog_server.py   read-only MCP server coursedeck-catalog
-  api/                FastAPI app, Redis store (cache, limits, budgets, jobs), agent service,
-                      background-job worker, latency and cost benchmark (bench.py)
+  api/                FastAPI app, Redis store (cache, limits, budgets, jobs, traces), agent
+                      service, background-job worker, latency and cost benchmark (bench.py),
+                      metrics and traces (observability.py), trace CLI (trace.py)
   guard/              guardrails: PII masking (Ukrainian rules), prompt-injection rules,
                       action policy and output checks, masked logs, guard evals
-Dockerfile, compose.yaml   the API, the worker and Redis: docker compose up --build
+Dockerfile, compose.yaml   the API, the worker, Redis, Prometheus, Alertmanager, Grafana
+observability/        alert rules + their tests, Prometheus/Alertmanager configs, Grafana
+                      dashboard, the alert runbook (README.md)
 data/manifests/       dataset manifests (CSV) and the golden-set list
 data/rag/             RAG corpus manifest, raw HTML/DOCX, chunks.jsonl, ingest report,
                       index/ (embedding, rerank and LLM reply caches; Qdrant storage is
@@ -94,11 +97,12 @@ results/rag/          chunking comparison, retrieval quality (recall@k, MRR), an
                       prompt version and answer quality (answers.md)
 results/bench/        API latency and cost benchmark per configuration (REPORT §9)
 results/guard/        guardrail eval results (REPORT §10)
+results/observability/  the alert drill: a simulated outage, the alert, its resolution (§11)
 data/pdfs/            core documents (tier 50, committed)
 data/golden/          hand-labelled golden set (+ annotation guide)
 results/runs/         model outputs per experiment (config, per-document JSON, summary)
 results/comparison.md metrics table: model x mode x prompt x sampling
-scripts/              dataset collection and selection
+scripts/              dataset collection and selection; the alert drill (alert_drill.py)
 tests/
 ```
 
@@ -710,11 +714,13 @@ Without Docker, with a local Redis: `uvicorn coursedeck.api.app:app` and
 | `POST /v1/ask/stream` | the same as SSE: `text` deltas, `tool_call`, `tool_result`, `limit`, then `done` (the full answer) or `error` |
 | `POST /v1/actions/{id}/confirm` | runs an action the agent proposed (a deck draft): once, and only with the key that asked |
 | `POST /v1/jobs` | `{"questions": [...]}` (1–20) → `202` with `job_id` and `Location` |
-| `GET /v1/jobs/{id}` | status `queued` / `running` / `done` / `failed`, progress, results |
+| `GET /v1/jobs/{id}` | status `queued` / `running` / `done` / `failed`, progress, results (each with its `trace_id`) |
+| `GET /v1/traces/{trace_id}` | what one of this key's requests did: model and tool calls, tokens, timings, errors, guard events |
 | `GET /v1/usage` | today's spend of this key and its limits |
 | `GET /health` | liveness and Redis |
 
-Every `/v1` request needs `X-API-Key`. Every response carries `X-Trace-Id`.
+Every `/v1` request needs `X-API-Key`. Every response carries `X-Trace-Id`, and so does the
+body of every error.
 
 ```bash
 curl -s localhost:8000/v1/ask -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
@@ -733,7 +739,9 @@ curl -N localhost:8000/v1/ask/stream -H "X-API-Key: $KEY" -H "Content-Type: appl
   - 401: unknown key;
   - 429: rate limit or daily budget, with `Retry-After`;
   - 503: the model or Redis is unavailable, with `Retry-After`;
-  - 404: someone else's job or action, which this key cannot even see.
+  - 404: someone else's job, action or trace, which this key cannot even see;
+  - 500: an unexpected exception, as JSON `{"detail": "internal error", "trace_id": ...}`.
+    The traceback is in the log under that trace id.
 
 ### Async path
 
@@ -874,6 +882,44 @@ Docker image and checks that the API starts and answers `/health`.
 The guard found one real case: the ingestion tests asked the Hugging Face Hub for the
 bge-m3 tokenizer on every run. The tokenizer is now loaded from the local cache, and CI
 fetches it once, before the tests.
+
+## Observability
+
+Metrics for the four golden signals, one stored trace per request, and alerts that say what
+to do. The details and the alert runbook are in [observability/README.md](observability/README.md).
+
+```bash
+docker compose up -d --build   # also starts Prometheus, Alertmanager, Grafana, alert-sink
+# Grafana: http://localhost:3000, dashboard "CourseDeck: golden signals"
+```
+
+- **Signals:**
+  - **Latency:** request duration per route, time to first token, model call, tool call
+    and search stages.
+  - **Traffic:** requests by route and outcome, answers by stop reason, tokens, dollars.
+  - **Errors:** the request outcome `error` (5xx, or a stream ending in an error), plus
+    model errors, tool faults and guard events.
+  - **Saturation:** in-flight requests, the job queue, the wait for the search lock, the
+    budget used per key, Redis reachability.
+  
+  The api and the worker serve them on an internal port (9100) that compose does not
+  publish.
+- **One request by its trace id:** `X-Trace-Id` is on every response, error body, log line
+  (`trace=...`) and job result.
+  - The client reads its own trace: `GET /v1/traces/{id}`.
+  - The operator reads any trace: `docker compose exec api python -m coursedeck.api.trace
+    <id>` (or `--errors`).
+  - A trace holds every model and tool call with tokens, cost, timings, retries and errors.
+    Personal data in it is masked.
+- **Alerts** (`observability/alerts.yml`): error rate, slow answers, stuck jobs, budget
+  nearly used, API down.
+  - Each notification says what users see, gives the likely cause (counted from the
+    metrics when it fires) and the first command to run, and links the runbook.
+  - `promtool` unit tests check every alert fires on its failure and stays quiet on
+    normal traffic (CI).
+  - `python scripts/alert_drill.py` proves it live: a simulated model-provider outage, the
+    alert, its notification, the diagnosis from a trace, then the resolution
+    (`results/observability/drill.md`, REPORT §11).
 
 ## Guardrails and threat model
 

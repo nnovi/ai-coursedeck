@@ -1,0 +1,111 @@
+# CourseDeck alert rules. Every alert says what users see, how bad it is now, the likely
+# cause (from the metrics at the moment it fires) and the first thing to do; the runbook
+# (observability/README.md) has the rest. Unit tests: alerts.test.yml
+#   docker run --rm -v "$PWD/observability:/obs" --entrypoint promtool \
+#     prom/prometheus:v3.5.0 test rules /obs/alerts.test.yml
+groups:
+  - name: coursedeck
+    rules:
+      # --- errors -----------------------------------------------------------------------
+      - alert: CourseDeckHighErrorRate
+        # 5xx responses and streams that ended in an error, out of all /v1 requests; only
+        # with enough traffic for the share to mean something (5 requests in 5 minutes)
+        expr: |
+          (
+            sum(rate(coursedeck_http_requests_total{route=~"/v1/.*", outcome="error"}[5m]))
+            / sum(rate(coursedeck_http_requests_total{route=~"/v1/.*"}[5m]))
+          ) > 0.05
+          and sum(increase(coursedeck_http_requests_total{route=~"/v1/.*"}[5m])) >= 5
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of CourseDeck API requests fail"
+          description: >-
+            Users get 503 or a stream `error` instead of an answer.
+            Last 5 minutes: model errors {{ with query "sum(increase(coursedeck_llm_errors_total[5m]))" }}{{ . | first | value | printf "%.0f" }}{{ else }}0{{ end }},
+            internal errors (500) {{ with query "sum(increase(coursedeck_http_requests_total{status=\"500\"}[5m]))" }}{{ . | first | value | printf "%.0f" }}{{ else }}0{{ end }},
+            Redis up {{ with query "min(coursedeck_redis_up)" }}{{ . | first | value }}{{ else }}unknown{{ end }}.
+          action: >-
+            List the failed requests: docker compose exec api python -m coursedeck.api.trace --errors,
+            then open one by its id. An llm_error event means the model provider (its status page,
+            ANTHROPIC_API_KEY, ANTHROPIC_BASE_URL); "a backing service is unavailable" means Redis;
+            "internal error" means a bug: docker compose logs api | grep <trace_id> shows the traceback.
+          runbook_url: https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckhigherrorrate
+
+      # --- latency ----------------------------------------------------------------------
+      - alert: CourseDeckSlowAnswers
+        expr: |
+          histogram_quantile(0.95, sum by (le) (
+            rate(coursedeck_http_request_duration_seconds_bucket{route=~"/v1/ask.*"}[10m])
+          )) > 30
+          and sum(increase(coursedeck_http_request_duration_seconds_count{route=~"/v1/ask.*"}[10m])) >= 10
+        for: 10m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "p95 answer time is {{ $value | printf \"%.0f\" }} s (threshold 30 s)"
+          description: >-
+            One answer in twenty takes longer than {{ $value | printf "%.0f" }} s.
+            p95 over 10 minutes: model call {{ with query "histogram_quantile(0.95, sum by (le) (rate(coursedeck_llm_call_duration_seconds_bucket[10m])))" }}{{ . | first | value | printf "%.1f" }}{{ else }}?{{ end }} s,
+            tool call {{ with query "histogram_quantile(0.95, sum by (le) (rate(coursedeck_tool_call_duration_seconds_bucket[10m])))" }}{{ . | first | value | printf "%.1f" }}{{ else }}?{{ end }} s,
+            wait for the search lock {{ with query "histogram_quantile(0.95, sum by (le) (rate(coursedeck_search_stage_seconds_bucket{stage=\"lock_wait\"}[10m])))" }}{{ . | first | value | printf "%.2f" }}{{ else }}?{{ end }} s.
+          action: >-
+            The largest of the three is the cause. Model call: provider latency, or more steps
+            per answer (trace --recent, column steps). Tool call: the search; a long lock wait
+            means more concurrent searches than one process serves (add api replicas).
+          runbook_url: https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckslowanswers
+
+      # --- saturation -------------------------------------------------------------------
+      - alert: CourseDeckJobsStuck
+        # jobs wait, and the worker has finished none in 15 minutes (or is not even up)
+        expr: |
+          max(coursedeck_job_queue_length) > 0
+          and on() (sum(increase(coursedeck_jobs_total[15m])) or on() vector(0)) < 1
+        for: 15m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "{{ $value | printf \"%.0f\" }} background job(s) wait and none finished in 15 minutes"
+          description: >-
+            Clients polling /v1/jobs see `queued` for good.
+            Worker scraped: {{ with query "max(up{job=\"worker\"})" }}{{ if eq (. | first | value) 1.0 }}yes{{ else }}no{{ end }}{{ else }}no{{ end }};
+            jobs running now {{ with query "sum(coursedeck_jobs_running)" }}{{ . | first | value | printf "%.0f" }}{{ else }}unknown{{ end }}.
+          action: >-
+            Worker not scraped: docker compose ps worker; docker compose logs --tail 100 worker;
+            docker compose up -d worker (unfinished jobs go back to the queue on start).
+            Worker up and a job running for long: its questions are slow, see CourseDeckSlowAnswers.
+          runbook_url: https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckjobsstuck
+
+      - alert: CourseDeckBudgetNearlyUsed
+        expr: max by (key) (coursedeck_budget_used_ratio) > 0.8
+        for: 5m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Key {{ $labels.key }} has spent {{ $value | humanizePercentage }} of today's budget"
+          description: >-
+            At 100% its requests get 429 until 00:00 UTC.
+            Model spend of the whole service in the last hour: ${{ with query "sum(increase(coursedeck_cost_usd_total[1h]))" }}{{ . | first | value | printf "%.2f" }}{{ else }}0{{ end }}.
+          action: >-
+            Expected growth: raise DAILY_BUDGET_USD. Unexpected: look at the key's requests,
+            docker compose exec api python -m coursedeck.api.trace --recent 50 --key {{ $labels.key }}
+            (repeated questions that miss the cache, long agent loops, a leaked key: rotate it in
+            COURSEDECK_API_KEYS).
+          runbook_url: https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckbudgetnearlyused
+
+      # --- the service itself -----------------------------------------------------------
+      - alert: CourseDeckAPIDown
+        expr: up{job="api"} == 0
+        for: 1m
+        labels:
+          severity: page
+        annotations:
+          summary: "The CourseDeck API is down"
+          description: >-
+            Prometheus has not reached the api for 1 minute: the process is down or restarting,
+            and clients get connection errors.
+          action: >-
+            docker compose ps api; docker compose logs --tail 100 api. A crash at start is usually
+            the configuration (.env: COURSEDECK_API_KEYS) or Redis (docker compose ps redis).
+          runbook_url: https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckapidown

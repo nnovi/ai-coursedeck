@@ -17,6 +17,25 @@ from coursedeck.guard.pii import redact
 _installed = False
 
 
+def mask(record: logging.LogRecord, message: str) -> None:
+    """Mask a record that holds personal data, keeping its template and arguments where it
+    can: some formatters read `record.args` themselves (uvicorn's access log unpacks its
+    five arguments), so a record whose args became None breaks them. Arguments are masked
+    one by one; only if the data is still visible after that (it sits in a non-string
+    argument, or spans two of them) does the record become the masked text alone."""
+    if isinstance(record.args, tuple) and isinstance(record.msg, str):
+        msg = redact(record.msg)
+        args = tuple(redact(a) if isinstance(a, str) else a for a in record.args)
+        try:
+            masked = msg % args if args else msg
+        except (TypeError, ValueError):
+            masked = None
+        if masked is not None and redact(masked) == masked:
+            record.msg, record.args = msg, args
+            return
+    record.msg, record.args = redact(message), None
+
+
 def install() -> None:
     global _installed
     if _installed:
@@ -29,7 +48,8 @@ def install() -> None:
             message = record.getMessage()
         except (TypeError, ValueError):  # a broken format string: keep the raw template
             message = str(record.msg)
-        record.msg, record.args = redact(message), None
+        if redact(message) != message:
+            mask(record, message)
         if record.exc_info and record.exc_info[1] is not None:
             record.exc_text = redact("".join(traceback.format_exception(*record.exc_info))
                                      .rstrip("\n"))

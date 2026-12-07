@@ -3,6 +3,11 @@
 # Needs a .env next to this file (copy .env.example): ANTHROPIC_API_KEY and
 # COURSEDECK_API_KEYS. The first search downloads the bge-m3 embedding and reranker models
 # (about 4.5 GB) into the `models` volume; later starts reuse them.
+#
+# Observability (observability/README.md), all on localhost only:
+#   Grafana http://localhost:3000 (dashboard "CourseDeck: golden signals", anonymous viewer)
+#   Prometheus http://localhost:9090, Alertmanager http://localhost:9093,
+#   alert-sink http://localhost:8081/alerts (the notifications Alertmanager sent)
 
 x-app: &app
   image: coursedeck:local
@@ -13,6 +18,9 @@ x-app: &app
     REDIS_URL: redis://redis:6379/0
     # the benchmark turns the answer cache off: ANSWER_CACHE_TTL_S=0 docker compose up -d
     ANSWER_CACHE_TTL_S: ${ANSWER_CACHE_TTL_S:-86400}
+    # the alert drill points this at a closed port to simulate a model-provider outage
+    ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-https://api.anthropic.com}
+    METRICS_PORT: "9100"   # internal: scraped by Prometheus, not published
   volumes:
     - models:/models
     - outbox:/app/outbox
@@ -49,10 +57,62 @@ services:
     environment:
       REDIS_URL: redis://redis:6379/0
       WORKER_ID: w1
+      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-https://api.anthropic.com}
+      METRICS_PORT: "9100"
     healthcheck:
       disable: true
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    restart: unless-stopped
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    volumes:
+      - ./observability/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    ports:
+      - "127.0.0.1:9093:9093"
+    restart: unless-stopped
+
+  # stand-in for the on-call channel (Slack, Telegram, a pager): logs each notification
+  alert-sink:
+    image: coursedeck:local
+    pull_policy: never
+    command: ["uvicorn", "coursedeck.api.alert_sink:app", "--host", "0.0.0.0", "--port",
+              "8080"]
+    ports:
+      - "127.0.0.1:8081:8080"
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.0.2
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"      # local only: the port is bound to 127.0.0.1
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/coursedeck.json
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
 
 volumes:
   redis-data:
   models:
   outbox:
+  prometheus-data:
+  grafana-data:

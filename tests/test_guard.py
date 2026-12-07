@@ -150,6 +150,28 @@ def test_log_records_are_masked(caplog):
     assert "123 45 67" not in text_ and IPN not in text_
 
 
+def test_masking_keeps_the_arguments_formatters_rely_on():
+    """uvicorn's access formatter unpacks the record's five arguments. A masked record must
+    keep them (found in Docker: with `args=None` every access line became a traceback)."""
+    from uvicorn.logging import AccessFormatter
+
+    guard_logs.install()
+    fmt = AccessFormatter('%(client_addr)s - "%(request_line)s" %(status_code)s',
+                          use_colors=False)
+    log = logging.getLogger("uvicorn.access.test")
+    for path, shown in (("/v1/usage", "/v1/usage"),
+                        ("/v1/ask?phone=+380671234567", "/v1/ask?phone=[PHONE_1]")):
+        record = log.makeRecord(log.name, logging.INFO, __file__, 1,
+                                '%s - "%s %s HTTP/%s" %d',
+                                ("172.18.0.1:5000", "GET", path, "1.1", 200), None)
+        assert isinstance(record.args, tuple) and len(record.args) == 5
+        assert fmt.format(record) == f'172.18.0.1:5000 - "GET {shown} HTTP/1.1" 200 OK'
+    # personal data in a non-string argument: the record becomes the masked text
+    record = log.makeRecord(log.name, logging.INFO, __file__, 1, "user %s",
+                            ({"phone": PHONE},), None)
+    assert "123 45 67" not in record.getMessage() and "[PHONE_1]" in record.getMessage()
+
+
 # --- the agent loop with the guard on -----------------------------------------------------
 
 class DocsResult(Result):

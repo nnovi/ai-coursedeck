@@ -86,6 +86,12 @@ def make_app(settings, redis, llm):
 
 @pytest.fixture
 def env(tmp_path, monkeypatch):
+    yield from make_env(tmp_path, monkeypatch)
+
+
+def make_env(tmp_path, monkeypatch):
+    """The app with two keys, fakeredis and the scripted model (also used by
+    test_observability)."""
     monkeypatch.setattr(tools_mod, "OUTBOX", tmp_path / "outbox")
     settings = Settings(api_keys=parse_keys(f"alice:eecs:{KEY_A},bob:eaps:{KEY_B}"),
                         use_mcp=False, tool_names=["search_corpus", "create_deck_draft"],
@@ -330,7 +336,8 @@ def everything_redis_holds(env) -> str:
         for k in await env.redis.keys("*"):
             t = await env.redis.type(k)
             v = (await env.redis.get(k) if t == "string" else await env.redis.hgetall(k)
-                 if t == "hash" else await env.redis.lrange(k, 0, -1))
+                 if t == "hash" else await env.redis.zrange(k, 0, -1) if t == "zset"
+                 else await env.redis.lrange(k, 0, -1))
             out.append(f"{k}={v}")
         return "\n".join(out)
     return env.client.portal.call(dump)
@@ -338,7 +345,7 @@ def everything_redis_holds(env) -> str:
 
 def test_personal_data_reaches_neither_the_model_nor_the_trace_logs_or_redis(env, caplog):
     """The question carries a +380 phone, a taxpayer number (ІПН) and an e-mail. The model,
-    the response, the trace (logged at DEBUG), the log lines and Redis see only masks."""
+    the response, the log lines, the stored trace and the rest of Redis see only masks."""
     env.llm.script = [reply(call("create_deck_draft", {**DECK, "title": "Call [PHONE_1]"}),
                             stop="tool_use"),
                       reply(text("Draft for [PHONE_1] is waiting for confirmation."))]
@@ -353,8 +360,9 @@ def test_personal_data_reaches_neither_the_model_nor_the_trace_logs_or_redis(env
     sent = json.dumps(env.llm.requests, ensure_ascii=False)
     assert "[PHONE_1]" in sent and "[IPN_1]" in sent and "[EMAIL_1]" in sent
     logged = caplog.text
-    assert "answer {" in logged and "trace " in logged  # the answer line and the trace
-    assert "[PHONE_1]" in logged
+    assert "answer {" in logged and "[PHONE_1]" in logged
+    trace = env.client.portal.call(env.redis.get, f"trace:{r.headers['X-Trace-Id']}")
+    assert trace and "[PHONE_1]" in trace and "create_deck_draft" in trace  # saved, masked
     for where, blob in (("model", sent), ("response", r.text), ("logs", logged),
                         ("redis", everything_redis_holds(env))):
         for raw in RAW:

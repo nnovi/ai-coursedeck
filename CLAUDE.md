@@ -27,6 +27,10 @@ python main.py --agent       # agent: unit tests, then 32 tasks replayed from th
 python -m coursedeck.agent.chat   # interactive agent (needs ANTHROPIC_API_KEY)
 docker compose up --build    # the API + worker + Redis (needs .env with COURSEDECK_API_KEYS)
 python -m coursedeck.api.bench --label NAME --runs 3   # latency/cost benchmark (paid, ~$0.09)
+docker run --rm -v "$PWD/observability:/obs" --entrypoint promtool prom/prometheus:v3.5.0 \
+  test rules /obs/alerts.test.yml            # alert rule unit tests (CI)
+docker compose exec api python -m coursedeck.api.trace --errors   # failed requests' traces
+python scripts/alert_drill.py   # live alert drill against the stack (~12 min, no model cost)
 ```
 
 Before you say a change is done, run `ruff check .` and `python -m pytest -q`. If the change
@@ -113,6 +117,24 @@ touches the RAG pipeline or the agent, also run `python main.py --rag` or
   caller's staff group. Errors, partial answers and answers that proposed an action are
   never cached.
 - **API keys.** Never log or store one; use the `key_id`.
+
+### Observability
+
+- **Metric labels are bounded and carry no content:**
+  - allowed: route templates, tool and model names, stop reasons, key names;
+  - never: a question, an API key, a trace id or a raw path.
+- **Observability never fails a request.** Saving a trace or refreshing a gauge may fail;
+  the request still succeeds, and the failure becomes a log line.
+- **Alert rules:**
+  - A new or changed rule gets a case in `observability/alerts.test.yml`: it fires on its
+    failure and stays quiet on normal traffic.
+  - Its `action` names the first command to run, and its `runbook_url` points to a section
+    of `observability/README.md`.
+  - `test_alerts_and_dashboard_use_only_exported_metrics` fails if a rule or a dashboard
+    panel uses a metric the code does not export.
+- **Logging stays compatible with other formatters.** A log-record factory must not
+  replace `record.args` of records it leaves unchanged (uvicorn's access formatter unpacks
+  them).
 
 ### Editing files
 
