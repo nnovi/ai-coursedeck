@@ -10,9 +10,21 @@ another.
 What is never cached (see README, "What is not cached"):
 - errors and partial answers (any stop other than end_turn, any failed tool call);
 - answers that proposed an action: the action is per caller and must be confirmed;
-- answers citing a chunk id no tool returned.
+- answers citing a chunk id no tool returned;
+- degraded answers (a fallback model's, or search only): once the primary model is back,
+  the same question gets its normal answer.
+
+Degradation, in order (README, "When a dependency fails"):
+1. the answer cache: a question answered before needs no model at all;
+2. the primary model, then the fallback models (agent/fallback.py, with a circuit
+   breaker); the answer says `degraded.mode = "fallback_model"`;
+3. no model answers: the search runs without one and the answer lists the best passages
+   with their citations, saying plainly that it is not a written answer
+   (`stop_reason = "degraded"`, `degraded.mode = "search_only"`, HTTP 200);
+4. the search fails too: `stop_reason = "error"`, and the API answers 503 with Retry-After.
 """
 
+import asyncio
 import hashlib
 import json
 import secrets
@@ -23,17 +35,27 @@ from functools import lru_cache
 from pathlib import Path
 
 from coursedeck.agent import tools
+from coursedeck.agent.fallback import Breaker
 from coursedeck.agent.loop import DEFAULT_PROMPT, Agent, Limits, ReplyCache, Sink, stage_summary
 from coursedeck.agent.runtime import ToolRuntime
 from coursedeck.api.settings import ApiKey, Settings
 from coursedeck.api.store import Reservation, Store
 from coursedeck.guard.injection import scan
 from coursedeck.guard.pii import Redactor
+from coursedeck.guard.policy import clean_tool_data
 from coursedeck.llm.models import MODELS
 
 CACHE_VERSION = "answer-v1"  # bump when the cached value's shape changes
 CHUNKS = Path("data/rag/chunks.jsonl")
 TOOLS_VERSION = "v1"
+SEARCH_ONLY_K = 3
+SEARCH_ONLY_EXCERPT = 600  # characters of each passage
+SEARCH_ONLY_HEADER = (
+    "The language model is unavailable right now, so this is not a written answer: these "
+    "are the passages of the course materials that best match your question. Ask again "
+    "later for a full answer. / Мовна модель зараз недоступна, тому це не відповідь, а "
+    "найближчі до запитання уривки матеріалів курсів. Спитайте пізніше, щоб отримати "
+    "повну відповідь.")
 
 
 def normalize(question: str) -> str:
@@ -81,6 +103,7 @@ class Answer:
     pii_masked: dict = field(default_factory=dict)  # kinds and counts, never the values
     guard: list[dict] = field(default_factory=list)  # what the guardrails did
     unverified_citations: list[str] = field(default_factory=list)
+    degraded: dict | None = None  # None, or how this answer was made: mode, reason, model
     trace: list[dict] = field(default_factory=list)
 
     def public(self) -> dict:
@@ -90,10 +113,13 @@ class Answer:
 
 
 class AgentService:
-    def __init__(self, settings: Settings, store: Store, llm, mcp: dict | None = None):
+    def __init__(self, settings: Settings, store: Store, llm, mcp: dict | None = None,
+                 breaker: Breaker | None = None):
         """`llm`: the AsyncAnthropic client made at startup (a fake in tests); `mcp`: an
-        McpTools connection per staff group."""
+        McpTools connection per staff group; `breaker`: the process's circuit breaker of
+        the models (None: every call tries every model)."""
         self.settings, self.store, self.llm, self.mcp = settings, store, llm, mcp or {}
+        self.breaker = breaker
         self.prompt = settings.prompt or DEFAULT_PROMPT
         self.model_id = MODELS[settings.model].model_id
 
@@ -133,7 +159,9 @@ class AgentService:
         runtime = ToolRuntime(approver=approver if can_act else (lambda tool, args: False))
         agent = Agent(model=self.settings.model, prompt=self.prompt, runtime=runtime,
                       limits=Limits(max_cost_usd=max_cost_usd), cache=ReplyCache(None),
-                      client=self.llm, tool_names=self.settings.tool_names, mcp=mcp)
+                      client=self.llm, tool_names=self.settings.tool_names, mcp=mcp,
+                      fallbacks=[m for m in self.settings.fallback_models
+                                 if m != self.settings.model], breaker=self.breaker)
         if not can_act:
             agent.tools = [t for t in agent.tools if not runtime.has_side_effect(t["name"])]
         return agent
@@ -164,9 +192,26 @@ class AgentService:
             spent = res.cost_usd
         finally:
             await self.store.settle(reservation, spent)
+        degraded, answer, stop, citations = None, res.answer, res.stop_reason, res.citations
+        tool_calls, trace, guard = res.tool_calls, res.trace, res.guard
+        model = MODELS[res.model].model_id if res.model else self.model_id
+        if res.stop_reason == "error" and self.settings.degraded_search:
+            found = await self.search_only(res.question)
+            trace = [*trace, *found["events"]]
+            guard = [*guard, *(e for e in found["events"] if e["event"] == "guard")]
+            if found["hits"] is not None:
+                answer, stop, citations = found["answer"], "degraded", found["citations"]
+                tool_calls = [*tool_calls, found["tool_call"]]
+                degraded = {"mode": "search_only", "reason": llm_failure(res.trace)}
+                if sink is not None:
+                    await sink({"event": "degraded", **degraded})
+                    await sink({"event": "text", "text": answer})
+        elif model != self.model_id:
+            degraded = {"mode": "fallback_model", "model": model,
+                        "reason": llm_failure(res.trace)}
         timings = {"total_s": round(time.perf_counter() - started, 4),
                    "ttft_s": round(first_text, 4) if first_text is not None else None,
-                   **stage_summary(res.trace)}
+                   **stage_summary(trace)}
 
         pending = []
         for action_id, tool, args in proposed:
@@ -177,14 +222,15 @@ class AgentService:
                             "expires_in_s": self.settings.pending_ttl_s})
         # res.question is the masked question: the response, logs and cache never hold the
         # caller's personal data, only masks
-        out = Answer(question=res.question, answer=res.answer, stop_reason=res.stop_reason,
-                     citations=res.citations, steps=res.steps, cost_usd=res.cost_usd,
-                     cached=False, model=self.model_id, prompt=self.prompt,
-                     pending_actions=pending, tool_calls=res.tool_calls,
+        out = Answer(question=res.question, answer=answer, stop_reason=stop,
+                     citations=citations, steps=res.steps, cost_usd=res.cost_usd,
+                     cached=False, model=model, prompt=self.prompt,
+                     pending_actions=pending, tool_calls=tool_calls,
                      usage=asdict(res.usage), timings=timings, pii_masked=res.pii,
-                     guard=res.guard, unverified_citations=res.unknown_citations,
-                     trace=res.trace)
+                     guard=guard, unverified_citations=res.unknown_citations,
+                     degraded=degraded, trace=trace)
         cacheable = (self.settings.cache_ttl_s > 0 and res.stop_reason == "end_turn"
+                     and degraded is None
                      and res.answer and not pending and not res.unknown_citations
                      and not res.pii and not res.guard
                      and not any(c["is_error"] for c in res.tool_calls))
@@ -192,8 +238,58 @@ class AgentService:
             value = out.public()
             # what describes this run, not the answer: a cache hit costs and takes nothing
             for k in ("question", "cached", "cost_usd", "pending_actions", "usage", "timings",
-                      "pii_masked", "guard", "unverified_citations"):
+                      "pii_masked", "guard", "unverified_citations", "degraded"):
                 value.pop(k)
             await self.store.set_answer(self.cache_key(question, key), value,
                                         self.settings.cache_ttl_s)
         return out
+
+    async def search_only(self, question: str) -> dict:
+        """The answer when no model answers: the search alone, through the same runtime
+        (validation, timeout, retries) and the same cleaning of tool results as in the
+        agent. `question` is already masked. `hits` is None if the search failed too."""
+        args = {"query": question[:300], "k": SEARCH_ONLY_K}
+        t0 = time.perf_counter()
+        out = await asyncio.to_thread(ToolRuntime().execute, "search_corpus", args)
+        duration = round(time.perf_counter() - t0, 4)
+        events = [{"event": "tool_call", "step": 0, "tool": "search_corpus", "args": args,
+                   "is_error": out.is_error, "duration_s": duration,
+                   "result_preview": out.content[:300]}, *out.events]
+        tool_call = {"tool": "search_corpus", "args": args, "is_error": out.is_error}
+        if out.is_error or out.data is None:
+            events.append({"event": "degraded", "mode": "none",
+                           "reason": "the search failed too"})
+            return {"hits": None, "events": events, "tool_call": tool_call}
+        data, findings, _ = clean_tool_data(out.data, Redactor())
+        if findings:
+            events.append({"event": "guard", "check": "injection_tool", "tool": "search_corpus",
+                           "action": "removed", "rules": sorted({f.rule for f in findings})})
+        hits = data.get("results", [])
+        events.append({"event": "degraded", "mode": "search_only", "passages": len(hits)})
+        return {"hits": hits, "events": events, "tool_call": tool_call,
+                "answer": search_only_answer(hits),
+                "citations": [h["chunk_id"] for h in hits]}
+
+
+def search_only_answer(hits: list[dict]) -> str:
+    if not hits:
+        return (SEARCH_ONLY_HEADER + "\n\nThe search found no matching passage. / "
+                "Пошук не знайшов відповідних уривків.")
+    parts = [SEARCH_ONLY_HEADER]
+    for i, h in enumerate(hits, 1):
+        where = " — ".join(x for x in (h["title"], h["section"]) if x)
+        text = " ".join(h["text"].split())
+        if len(text) > SEARCH_ONLY_EXCERPT:
+            text = text[:SEARCH_ONLY_EXCERPT].rsplit(" ", 1)[0] + " …"
+        parts.append(f"{i}. {where} [{h['chunk_id']}]\n{text}" + (f"\n{h['url']}"
+                                                                    if h["url"] else ""))
+    return "\n\n".join(parts)
+
+
+def llm_failure(trace: list[dict]) -> str:
+    """Why the model chain failed or moved on, from the trace: the kinds of the model
+    errors (`connection`, `529`, `timeout`, ...) and open breakers."""
+    kinds = [f"{e.get('model', '?')}: {e.get('kind', 'error')}" for e in trace
+             if e.get("event") == "llm_error"]
+    kinds += [f"{e['model']}: circuit_open" for e in trace if e.get("event") == "llm_skipped"]
+    return "; ".join(dict.fromkeys(kinds)) or "unknown"

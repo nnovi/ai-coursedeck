@@ -26,10 +26,15 @@ api, worker ──/metrics (internal :9100)──▶ Prometheus ──alerts─�
 | errors | `outcome="error"` of the requests (5xx, or a stream that ended in an error); causes: `coursedeck_llm_errors_total`, `coursedeck_tool_faults_total{tool,kind}`, `coursedeck_tool_calls_total{outcome="error"}`; guard: `coursedeck_guard_events_total`, `coursedeck_rejected_requests_total{reason}` | CourseDeckHighErrorRate |
 | saturation | `coursedeck_http_inflight_requests`, `coursedeck_job_queue_length`, `coursedeck_jobs_running`, the search lock wait (`stage="lock_wait"`), `coursedeck_budget_used_ratio{key}`, `coursedeck_redis_up` | CourseDeckJobsStuck, CourseDeckBudgetNearlyUsed |
 
-`outcome` of a request: `ok`, `rejected` (the guard, the rate limit, the budget, the action
-limits: the service worked as designed), `client_error` (401, 404, 422), `error` (the
-service failed), `cancelled` (the client closed a stream). Only `error` counts against the
-error rate.
+`outcome` of a request: `ok`, `degraded` (served without a model: search-only passages),
+`rejected` (the guard, the rate limit, the budget, the action limits: the service worked
+as designed), `client_error` (401, 404, 422), `error` (the service failed), `cancelled`
+(the client closed a stream). Only `error` counts against the error rate; `degraded` has
+its own alert.
+
+Degradation: `coursedeck_degraded_answers_total{mode}` (`fallback_model`, `search_only`),
+`coursedeck_llm_fallbacks_total{model}`, `coursedeck_llm_errors_total{model,kind}` (kind:
+`connection`, `timeout` or the status code) and `coursedeck_llm_circuit_open{model}`.
 
 Labels never hold a question, an API key or a trace id; a test checks it.
 
@@ -63,21 +68,25 @@ and the likely cause read from the metrics at that moment), `action` (the first 
 ### CourseDeckHighErrorRate
 
 **Fires:** more than 5% of /v1 requests fail for 2 minutes (and at least 5 requests in 5
-minutes, so one failure at night does not page).
+minutes, so one failure at night does not page). A failure here is what the service could
+not degrade around (README, "When a dependency fails"): a model outage alone gives
+search-only answers and pages as CourseDeckModelUnavailable instead.
 
-**Users see:** 503 "the language model is unavailable" or "a backing service is
-unavailable", or 500 "internal error", or a stream that ends with `error`.
+**Users see:** 503 "the language model is unavailable, and so is the search" or "a backing
+service is unavailable", or 500 "internal error", or a stream that ends with `error`.
 
 **Do:**
-1. Read the counts in the description: model errors, internal errors (500), Redis up.
+1. Read the counts in the description: model errors, failed searches, internal errors
+   (500), Redis up.
 2. `docker compose exec api python -m coursedeck.api.trace --errors`, open one trace.
 3. Then by cause:
-   - `llm_error` event (APIConnectionError, 5xx, 529 overloaded, 401):
-     - check the provider's status page;
-     - check that `ANTHROPIC_API_KEY` is valid and `ANTHROPIC_BASE_URL` is right.
-     
-     Cached answers are still served meanwhile. Nothing to restart; the alert resolves
-     by itself when the provider recovers.
+   - `llm_error`, then a failed `search_corpus` (`tool_unavailable`, `tool_error`): the
+     provider and the search are both down.
+     - The provider: see CourseDeckModelUnavailable.
+     - The search: `docker compose logs api | grep <trace_id>`; a model load that fails
+       (the `models` volume, disk) or the index files.
+
+     Cached answers are still served meanwhile.
    - "a backing service is unavailable" and Redis up 0:
      - `docker compose ps redis`, then `docker compose up -d redis`;
      - its AOF keeps jobs and budgets.
@@ -87,8 +96,59 @@ unavailable", or 500 "internal error", or a stream that ends with `error`.
 
 **Proof:** `results/observability/drill.md` shows four things for a simulated provider
 outage: the alert firing, its notification, the diagnosis from the trace, and the
-resolution. The first drill run (`run1-redis-gauge-bug/`) is kept, because its
+resolution. It was recorded before the degradation of HW4 step 5, when a provider outage
+alone still gave 503; today the same alert needs `python scripts/alert_drill.py
+provider+search`. The first drill run (`run1-redis-gauge-bug/`) is kept, because its
 notification blamed Redis by mistake (REPORT §11.5).
+
+### CourseDeckModelUnavailable
+
+**Fires:** more than 5% of new (not cached) answers are search-only for 2 minutes, with
+at least 5 new answers in 5 minutes.
+
+**Users see:** HTTP 200 with `stop_reason: "degraded"`: the three best passages with
+their citations, and a note that the model is unavailable and they should ask again later.
+Questions answered before still get their cached answer.
+
+**Do:**
+1. Read the description: model errors, how many were connection errors, how many auth
+   errors, how many models have an open circuit breaker.
+2. `docker compose exec api python -m coursedeck.api.trace --recent 5`, then `trace <id>`
+   of a `degraded` one. Its `llm_error` lines name the model and the kind.
+3. Then by kind:
+   - `connection`: the provider is unreachable from the container. Its status page;
+     `ANTHROPIC_BASE_URL` (`docker compose exec api env | grep ANTHROPIC_BASE_URL`); the
+     host's network and DNS.
+   - `401` / `403`: `ANTHROPIC_API_KEY` in `.env` was revoked or mistyped. Fix it, then
+     `docker compose up -d api worker`.
+   - `529`, `5xx`, `timeout` on every model: a provider incident. Nothing to restart.
+   - only `circuit_open`: the breakers are still open after the outage; they retry each
+     model every `BREAKER_COOLDOWN_S` (60 s) and close on the first success.
+
+**Proof:** `results/degradation/drill.md` (REPORT §12): the provider made unreachable, the
+answers turning search-only, the breakers opening, the alert, the diagnosis and the
+resolution.
+
+### CourseDeckFallbackModel
+
+**Fires:** more than 20% of new answers come from the fallback model for 15 minutes (with
+at least 10 new answers in 15 minutes). A ticket, not a page: users get answers.
+
+**Users see:** normal answers, with `degraded.mode = "fallback_model"` and Sonnet as
+`model`. The price per answer is about 17 times Haiku's (README, "When a dependency
+fails").
+
+**Do:**
+1. `docker compose exec api python -m coursedeck.api.trace --recent 10`: the primary's
+   `llm_error` kind.
+2. Then by kind:
+   - `529`, `5xx`, `429`, `timeout`: the provider's capacity for that model (its status
+     page). Nothing to fix here.
+   - `404`: the model id was retired. Set `COURSEDECK_MODEL` to its successor (and run
+     the agent evals on it first, CLAUDE.md).
+3. If it lasts for hours, watch CourseDeckBudgetNearlyUsed: the keys' daily budgets fill
+   faster. Setting `COURSEDECK_FALLBACK_MODELS=` (empty) trades the cost for search-only
+   answers.
 
 ### CourseDeckSlowAnswers
 
@@ -154,7 +214,8 @@ minutes.
 ```bash
 docker run --rm -v "$PWD/observability:/obs" --entrypoint promtool prom/prometheus:v3.5.0 \
   test rules /obs/alerts.test.yml     # also in CI
-python scripts/alert_drill.py         # live, against the running stack, ~12 min, $0
+python scripts/alert_drill.py provider          # live: ModelUnavailable, ~12 min, $0
+python scripts/alert_drill.py provider+search   # live: HighErrorRate, ~12 min, $0
 ```
 
 A real deployment changes only the receiver in `alertmanager.yml` (Slack, Telegram or a

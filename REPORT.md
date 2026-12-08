@@ -9,7 +9,8 @@
   benchmark, cost per 1000 requests, the −30% plan and the step implemented.
   [Section 10](#10-guardrails): guardrails: PII masking, prompt injection, action limits.
   [Section 11](#11-observability): observability: golden signals, traces by id, alerts and
-  the alert drill.
+  the alert drill. [Section 12](#12-architecture-and-degradation): architecture and
+  degradation: fallback model, circuit breaker, search-only answers instead of 500.
 
 Task: turn a lecture-notes PDF into a `LectureCard` (13 fields: 8 facts, 2 classifications,
 3 content lists; `src/coursedeck/schema.py`) and choose the model, prompt and settings for
@@ -1078,4 +1079,180 @@ Second run, 2026-12-07 (UTC):
 - **Thresholds come from one benchmark (§9), not from real traffic.** There are no SLOs or
   burn-rate alerts yet.
 - **Only one alert is proven live.** The other four alerts are proven by the promtool unit
-  tests, not by a drill.
+  tests, not by a drill. (§12 adds a second live drill, for CourseDeckModelUnavailable.)
+
+## 12. Architecture and degradation
+
+The layers of the service and what it does when each dependency fails are in README
+("Architecture" and "When a dependency fails", two Mermaid diagrams and a table). This
+section records what changed, how it was tested, and the live proof.
+
+### 12.1 What happens instead of a 500
+
+Before this step a model outage was a 503 for every question not in the answer cache. Now
+a question that misses the cache goes through a chain:
+
+| step | when | the user gets | HTTP |
+|---|---|---|---|
+| 1. Haiku | always first, unless its circuit breaker is open | the normal answer | 200 |
+| 2. Sonnet | Haiku returned 529, 5xx, 429, 404, or timed out | the answer, with `degraded.mode = "fallback_model"` | 200 |
+| 3. Search only | no model answered: unreachable, 401/403, or every breaker open | the 3 best passages, their citations and links, and a note that this is not a written answer (`stop_reason: "degraded"`) | 200 |
+| 4. 503 | the search failed too | `Retry-After: 30`, the trace id | 503 |
+
+- **Which errors switch models** (`agent/fallback.py`). Only errors another model may not
+  have. A connection error or a bad key fails on every model of the same provider, so it
+  goes straight to step 3 instead of paying a second set of SDK retries.
+- **Circuit breaker.** 3 consecutive failures open a model's breaker for 60 s. While it is
+  open, the model is skipped without a call. After the cooldown, one call tries it again.
+- **Honest output.** Every degraded answer:
+  - names its mode and the reason per model (`"haiku: 529"`, `"haiku: circuit_open"`);
+  - is never cached, so the normal answer returns with the model;
+  - has its own request outcome (`degraded`), metrics, and an alert.
+- **Redis fails closed (503) on purpose.** The rate limit and the budget live there. A
+  request served without them could spend without limit.
+- **Unchanged.** The eval tasks and the CLI run without the chain. The primary model's
+  request is byte-identical, so `python main.py --agent` replayed all 32 tasks from the
+  committed cache with an empty `ANTHROPIC_API_KEY`. The results were identical apart
+  from tool timings, and the pass rates were the same (1.00 / 1.00 / 1.00 / 0.97).
+
+### 12.2 Tests
+
+- **Unit tests.** `tests/test_degradation.py` has 23 tests. Every failure is forced in
+  code, with a scripted model client that raises, or a search that fails:
+  - which errors switch models;
+  - the breaker opens, cools down, opens again on a failed trial, and closes on success;
+  - the fallback answers, priced as Sonnet;
+  - the fallback keeps the rest of the run;
+  - an unreachable provider is not retried on the other model;
+  - open breakers mean no call at all;
+  - the API answers with `degraded` for both modes, and does not cache them;
+  - search-only passages still go through the injection and PII cleaning;
+  - the SSE events `degraded`, `text`, `done`;
+  - job questions degrade too;
+  - `LLM_FAULTS` never reaches the provider.
+- **Changed tests.** Three observability tests and one API test expected a 503 for a model
+  outage alone. They now force the search to fail as well, because that is the only 503
+  left. That is a change of the definition, not a loosened check; the model-only outage
+  has its own tests.
+- **Totals.** 203 tests (+23).
+- **promtool.** 13 test groups, up from 9:
+  - CourseDeckModelUnavailable fires on 2 of 3 answers being search-only, and is quiet at
+    1 in 40;
+  - HighErrorRate stays quiet during that outage;
+  - CourseDeckFallbackModel fires at 100% for 15 minutes, and is quiet at 1 in 10.
+
+### 12.3 The drill: a provider outage on the running stack
+
+`python scripts/alert_drill.py provider` (results/degradation/drill.md, drill.json): the
+api restarted with the provider's URL on a closed port, then one new question every 10 s.
+2026-12-07 (UTC):
+
+| step | time | since the fault |
+|---|---|---|
+| fault injected | 22:25:20 | 0 |
+| first answer (200, search only; 30 s: the search models load after the restart) | 22:25:50 | 30 s |
+| alert pending | 22:28:18 | 2 min 58 s |
+| alert firing (`for: 2m`) | 22:30:22 | 5 min 2 s |
+| notification in alert-sink | 22:30:32 | 5 min 12 s |
+| fixed (normal settings) | 22:30:42 | |
+| `resolved` notification | 22:35:09 | 4 min 27 s after the fix |
+
+- **Users:** all 14 requests got 200. Each answer held the three closest passages, with
+  their links. For "how is course 12.010 graded?", the first passage was the course's
+  grading slide ("Graded on written answer and working code … Graded on presentation,
+  working and documented code"). No 503, so CourseDeckHighErrorRate stayed quiet, as its
+  unit test requires.
+- **Breakers:**
+  - After 3 connection errors Haiku's breaker opened.
+  - The next requests tried Sonnet (also refused) until its breaker opened too.
+  - From then on a request made no model call. In the last trace, two `llm_skipped`
+    lines are followed by the search.
+  - At firing time, `coursedeck_llm_circuit_open` was 1 for both models.
+- **The notification:** "100% of new CourseDeck answers have no model: search results
+  only … model errors 8, of them connection errors (provider unreachable) 8, auth errors
+  (401/403) 0; models with an open circuit breaker 2". This names the cause (the provider
+  is unreachable, the key is fine) before anyone opens a trace.
+- **Latency:**
+  - Search-only answers took 7.5–9.2 s.
+  - Of a typical 7.44 s, the rerank was 7.24 s.
+  - The breaker saved little here, because a closed port refuses at once. It matters
+    when the provider times out: the client waits up to 60 s per attempt, and the SDK
+    retries twice.
+- **Cost:** $0.
+
+### 12.4 Live fallback: Haiku overloaded, Sonnet answers
+
+`python scripts/fallback_demo.py` (results/degradation/fallback.md, fallback.json). The api
+restarted with `LLM_FAULTS=haiku:529`: every Haiku call fails inside the process with the
+provider's "overloaded" status, and Sonnet calls go to the real API. Four new questions,
+then the fix. 2026-12-07 (UTC):
+
+| question | model | degraded reason | cost $ | seconds |
+|---|---|---|---|---|
+| How was 12.010 graded in Fall 2011? | Sonnet | `haiku: 529` | 0.0170 | 14.1 |
+| Homework share in 18.404J | Sonnet | `haiku: 529` | 0.0098 | 20.3 |
+| Big-O lectures in DIT181 | Sonnet | `haiku: 529` | 0.0143 | 14.7 |
+| Що таке таргетинг у маркетингу? | Sonnet | `haiku: circuit_open` | 0.0117 | 3.3 |
+| after the fix: the first question | Haiku | – | 0.0008 | 12.8 |
+| the same again | Haiku, cached | – | 0 | 0.04 |
+
+- **Users:** four 200 answers with citations, each marked
+  `degraded.mode = "fallback_model"`. The first one is right by the agent task t01: 80%
+  homework, 20% final project, cited to the syllabus.
+- **The trace of the first question** shows the chain: `llm_error [haiku]: 529`, then
+  `fallback -> sonnet`, then both steps of the run on Sonnet (the run keeps the fallback).
+- **The breaker:** after the third 529 in a row Haiku's breaker opened
+  (`coursedeck_llm_circuit_open{model="claude-haiku-5-5"} = 1`). The fourth question made
+  no Haiku call: its trace starts with `llm_skipped: haiku skipped (circuit_open)`.
+- **Metrics:** degraded answers `fallback_model` 4, fallbacks to Sonnet 3 (the fourth
+  started on Sonnet), Haiku errors with kind `529` 3, cost labelled Sonnet $0.0528.
+- **Not cached, then recovery:** after the fix the first question went to Haiku again
+  (`cached: false`). The Sonnet answer had not been cached, because it was degraded. The
+  repeat came from the cache.
+- **The price:** the same question cost $0.0170 on Sonnet and $0.0008 on Haiku, about 20
+  times. That is in line with the 17 times of the agent eval (§8), and it is why
+  CourseDeckFallbackModel is a ticket that watches the share of these answers.
+- **Latency:** the first question took 14 s, of which 11.3 s was loading the search
+  models after the restart. The fourth took 3.3 s, with no failed Haiku attempt first.
+- **Not driven live:** CourseDeckFallbackModel itself. It needs at least 10 answers over
+  15 minutes, all on Sonnet. That is about $0.15 and 20 minutes for a rule its promtool
+  case already covers.
+- **Cost of the demo:** $0.0537.
+- **A slip in the script, not in the service.** The script read the counters right after
+  the last answer. That read fell between two Prometheus scrapes (every 15 s), so two
+  counters lagged (degraded 2, fallbacks 2). The numbers above were read at the last scrape
+  before the fix. The script now waits 20 s before reading.
+
+### 12.5 Findings
+
+1. **A model error in the agent's last call after a limit escaped as a 500.**
+   - When a step, cost or time limit is reached, the loop makes one more call without
+     tools for a partial answer. That call was outside the `try`.
+   - Found by reading the loop for this step, not by a test or by traffic.
+   - It now goes through the chain. If no model answers, the run ends with the "Stopped:
+     … the language model is unavailable" text and the tools called so far.
+   - It has a test.
+2. **The step-4 alert would have gone silent for the outage it was proven on.** The step-4
+   drill paged CourseDeckHighErrorRate on 503s. After degradation, the same fault gives
+   200s.
+   - A new outcome (`degraded`) and a new alert keep the outage paging.
+   - The HighErrorRate drill now needs `provider+search`.
+   - The committed step-4 result (`results/observability/drill.md`) documents the
+     behaviour before this step.
+
+### 12.6 Limitations
+
+- **The fallback is the same provider.** A full Anthropic outage goes to search only,
+  not to another model. A second provider (OpenRouter, as in extraction) would need the
+  tool loop in a second API format.
+- **The 529 is injected, not real.** The demo in §12.4 fails Haiku inside the process.
+  That checks everything after the error: the switch, the breaker, the metrics, the cache
+  and the trace. Whether the SDK raises the same error for a real 529 is the SDK's
+  contract, covered by the unit tests with its own `APIStatusError`.
+- **One breaker per process.** The api and the worker each learn the outage on their own
+  (3 failed calls each). A breaker in Redis would share it.
+- **Search-only answers are not summaries.** They are the passages as found, cut to 600
+  characters, with a bilingual note. They answer only when the passage itself does.
+- **A stream that switched models midway has shown the first model's partial text.** The
+  `fallback` event tells the client to discard it, but a client that ignores the event
+  shows both.

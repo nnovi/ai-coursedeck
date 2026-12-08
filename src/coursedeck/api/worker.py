@@ -26,6 +26,7 @@ from dotenv import load_dotenv
 from prometheus_client import start_http_server
 from redis.asyncio import Redis
 
+from coursedeck.agent.fallback import Breaker
 from coursedeck.agent.mcp_client import McpTools
 from coursedeck.api import observability as obs
 from coursedeck.api.service import AgentService, BudgetExceeded
@@ -125,7 +126,10 @@ async def main() -> None:
             for group in sorted(settings.groups):
                 mcp[group] = await asyncio.to_thread(stack.enter_context,
                                                      McpTools.stdio(group=group))
-        svc = AgentService(settings, Store(redis), llm, mcp)
+        breaker = Breaker.for_settings(settings, on_change=obs.breaker_changed)
+        for m in (settings.model, *settings.fallback_models):
+            obs.breaker_changed(m, False)
+        svc = AgentService(settings, Store(redis), llm, mcp, breaker)
         log.info("worker %s ready", settings.worker_id)
         # the worker exports the same gauges as the api, so it must set them too
         gauges = (asyncio.create_task(obs.gauge_loop(svc.store, settings))

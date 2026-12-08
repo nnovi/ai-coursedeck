@@ -30,7 +30,10 @@ python -m coursedeck.api.bench --label NAME --runs 3   # latency/cost benchmark 
 docker run --rm -v "$PWD/observability:/obs" --entrypoint promtool prom/prometheus:v3.5.0 \
   test rules /obs/alerts.test.yml            # alert rule unit tests (CI)
 docker compose exec api python -m coursedeck.api.trace --errors   # failed requests' traces
-python scripts/alert_drill.py   # live alert drill against the stack (~12 min, no model cost)
+python scripts/alert_drill.py provider   # live drill: provider outage -> search-only answers
+                                          # and their alert (~12 min, no model cost);
+                                          # provider+search: the 503 path and HighErrorRate
+python scripts/fallback_demo.py          # live: Haiku fails with 529, Sonnet answers (paid, ~$0.05)
 ```
 
 Before you say a change is done, run `ruff check .` and `python -m pytest -q`. If the change
@@ -117,6 +120,16 @@ touches the RAG pipeline or the agent, also run `python main.py --rag` or
   caller's staff group. Errors, partial answers and answers that proposed an action are
   never cached.
 - **API keys.** Never log or store one; use the `key_id`.
+- **Degrade, do not fail.** A failing dependency gives the next step of the chain in
+  README "When a dependency fails" (fallback model, then search only), never a 500:
+  - a degraded answer says so (`degraded`, and `stop_reason: "degraded"` for search
+    only) and is never cached;
+  - a new dependency gets its row in that table, a test that forces its failure in code,
+    and a metric or alert that shows it;
+  - Redis fails closed (503): no request runs without its rate limit and budget.
+- **The evals measure one model.** The CLI and the eval tasks run without the fallback
+  chain; the primary model's request must stay byte-identical, so the reply cache
+  matches. `LLM_FAULTS` and `FAULTS` are for drills only.
 
 ### Observability
 

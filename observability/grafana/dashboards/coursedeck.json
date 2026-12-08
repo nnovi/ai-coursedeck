@@ -606,7 +606,7 @@
       "id": 15,
       "type": "timeseries",
       "title": "Requests by outcome",
-      "description": "error = 5xx or a stream that ended in an error; rejected = guard, rate limit, budget, action limits.",
+      "description": "error = 5xx or a stream that ended in an error; degraded = served without a model (search only); rejected = guard, rate limit, budget, action limits.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -775,7 +775,7 @@
     {
       "id": 18,
       "type": "row",
-      "title": "Saturation",
+      "title": "Degradation",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -788,6 +788,186 @@
     {
       "id": 19,
       "type": "timeseries",
+      "title": "New answers per minute: normal, fallback model, search only",
+      "description": "fallback_model: the primary model failed and the next one answered (alert CourseDeckFallbackModel). search_only: no model answered, the passages were served (alert CourseDeckModelUnavailable).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 34
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(coursedeck_answers_total{cached=\"false\"}[5m])) * 60",
+          "legendFormat": "all new answers",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (mode) (rate(coursedeck_degraded_answers_total[5m])) * 60",
+          "legendFormat": "{{mode}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 10,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "Model errors and fallbacks per minute",
+      "description": "kind: connection (provider unreachable), timeout, or the status code.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 34
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (model, kind) (rate(coursedeck_llm_errors_total[5m])) * 60",
+          "legendFormat": "error {{model}} {{kind}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (model) (rate(coursedeck_llm_fallbacks_total[5m])) * 60",
+          "legendFormat": "fallback to {{model}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 10,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 21,
+      "type": "stat",
+      "title": "Circuit breaker open",
+      "description": "1: the model failed BREAKER_THRESHOLD times in a row and is skipped; it is tried again every BREAKER_COOLDOWN_S until a call succeeds.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 34
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (model) (coursedeck_llm_circuit_open)",
+          "legendFormat": "{{model}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 22,
+      "type": "row",
+      "title": "Saturation",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 42
+      },
+      "panels": []
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
       "title": "In flight, job queue, jobs running",
       "description": "",
       "datasource": {
@@ -798,7 +978,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 34
+        "y": 43
       },
       "targets": [
         {
@@ -851,7 +1031,7 @@
       }
     },
     {
-      "id": 20,
+      "id": 24,
       "type": "timeseries",
       "title": "Wait for the search lock (p50, p95)",
       "description": "One search runs at a time per process: a growing wait means more concurrent searches than one api process serves.",
@@ -863,7 +1043,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 34
+        "y": 43
       },
       "targets": [
         {
@@ -907,7 +1087,7 @@
       }
     },
     {
-      "id": 21,
+      "id": 25,
       "type": "bargauge",
       "title": "Today's budget used, per key",
       "description": "",
@@ -919,7 +1099,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 34
+        "y": 43
       },
       "targets": [
         {

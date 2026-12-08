@@ -37,6 +37,14 @@ from pathlib import Path
 import anthropic
 from dotenv import load_dotenv
 
+from coursedeck.agent.fallback import (
+    Breaker,
+    ModelsUnavailable,
+    error_kind,
+    injected_error,
+    parse_llm_faults,
+    switchable,
+)
 from coursedeck.agent.mcp_client import McpTools
 from coursedeck.agent.runtime import Approver, Outcome, ToolRuntime
 from coursedeck.agent.tools import CHUNK_ID_RE, tool_definitions
@@ -84,6 +92,7 @@ class RunResult:
     messages: list = field(default_factory=list)  # conversation incl. this turn
     pii: dict = field(default_factory=dict)  # kinds and counts of masked personal data
     guard: list[dict] = field(default_factory=list)  # the guard's events (also in the trace)
+    model: str = ""  # alias of the model that made the last reply (a fallback, if it differs)
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -163,14 +172,22 @@ class Agent:
                  limits: Limits | None = None, effort: str | None = "low",
                  cache: ReplyCache | None = None, client=None, run_tag: str = "",
                  tool_names: list[str] | None = None, extra_tools: dict | None = None,
-                 mcp=None, guard: bool = True):
+                 mcp=None, guard: bool = True, fallbacks: list[str] | None = None,
+                 breaker: Breaker | None = None):
         """`mcp` (an McpTools connection) adds the MCP server's tools; a server tool
         replaces a local tool of the same name (list_course_runs moved to the server).
         `guard`: the guardrails of coursedeck.guard (input checks, PII masking, cleaning of
         tool results, the action policy, output checks); off only in tests of the bare
-        loop."""
+        loop. `fallbacks`: models tried after `model` fails (agent/fallback.py), with
+        `breaker` skipping a model that keeps failing; none in the CLI and the evals."""
         self.guard = guard
         self.spec = MODELS[model]
+        self.chain = [self.spec, *(MODELS[f] for f in fallbacks or ())]
+        if any(s.provider != "anthropic" for s in self.chain):
+            raise ValueError("the agent loop speaks the Anthropic API: fallbacks must be "
+                             "Anthropic models")
+        self.breaker = breaker
+        self.llm_faults = parse_llm_faults()  # LLM_FAULTS: drills only, empty otherwise
         self.system = (PROMPTS / f"{prompt}.md").read_text(encoding="utf-8")
         self.prompt = prompt
         self.runtime = runtime or ToolRuntime(approver=approver)
@@ -204,9 +221,10 @@ class Agent:
             self._loop = asyncio.new_event_loop()
         return self._loop.run_until_complete(coro)
 
-    def _price(self, input_tokens: int, output_tokens: int) -> float:
+    def _price(self, input_tokens: int, output_tokens: int, spec=None) -> float:
         """Upper-bound price (no cache discount) of a call with these token counts."""
-        return self.spec.cost(Usage(input_tokens=input_tokens, output_tokens=output_tokens))
+        return (spec or self.spec).cost(Usage(input_tokens=input_tokens,
+                                              output_tokens=output_tokens))
 
     def _request(self, messages: list, with_tools: bool, context: str | None = None) -> dict:
         system = [{"type": "text", "text": self.system,
@@ -256,6 +274,49 @@ class Agent:
         self.cache.data[key] = reply
         self.cache.dirty = True
         return reply, False
+
+    async def _call_chain(self, req: dict, sink: Sink | None, trace: list[dict], step: int,
+                          start: int = 0) -> tuple[dict, bool, int]:
+        """One model call through the fallback chain, from model `start` on; returns the
+        reply, whether it was replayed, and the index of the model that made it. Raises the
+        error that ended the chain, or ModelsUnavailable if every breaker is open.
+
+        The primary model's request is the same dict as without a chain, so the reply cache
+        (and the committed eval replays) keep matching. When a streamed call fails midway,
+        the client has seen part of its text: the sink then gets `fallback`, and the text
+        of this step starts again from the next model."""
+        failed = False
+        for i in range(start, len(self.chain)):
+            spec = self.chain[i]
+            if self.breaker is not None and not self.breaker.allow(spec.alias):
+                trace.append({"event": "llm_skipped", "step": step, "model": spec.alias,
+                              "reason": "circuit_open"})
+                continue
+            if failed:
+                trace.append({"event": "fallback", "step": step, "model": spec.alias})
+                if sink is not None:
+                    await sink({"event": "fallback", "model": spec.model_id})
+            try:
+                if spec.alias in self.llm_faults:
+                    raise injected_error(spec.alias, self.llm_faults[spec.alias])
+                reply, cached = await self._call(
+                    req if spec is self.spec else {**req, "model": spec.model_id}, sink)
+            except anthropic.APIError as e:  # after the SDK's own retries
+                opened = self.breaker is not None and self.breaker.failure(spec.alias)
+                trace.append({"event": "llm_error", "step": step, "model": spec.alias,
+                              "kind": error_kind(e), "error": f"{type(e).__name__}: {e}",
+                              **({"circuit": "opened"} if opened else {})})
+                if not switchable(e):
+                    raise
+                failed = True
+                last = e
+                continue
+            if self.breaker is not None:
+                self.breaker.success(spec.alias)
+            return reply, cached, i
+        if failed:
+            raise last
+        raise ModelsUnavailable("every model's circuit breaker is open")
 
     async def acomplete(self, system: str, user: str,
                         max_tokens: int = 600) -> tuple[str, float]:
@@ -316,6 +377,7 @@ class Agent:
         known = set(known_ids or ())
         started = time.perf_counter()
         stop, final_text = "error", ""
+        active = 0  # index in the chain of the model answering; a fallback stays for the run
 
         prompt_est = len(self.system + (context or "") + json.dumps(self.tools) +
                          json.dumps(messages, ensure_ascii=False)) // 3
@@ -323,7 +385,8 @@ class Agent:
             # Projected cost of the next call: the conversation so far plus the new tool
             # results (~3 characters per token), and up to OUTPUT_EST output tokens. The check
             # runs before the call, so one large call cannot overshoot the budget.
-            next_cost = self._price(prompt_est, OUTPUT_EST)
+            spec = self.chain[active]
+            next_cost = self._price(prompt_est, OUTPUT_EST, spec)
             limit = None
             if steps >= self.limits.max_steps:
                 limit = "max_steps"
@@ -340,8 +403,9 @@ class Agent:
                 # limit its output is capped to what the budget has left.
                 max_out = self.limits.max_tokens
                 if limit == "budget":
-                    left = self.limits.max_cost_usd - cost - self._price(prompt_est, 0)
-                    max_out = min(1500, int(left / self.spec.output_price * 1e6))
+                    left = self.limits.max_cost_usd - cost - self._price(prompt_est, 0, spec)
+                    max_out = min(1500, int(left / spec.output_price * 1e6))
+                reply = None
                 if max_out >= 200:
                     messages.append({"role": "system", "content": (
                         f"Limit reached ({limit}). Answer now with what you found so far, "
@@ -351,12 +415,19 @@ class Agent:
                     req["max_tokens"] = max_out
                     if sink is not None:
                         await sink({"event": "limit", "limit": limit})
-                    reply, cached = await self._call(req, sink)
+                    try:  # a model error here used to escape the loop as a 500
+                        reply, cached, active = await self._call_chain(
+                            req, sink, trace, steps + 1, active)
+                    except (anthropic.APIError, ModelsUnavailable):
+                        messages.pop()  # the next turn of a chat must not carry it
+                if reply is not None:
+                    spec = self.chain[active]
                     u = Usage(**reply["usage"])
-                    usage, cost = usage + u, cost + self.spec.cost(u)
+                    usage, cost = usage + u, cost + spec.cost(u)
                     trace.append({"event": "llm", "step": steps + 1, "final": True,
                                   "stop_reason": reply["stop_reason"], "cached": cached,
-                                  **reply["usage"], **_timing(reply, cached)})
+                                  **reply["usage"], **_timing(reply, cached),
+                                  **({"model": spec.alias} if active else {})})
                     messages.append({"role": "assistant", "content": reply["content"]})
                     final_text = "".join(b.get("text", "") for b in reply["content"]
                                          if b["type"] == "text")
@@ -364,26 +435,28 @@ class Agent:
                     done = "; ".join(
                         f"{c['tool']}({json.dumps(c['args'], ensure_ascii=False)[:80]})"
                         for c in tool_calls)
-                    final_text = ("Stopped: the cost budget for this request is used up, so "
-                                  "the answer is incomplete. Tool calls made: "
-                                  f"{done or 'none'}.")
+                    why = ("the cost budget for this request is used up" if max_out < 200 else
+                           f"{limit} reached, and the language model is unavailable")
+                    final_text = (f"Stopped: {why}, so the answer is incomplete. Tool calls "
+                                  f"made: {done or 'none'}.")
                 break
 
             steps += 1
             try:
-                reply, cached = await self._call(self._request(messages, with_tools=True,
-                                                               context=context), sink)
-            except anthropic.APIError as e:  # API down after the SDK's own retries
-                trace.append({"event": "llm_error", "step": steps,
-                              "error": f"{type(e).__name__}: {e}"})
+                reply, cached, active = await self._call_chain(
+                    self._request(messages, with_tools=True, context=context), sink, trace,
+                    steps, active)
+            except (anthropic.APIError, ModelsUnavailable):  # in the trace already
                 stop, final_text = "error", "The language model is unavailable right now."
                 break
+            spec = self.chain[active]
             u = Usage(**reply["usage"])
-            usage, cost = usage + u, cost + self.spec.cost(u)
+            usage, cost = usage + u, cost + spec.cost(u)
             prompt_est = u.prompt_tokens + u.output_tokens
             trace.append({"event": "llm", "step": steps, "stop_reason": reply["stop_reason"],
-                          "cached": cached, "cost_usd": round(self.spec.cost(u), 6),
-                          **reply["usage"], **_timing(reply, cached)})
+                          "cached": cached, "cost_usd": round(spec.cost(u), 6),
+                          **reply["usage"], **_timing(reply, cached),
+                          **({"model": spec.alias} if active else {})})
             content = reply["content"]
             messages.append({"role": "assistant", "content": content})
             calls = [b for b in content if b["type"] == "tool_use"]
@@ -447,7 +520,8 @@ class Agent:
         return RunResult(question, final_text.strip(), stop, steps, usage, round(cost, 6),
                          tool_calls, cited,
                          [c for c in cited if c not in returned_ids | known],
-                         sorted(returned_ids), trace, messages, red.found, guard_events)
+                         sorted(returned_ids), trace, messages, red.found, guard_events,
+                         self.chain[active].alias)
 
     @staticmethod
     def _clean(tool: str, out: Outcome, red: Redactor, note) -> tuple[Outcome, bool]:

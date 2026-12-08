@@ -34,11 +34,21 @@ def describe(e: dict) -> str:
     if kind == "llm":
         took = f", {e['latency_s']:.2f} s" if "latency_s" in e else ""
         ttft = f" (first token {e['ttft_s']:.2f} s)" if "ttft_s" in e else ""
-        return (f"step {e['step']}: {e['stop_reason']}, in {e.get('input_tokens', 0)} "
+        model = f" [{e['model']}]" if "model" in e else ""  # only a fallback model is named
+        return (f"step {e['step']}{model}: {e['stop_reason']}, in {e.get('input_tokens', 0)} "
                 f"+ cache {e.get('cache_read_tokens', 0)} / out {e.get('output_tokens', 0)} "
                 f"tokens, ${e.get('cost_usd', 0):.6f}{took}{ttft}")
     if kind == "llm_error":
-        return f"step {e['step']}: {e['error']}"
+        model = f" [{e['model']}]" if "model" in e else ""
+        opened = ", circuit opened" if e.get("circuit") else ""
+        return f"step {e['step']}{model}: {e['error']}{opened}"
+    if kind == "llm_skipped":
+        return f"step {e['step']}: {e['model']} skipped ({e['reason']})"
+    if kind == "fallback":
+        return f"step {e['step']}: -> {e['model']}"
+    if kind == "degraded":
+        n = f", {e['passages']} passage(s)" if "passages" in e else ""
+        return f"{e['mode']}{n}" + (f": {e['reason']}" if e.get("reason") else "")
     if kind == "tool_call":
         status = "ERROR" if e["is_error"] else "ok"
         return f"{e['tool']}({_args(e['args'])}) -> {status}, {e.get('duration_s', 0):.2f} s"
@@ -72,6 +82,9 @@ def render(t: dict) -> str:
         lines.append(f"  answer: stop {a['stop_reason']}, {a['steps']} step(s), "
                      f"${a['cost_usd']:.6f}, cached {a['cached']}, "
                      f"citations {len(a['citations'])}, pii {a.get('pii_masked') or '-'}")
+        if a.get("degraded"):
+            lines.append("  degraded: " + ", ".join(f"{k} {v}"
+                                                    for k, v in a["degraded"].items()))
         timings = a.get("timings") or {}
         if timings:
             lines.append("  time: " + ", ".join(

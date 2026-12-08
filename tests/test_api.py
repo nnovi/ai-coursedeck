@@ -5,6 +5,7 @@ import asyncio
 import json
 import logging
 import time
+from dataclasses import replace
 from types import SimpleNamespace
 
 import anthropic
@@ -57,14 +58,16 @@ class FakeLLM:
 
     def __init__(self):
         self.script, self.requests, self.delay, self.error = [], [], 0.0, None
+        self.errors: dict[str, Exception] = {}  # by model id: one model down, not another
         self.messages = self
 
     async def create(self, **req):
         self.requests.append(req)
         if self.delay:
             await asyncio.sleep(self.delay)  # a slow model that does not block the loop
-        if self.error is not None:
-            raise self.error
+        error = self.errors.get(req["model"], self.error)
+        if error is not None:
+            raise error
         return self.script.pop(0) if self.script else reply(text("A plain answer."))
 
     def stream(self, **req):
@@ -89,10 +92,31 @@ def env(tmp_path, monkeypatch):
     yield from make_env(tmp_path, monkeypatch)
 
 
+HIT = {"chunk_id": "12.010-syllabus#001", "doc_id": "12.010-syllabus", "course_id": "12.010",
+       "course_run": "fall-2011", "title": "12.010 Syllabus", "section": "Grading",
+       "url": "https://ocw.mit.edu/courses/12-010/syllabus/",
+       "text": "Grading: problem sets 25%, the project 25%, two quizzes 25% each."}
+
+
+def fake_search(args) -> dict:
+    """The search without models or an index (search-only answers in tests)."""
+    return {"results": [HIT]}
+
+
+def search_down(monkeypatch) -> None:
+    def down(args):
+        raise tools_mod.ToolError("the search index is unavailable")
+
+    spec = tools_mod.TOOLS["search_corpus"]
+    monkeypatch.setitem(tools_mod.TOOLS, "search_corpus", replace(spec, handler=down))
+
+
 def make_env(tmp_path, monkeypatch):
-    """The app with two keys, fakeredis and the scripted model (also used by
-    test_observability)."""
+    """The app with two keys, fakeredis, the scripted model and a fake search (also used
+    by test_observability)."""
     monkeypatch.setattr(tools_mod, "OUTBOX", tmp_path / "outbox")
+    spec = tools_mod.TOOLS["search_corpus"]
+    monkeypatch.setitem(tools_mod.TOOLS, "search_corpus", replace(spec, handler=fake_search))
     settings = Settings(api_keys=parse_keys(f"alice:eecs:{KEY_A},bob:eaps:{KEY_B}"),
                         use_mcp=False, tool_names=["search_corpus", "create_deck_draft"],
                         action_keys=frozenset({"alice", "bob"}))
@@ -193,9 +217,11 @@ def test_cache_key_covers_everything_the_answer_depends_on(env, monkeypatch):
     assert svc.cache_key("How is 12.010 graded?", key) != base
 
 
-def test_model_errors_are_503_and_not_cached(env):
+def test_model_and_search_down_is_503_and_not_cached(env, monkeypatch):
+    """The last step of the degradation (test_degradation has the others)."""
     c = env.client
     env.llm.error = anthropic.APIConnectionError(request=httpx.Request("POST", "https://x"))
+    search_down(monkeypatch)
     r = c.post("/v1/ask", headers=A, json={"question": "How is 12.010 graded?"})
     assert r.status_code == 503 and r.headers["Retry-After"]
     assert env.client.portal.call(env.redis.keys, "answer:*") == []

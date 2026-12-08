@@ -40,6 +40,7 @@ from redis.exceptions import ConnectionError as RedisConnectionError
 from redis.exceptions import TimeoutError as RedisTimeoutError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from coursedeck.agent.fallback import Breaker
 from coursedeck.agent.mcp_client import McpTools
 from coursedeck.agent.runtime import ToolRuntime
 from coursedeck.api import observability as obs
@@ -80,11 +81,16 @@ def get_mcp(request: Request) -> dict:
     return request.app.state.mcp
 
 
+def get_breaker(request: Request) -> Breaker | None:
+    return getattr(request.app.state, "breaker", None)
+
+
 def get_service(settings: Annotated[Settings, Depends(get_settings)],
                 store: Annotated[Store, Depends(get_store)],
                 llm: Annotated[object, Depends(get_llm)],
-                mcp: Annotated[dict, Depends(get_mcp)]) -> AgentService:
-    return AgentService(settings, store, llm, mcp)
+                mcp: Annotated[dict, Depends(get_mcp)],
+                breaker: Annotated[Breaker | None, Depends(get_breaker)]) -> AgentService:
+    return AgentService(settings, store, llm, mcp, breaker)
 
 
 def record(request: Request) -> obs.RequestRecord:
@@ -138,6 +144,7 @@ def log_answer(key: ApiKey, ans) -> None:
     log.info("answer %s", json.dumps({
         "key": key.key_id, "question": ans.question,
         "stop_reason": ans.stop_reason, "cached": ans.cached, "steps": ans.steps,
+        "model": ans.model, "degraded": (ans.degraded or {}).get("mode"),
         "cost_usd": ans.cost_usd, "pii_masked": ans.pii_masked,
         "guard": [g.get("check") for g in ans.guard],
         "total_s": (ans.timings or {}).get("total_s")}, ensure_ascii=False))
@@ -177,6 +184,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.settings = s
         app.state.redis = Redis.from_url(s.redis_url, decode_responses=True)
         app.state.llm = anthropic.AsyncAnthropic(timeout=60.0, max_retries=2)
+        # one breaker for the process: every request learns from the failures of the others
+        app.state.breaker = Breaker.for_settings(s, on_change=obs.breaker_changed)
+        for m in (s.model, *s.fallback_models):
+            obs.breaker_changed(m, False)  # the series exists (0) before anything fails
         app.state.mcp = {}
         if s.metrics_port:
             start_http_server(s.metrics_port)  # a daemon thread; internal port only
@@ -264,9 +275,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         rec.answer = ans
         obs.observe_answer(ans, "api")
         log_answer(key, ans)
-        if ans.stop_reason == "error":
+        if ans.stop_reason == "error":  # no model answered and the search failed too
             rec.error = "llm_unavailable"
-            raise HTTPException(503, "the language model is unavailable; try again later",
+            raise HTTPException(503, "the language model is unavailable, and so is the search "
+                                     "that would stand in for it; try again later",
                                 {"Retry-After": "30"})
         return AskResponse(trace_id=trace, **ans.public())
 
@@ -274,7 +286,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
               responses={200: {"content": {"text/event-stream": {}}}})
     async def ask_stream(body: AskRequest, request: Request, key: Key, svc: Service):
         """Server-sent events: `text` (a delta of the model's text), `tool_call`,
-        `tool_result`, `limit`, then `done` (the AskResponse) or `error`."""
+        `tool_result`, `limit`, then `done` (the AskResponse) or `error`. Degradation adds
+        `fallback` (the next model takes over; the text of the current step starts again)
+        and `degraded` (no model: the passages follow as one `text`)."""
         trace, rec = request.state.trace_id, record(request)
         check_input(body.question, rec, key)
         hit = await svc.cached(body.question, key)

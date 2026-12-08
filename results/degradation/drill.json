@@ -1,0 +1,356 @@
+{
+ "scenario": "provider",
+ "fault": {
+  "ANTHROPIC_BASE_URL": "http://127.0.0.1:9"
+ },
+ "alert": "CourseDeckModelUnavailable",
+ "timeline": {
+  "fault_injected": "2026-12-07T22:25:20+00:00",
+  "first_affected_request": "2026-12-07T22:25:50+00:00",
+  "alert_pending": "2026-12-07T22:28:18+00:00",
+  "alert_firing": "2026-12-07T22:30:22+00:00",
+  "notification_firing": "2026-12-07T22:30:32+00:00",
+  "fixed": "2026-12-07T22:30:42+00:00",
+  "notification_resolved": "2026-12-07T22:35:09+00:00"
+ },
+ "requests": [
+  {
+   "at": "2026-12-07T22:25:50+00:00",
+   "status": 200,
+   "seconds": 30.46,
+   "trace_id": "23bbcd6583764256a4571bd83f31b7ed",
+   "stop_reason": "degraded",
+   "degraded": {
+    "mode": "search_only",
+    "reason": "haiku: connection",
+    "model": null
+   },
+   "body": null
+  },
+  {
+   "at": "2026-12-07T22:26:11+00:00",
+   "status": 200,
+   "seconds": 8.92,
+   "trace_id": "a1e584c92a894e7b86b501e2c5dfe6a1",
+   "stop_reason": "degraded",
+   "degraded": {
+    "mode": "search_only",
+    "reason": "haiku: connection",
+    "model": null
+   },
+   "body": null
+  },
+  {
+   "at": "2026-12-07T22:26:33+00:00",
+   "status": 200,
+   "seconds": 9.09,
+   "trace_id": "cdb83afdb24a446fb6f9883ce69856de",
+   "stop_reason": "degraded",
+   "degraded": {
+    "mode": "search_only",
+    "reason": "haiku: connection",
+    "model": null
+   },
+   "body": null
+  },
+  {
+   "at": "2026-12-07T22:26:53+00:00",
+   "status": 200,
+   "seconds": 8.74,
+   "trace_id": "dc64abb1d9a145beb56b457c636210fa",
+   "stop_reason": "degraded",
+   "degraded": {
+    "mode": "search_only",
+    "reason": "sonnet: connection; haiku: circuit_open",
+    "model": null
+   },
+   "body": null
+  },
+  {
+   "at": "2026-12-07T22:27:14+00:00",
+   "status": 200,
+   "seconds": 8.87,
+   "trace_id": "a1b8e47af8ab40f3a5dde544a57fd222",
+   "stop_reason": "degraded",
+   "degraded": {
+    "mode": "search_only",
+    "reason": "sonnet: connection; haiku: circuit_open",
+    "model": null
+   },
+   "body": null
+  },
+  {
+   "at": "2026-12-07T22:27:35+00:00",
+   "status": 200,
+   "seconds": 9.03,
+   "trace_id": "78d333a7605d4b528d674e83aab01012",
+   "stop_reason": "degraded",
+   "degraded": {
+    "mode": "search_only",
+    "reason": "haiku: connection",
+    "model": null
+   },
+   "body": null
+  },
+  {
+   "at": "2026-12-07T22:27:57+00:00",
+   "status": 200,
+   "seconds": 8.95,
+   "trace_id": "64b89ee793f74fc4a6563501dfda5efd",
+   "stop_reason": "degraded",
+   "degraded": {
+    "mode": "search_only",
+    "reason": "sonnet: connection; haiku: circuit_open",
+    "model": null
+   },
+   "body": null
+  },
+  {
+   "at": "2026-12-07T22:28:16+00:00",
+   "status": 200,
+   "seconds": 7.52,
+   "trace_id": "5d1cac89add64e0cb950309b2a3406de",
+   "stop_reason": "degraded",
+   "degraded": {
+    "mode": "search_only",
+    "reason": "haiku: circuit_open; sonnet: circuit_open",
+    "model": null
+   },
+   "body": null
+  },
+  {
+   "at": "2026-12-07T22:28:37+00:00",
+   "status": 200,
+   "seconds": 9.02,
+   "trace_id": "7e532024c960490983c9dc7e6b9fcb67",
+   "stop_reason": "degraded",
+   "degraded": {
+    "mode": "search_only",
+    "reason": "haiku: connection",
+    "model": null
+   },
+   "body": null
+  },
+  {
+   "at": "2026-12-07T22:28:58+00:00",
+   "status": 200,
+   "seconds": 8.92,
+   "trace_id": "930c895cf73545a7912cadfbd707771a",
+   "stop_reason": "degraded",
+   "degraded": {
+    "mode": "search_only",
+    "reason": "sonnet: connection; haiku: circuit_open",
+    "model": null
+   },
+   "body": null
+  },
+  {
+   "at": "2026-12-07T22:29:18+00:00",
+   "status": 200,
+   "seconds": 7.81,
+   "trace_id": "374895ebb1e240ed8ae350d93ee1d380",
+   "stop_reason": "degraded",
+   "degraded": {
+    "mode": "search_only",
+    "reason": "haiku: circuit_open; sonnet: circuit_open",
+    "model": null
+   },
+   "body": null
+  },
+  {
+   "at": "2026-12-07T22:29:39+00:00",
+   "status": 200,
+   "seconds": 9.21,
+   "trace_id": "ed3e81ce75b444e08f9b4fb8678043fd",
+   "stop_reason": "degraded",
+   "degraded": {
+    "mode": "search_only",
+    "reason": "haiku: connection",
+    "model": null
+   },
+   "body": null
+  },
+  {
+   "at": "2026-12-07T22:30:00+00:00",
+   "status": 200,
+   "seconds": 8.89,
+   "trace_id": "5584f1cca27c428a80e0044aded57d31",
+   "stop_reason": "degraded",
+   "degraded": {
+    "mode": "search_only",
+    "reason": "sonnet: connection; haiku: circuit_open",
+    "model": null
+   },
+   "body": null
+  },
+  {
+   "at": "2026-12-07T22:30:20+00:00",
+   "status": 200,
+   "seconds": 7.48,
+   "trace_id": "49d9813904154359a1ae8faf69a75f25",
+   "stop_reason": "degraded",
+   "degraded": {
+    "mode": "search_only",
+    "reason": "haiku: circuit_open; sonnet: circuit_open",
+    "model": null
+   },
+   "body": null
+  }
+ ],
+ "first_answer": {
+  "trace_id": "23bbcd6583764256a4571bd83f31b7ed",
+  "question": "Drill 222514-1: how is course 12.010 graded?",
+  "answer": "The language model is unavailable right now, so this is not a written answer: these are the passages of the course materials that best match your question. Ask again later for a full answer. / Мовна модель зараз недоступна, тому це не відповідь, а найближчі до запитання уривки матеріалів курсів. Спитайте пізніше, щоб отримати повну відповідь.\n\n1. mit12_010_f24_lec01.pptx — About 12.010 - II [pptx-ocw-mit12_010_f24_lec01#001]\n## About 12.010 - II - Homeworks - Each has 2-3 parts, involve writing some code, based on some example covered in class and available online. - Graded on written answer and working code. - Projects - Topic can be related to any science/math problem of interest. - Can be based in major, another domain research course etc… - Usually involve writing new code from scratch, including find and understanding algorithm, developing some core compute piece, developing some input and output piece. - Graded on presentation, working and documented code. - Group projects, with work divided across several …\nhttps://ocw.mit.edu/courses/12-010-computational-methods-of-scientific-programming-fall-2024/resources/mit12_010_f24_lec01_pptx/\n\n2. mit12_010_f24_lec01.pptx — 12.010 Computational Methods of Scientific Programming 2023 [pptx-ocw-mit12_010_f24_lec01#000]\n## 12.010 Computational Methods of Scientific Programming 2023 - Tom Herring, tah@mit.edu - Chris Hill, cnh@mit.edu - Lec 01: Getting started and setup ## About 12.010 - I - Introduces programming from perspective of physical science use. Programming examples are taken from simple physics and mathematics problems. - Classes introduces programming languages a researcher in a lab might encounter – Python, Julia, R, Matlab/Octave, C, C++, Fortran. - Two main parts to class - Homeworks – 3 (due Fridays, at least 3+ weeks apart). - Project and presentation - individual or group (due end of class). …\nhttps://ocw.mit.edu/courses/12-010-computational-methods-of-scientific-programming-fall-2024/resources/mit12_010_f24_lec01_pptx/\n\n3. mit12_010_f24_lec02.pptx — 12.010 Computational Methods of Scientific Programming [pptx-ocw-mit12_010_f24_lec02#000]\n## 12.010 Computational Methods of Scientific Programming - Tom Herring, tah@mit.edu - Chris Hill, cnh@mit.edu - Lecture 2: Hardware, Boolean algebra, Loops ## Topics - Review of computer hardware and impact on programming - What happens with “Hello World” - Starting basic concepts: Operators - = assignment or binding (this is a critical concept in Python and varies between languages) - Suites: single blocks of code with header line; Branching and looping - Boolean Algebra: - Logical tests - And/or/xor: Truth tables - Loops: - For loops - While loops - Today’s class will get us to looking at …\nhttps://ocw.mit.edu/courses/12-010-computational-methods-of-scientific-programming-fall-2024/resources/mit12_010_f24_lec02_pptx/",
+  "stop_reason": "degraded",
+  "citations": [
+   "pptx-ocw-mit12_010_f24_lec01#001",
+   "pptx-ocw-mit12_010_f24_lec01#000",
+   "pptx-ocw-mit12_010_f24_lec02#000"
+  ],
+  "steps": 1,
+  "cost_usd": 0.0,
+  "cached": false,
+  "model": "claude-haiku-5-5",
+  "prompt": "v3",
+  "pending_actions": [],
+  "usage": {
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "cache_read_tokens": 0,
+   "cache_write_tokens": 0
+  },
+  "pii_masked": {},
+  "guard": [],
+  "unverified_citations": [],
+  "timings": {
+   "total_s": 30.4211,
+   "ttft_s": null,
+   "llm_s": 0.0,
+   "tools_s": 29.0791,
+   "search_s": 29.0791,
+   "lock_wait_s": 0.0,
+   "init_s": 11.0768,
+   "embed_s": 7.8284,
+   "vector_s": 0.0044,
+   "bm25_s": 0.0018,
+   "rerank_s": 10.1624,
+   "load_s": 5.1209,
+   "llm_calls": 0,
+   "tool_calls": 1
+  },
+  "degraded": {
+   "mode": "search_only",
+   "reason": "haiku: connection",
+   "model": null
+  }
+ },
+ "alert_at_firing": {
+  "labels": {
+   "alertname": "CourseDeckModelUnavailable",
+   "severity": "page"
+  },
+  "annotations": {
+   "action": "Open one degraded request: docker compose exec api python -m coursedeck.api.trace --recent 5, then trace <id>; its llm_error says why. connection: the provider's status page and ANTHROPIC_BASE_URL; 401/403: ANTHROPIC_API_KEY; 529/5xx/timeout on every model: a provider incident. Answers return by themselves: an open breaker retries the model every BREAKER_COOLDOWN_S.",
+   "description": "Users get the best passages with citations and a note that the model is unavailable, not a written answer; questions answered before still come from the cache. Last 5 minutes: model errors 9, of them connection errors (provider unreachable) 9, auth errors (401/403) 0; models with an open circuit breaker 2.",
+   "runbook_url": "https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckmodelunavailable",
+   "summary": "100% of new CourseDeck answers have no model: search results only"
+  },
+  "state": "firing",
+  "activeAt": "2026-12-07T22:27:52.477556124Z",
+  "value": "1e+00"
+ },
+ "metrics_at_firing": {
+  "search_only_ratio_5m": "1",
+  "error_ratio_5m": null,
+  "llm_errors_5m_by_kind": {
+   "connection": "9.431628513837138"
+  },
+  "circuit_open": {
+   "claude-haiku-5-5": "1",
+   "claude-sonnet-5-5": "1"
+  }
+ },
+ "notification_firing": {
+  "receiver": "oncall",
+  "status": "firing",
+  "alerts": [
+   {
+    "status": "firing",
+    "labels": {
+     "alertname": "CourseDeckModelUnavailable",
+     "severity": "page"
+    },
+    "annotations": {
+     "action": "Open one degraded request: docker compose exec api python -m coursedeck.api.trace --recent 5, then trace <id>; its llm_error says why. connection: the provider's status page and ANTHROPIC_BASE_URL; 401/403: ANTHROPIC_API_KEY; 529/5xx/timeout on every model: a provider incident. Answers return by themselves: an open breaker retries the model every BREAKER_COOLDOWN_S.",
+     "description": "Users get the best passages with citations and a note that the model is unavailable, not a written answer; questions answered before still come from the cache. Last 5 minutes: model errors 8, of them connection errors (provider unreachable) 8, auth errors (401/403) 0; models with an open circuit breaker 2.",
+     "runbook_url": "https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckmodelunavailable",
+     "summary": "100% of new CourseDeck answers have no model: search results only"
+    },
+    "startsAt": "2026-12-07T22:29:52.477Z",
+    "endsAt": "0001-01-01T00:00:00Z",
+    "generatorURL": "http://544841f3bfea:9090/graph?g0.expr=%28sum%28rate%28coursedeck_degraded_answers_total%7Bmode%3D%22search_only%22%7D%5B5m%5D%29%29+%2F+sum%28rate%28coursedeck_answers_total%7Bcached%3D%22false%22%7D%5B5m%5D%29%29%29+%3E+0.05+and+sum%28increase%28coursedeck_answers_total%7Bcached%3D%22false%22%7D%5B5m%5D%29%29+%3E%3D+5&g0.tab=1",
+    "fingerprint": "19e4605fe028bccb"
+   }
+  ],
+  "groupLabels": {
+   "alertname": "CourseDeckModelUnavailable"
+  },
+  "commonLabels": {
+   "alertname": "CourseDeckModelUnavailable",
+   "severity": "page"
+  },
+  "commonAnnotations": {
+   "action": "Open one degraded request: docker compose exec api python -m coursedeck.api.trace --recent 5, then trace <id>; its llm_error says why. connection: the provider's status page and ANTHROPIC_BASE_URL; 401/403: ANTHROPIC_API_KEY; 529/5xx/timeout on every model: a provider incident. Answers return by themselves: an open breaker retries the model every BREAKER_COOLDOWN_S.",
+   "description": "Users get the best passages with citations and a note that the model is unavailable, not a written answer; questions answered before still come from the cache. Last 5 minutes: model errors 8, of them connection errors (provider unreachable) 8, auth errors (401/403) 0; models with an open circuit breaker 2.",
+   "runbook_url": "https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckmodelunavailable",
+   "summary": "100% of new CourseDeck answers have no model: search results only"
+  },
+  "externalURL": "http://5f0429d54f37:9093",
+  "version": "4",
+  "groupKey": "{}:{alertname=\"CourseDeckModelUnavailable\"}",
+  "truncatedAlerts": 0
+ },
+ "notification_resolved": {
+  "receiver": "oncall",
+  "status": "resolved",
+  "alerts": [
+   {
+    "status": "resolved",
+    "labels": {
+     "alertname": "CourseDeckModelUnavailable",
+     "severity": "page"
+    },
+    "annotations": {
+     "action": "Open one degraded request: docker compose exec api python -m coursedeck.api.trace --recent 5, then trace <id>; its llm_error says why. connection: the provider's status page and ANTHROPIC_BASE_URL; 401/403: ANTHROPIC_API_KEY; 529/5xx/timeout on every model: a provider incident. Answers return by themselves: an open breaker retries the model every BREAKER_COOLDOWN_S.",
+     "description": "Users get the best passages with citations and a note that the model is unavailable, not a written answer; questions answered before still come from the cache. Last 5 minutes: model errors 3, of them connection errors (provider unreachable) 3, auth errors (401/403) 0; models with an open circuit breaker 0.",
+     "runbook_url": "https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckmodelunavailable",
+     "summary": "100% of new CourseDeck answers have no model: search results only"
+    },
+    "startsAt": "2026-12-07T22:29:52.477Z",
+    "endsAt": "2026-12-07T22:34:07.477Z",
+    "generatorURL": "http://544841f3bfea:9090/graph?g0.expr=%28sum%28rate%28coursedeck_degraded_answers_total%7Bmode%3D%22search_only%22%7D%5B5m%5D%29%29+%2F+sum%28rate%28coursedeck_answers_total%7Bcached%3D%22false%22%7D%5B5m%5D%29%29%29+%3E+0.05+and+sum%28increase%28coursedeck_answers_total%7Bcached%3D%22false%22%7D%5B5m%5D%29%29+%3E%3D+5&g0.tab=1",
+    "fingerprint": "19e4605fe028bccb"
+   }
+  ],
+  "groupLabels": {
+   "alertname": "CourseDeckModelUnavailable"
+  },
+  "commonLabels": {
+   "alertname": "CourseDeckModelUnavailable",
+   "severity": "page"
+  },
+  "commonAnnotations": {
+   "action": "Open one degraded request: docker compose exec api python -m coursedeck.api.trace --recent 5, then trace <id>; its llm_error says why. connection: the provider's status page and ANTHROPIC_BASE_URL; 401/403: ANTHROPIC_API_KEY; 529/5xx/timeout on every model: a provider incident. Answers return by themselves: an open breaker retries the model every BREAKER_COOLDOWN_S.",
+   "description": "Users get the best passages with citations and a note that the model is unavailable, not a written answer; questions answered before still come from the cache. Last 5 minutes: model errors 3, of them connection errors (provider unreachable) 3, auth errors (401/403) 0; models with an open circuit breaker 0.",
+   "runbook_url": "https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckmodelunavailable",
+   "summary": "100% of new CourseDeck answers have no model: search results only"
+  },
+  "externalURL": "http://5f0429d54f37:9093",
+  "version": "4",
+  "groupKey": "{}:{alertname=\"CourseDeckModelUnavailable\"}",
+  "truncatedAlerts": 0
+ },
+ "trace_list": "2026-12-07T22:30:12+00:00  49d9813904154359a1ae8faf69a75f25  200 degraded        7.45 s  /v1/ask                          degraded\n2026-12-07T22:29:51+00:00  5584f1cca27c428a80e0044aded57d31  200 degraded        8.85 s  /v1/ask                          degraded\n2026-12-07T22:29:30+00:00  ed3e81ce75b444e08f9b4fb8678043fd  200 degraded        9.17 s  /v1/ask                          degraded\n2026-12-07T22:29:10+00:00  374895ebb1e240ed8ae350d93ee1d380  200 degraded        7.77 s  /v1/ask                          degraded\n2026-12-07T22:28:49+00:00  930c895cf73545a7912cadfbd707771a  200 degraded        8.88 s  /v1/ask                          degraded\n",
+ "trace": "trace 49d9813904154359a1ae8faf69a75f25  POST /v1/ask  200 degraded  7.45 s  2026-12-07T22:30:12+00:00  key teacher (d416c86bc248)\n  question (masked): Drill 222514-14: how is course 12.010 graded?\n  answer: stop degraded, 1 step(s), $0.000000, cached False, citations 3, pii -\n  degraded: mode search_only, reason haiku: circuit_open; sonnet: circuit_open\n  time: total_s 7.4437, tools_s 7.4402, search_s 7.4402\n   1. start             model claude-haiku-5-5, prompt v3\n   2. llm_skipped       step 1: haiku skipped (circuit_open)\n   3. llm_skipped       step 1: sonnet skipped (circuit_open)\n   4. stop              error after 1 step(s), $0.000000, 0.0 s\n   5. tool_call         search_corpus({\"query\": \"Drill 222514-14: how is course 12.010 graded?\", \"k\": 3}) -> ok, 7.44 s\n   6. tool_ok           search_corpus: attempt 1; embed 0.179, vector 0.022, bm25 0.002, rerank 7.236\n   7. degraded          search_only, 3 passage(s)\n",
+ "trace_via_api_status": 200
+}

@@ -77,7 +77,8 @@ src/coursedeck/
                       deduplication, chunking, ingestion CLI; index and hybrid search;
                       answers with citations (answer.py)
   agent/              agent loop with limits, tool runtime (validation, retries, faults,
-                      confirmation), tools, MCP client, memory, chat CLI, task-set evals
+                      confirmation), tools, MCP client, memory, chat CLI, task-set evals,
+                      model fallback chain and circuit breaker (fallback.py)
   catalog_server.py   read-only MCP server coursedeck-catalog
   api/                FastAPI app, Redis store (cache, limits, budgets, jobs, traces), agent
                       service, background-job worker, latency and cost benchmark (bench.py),
@@ -98,6 +99,7 @@ results/rag/          chunking comparison, retrieval quality (recall@k, MRR), an
 results/bench/        API latency and cost benchmark per configuration (REPORT §9)
 results/guard/        guardrail eval results (REPORT §10)
 results/observability/  the alert drill: a simulated outage, the alert, its resolution (§11)
+results/degradation/  the provider-outage drill: search-only answers and their alert (§12)
 data/pdfs/            core documents (tier 50, committed)
 data/golden/          hand-labelled golden set (+ annotation guide)
 results/runs/         model outputs per experiment (config, per-document JSON, summary)
@@ -711,7 +713,7 @@ Without Docker, with a local Redis: `uvicorn coursedeck.api.app:app` and
 | endpoint | what it does |
 |---|---|
 | `POST /v1/ask` | `{"question": ...}` → answer, citations, stop reason, cost, pending actions |
-| `POST /v1/ask/stream` | the same as SSE: `text` deltas, `tool_call`, `tool_result`, `limit`, then `done` (the full answer) or `error` |
+| `POST /v1/ask/stream` | the same as SSE: `text` deltas, `tool_call`, `tool_result`, `limit`, `fallback`, `degraded`, then `done` (the full answer) or `error` |
 | `POST /v1/actions/{id}/confirm` | runs an action the agent proposed (a deck draft): once, and only with the key that asked |
 | `POST /v1/jobs` | `{"questions": [...]}` (1–20) → `202` with `job_id` and `Location` |
 | `GET /v1/jobs/{id}` | status `queued` / `running` / `done` / `failed`, progress, results (each with its `trace_id`) |
@@ -729,6 +731,133 @@ curl -N localhost:8000/v1/ask/stream -H "X-API-Key: $KEY" -H "Content-Type: appl
      -d '{"question": "Як оцінювався курс 12.010?"}'
 ```
 
+### Architecture
+
+The layers a question passes through, the stores they use, and what watches them. Dashed
+lines are not on the request path.
+
+```mermaid
+flowchart TB
+    client(["Client: a teacher's app, curl, scripts"])
+
+    subgraph api["API layer · FastAPI, api/app.py"]
+        direction TB
+        mw["Middleware: trace id, metrics,<br/>an unexpected exception becomes a JSON 500"]
+        gate["API key → name and staff group<br/>rate limit · input guard (injection → 400)"]
+        cache{"Answer cache<br/>hit?"}
+        budget["Daily budget: reserve the request's maximum cost"]
+        mw --> gate --> cache
+        cache -- miss --> budget
+    end
+
+    subgraph agent["Agent layer · api/service.py, agent/"]
+        direction TB
+        svc["AgentService: settles the budget, keeps actions pending,<br/>degrades to search only when no model answers"]
+        loop["Agent loop: step, cost and time limits;<br/>PII masked before the model; output checks"]
+        chain["Model chain: Haiku → Sonnet,<br/>circuit breaker per model"]
+        runtime["Tool runtime: argument validation, timeouts,<br/>retries for read-only tools, the approver for side effects"]
+        svc --> loop
+        loop --> chain
+        loop --> runtime
+    end
+
+    subgraph tools["Tools"]
+        direction LR
+        search["search_corpus<br/>bge-m3 + BM25 + reranker<br/>Qdrant, local"]
+        catalog["MCP server coursedeck-catalog<br/>one per staff group, read-only"]
+        deck["create_deck_draft<br/>side effect: runs only after<br/>POST /v1/actions/id/confirm"]
+    end
+
+    provider[("Anthropic API")]
+    redis[("Redis: answer cache, rate limits, budgets,<br/>pending actions, job queue, traces")]
+    worker["Worker: background jobs,<br/>the same AgentService"]
+    obs["Prometheus → Alertmanager → on-call channel<br/>Grafana dashboard"]
+
+    client -- "HTTPS, X-API-Key" --> mw
+    cache -- hit --> client
+    budget --> svc
+    chain --> provider
+    runtime --> search
+    runtime --> catalog
+    runtime --> deck
+    gate <--> redis
+    cache <--> redis
+    svc <--> redis
+    worker <--> redis
+    worker --> svc
+    api -. "metrics :9100" .-> obs
+    worker -. "metrics :9100" .-> obs
+```
+
+### When a dependency fails
+
+The service degrades in steps instead of failing. Each step says so in the answer
+(`degraded`), is never cached, and has its own metric and alert.
+
+```mermaid
+flowchart TD
+    q["A question passes the key, the rate limit and the input guard"] --> redis{"Redis<br/>reachable?"}
+    redis -- no --> e503r["503, Retry-After 5<br/>no request runs without its limits"]
+    redis -- yes --> hit{"In the answer cache?"}
+    hit -- yes --> cached["200, the cached answer, $0<br/>no model needed"]
+    hit -- no --> primary{"Haiku answers?<br/>(breaker closed)"}
+    primary -- yes --> normal["200, the normal answer"]
+    primary -- "529, 5xx, 429, timeout, 404" --> fallback{"Sonnet answers?"}
+    primary -- "unreachable, 401/403,<br/>or its breaker is open" --> search
+    fallback -- yes --> fb["200, degraded.mode = fallback_model<br/>about 17 times the price per answer"]
+    fallback -- no --> search{"The search works?"}
+    search -- yes --> so["200, stop_reason degraded,<br/>degraded.mode = search_only:<br/>the best passages with citations"]
+    search -- no --> e503["503, Retry-After 30, trace id"]
+```
+
+| what fails | the user gets | status | alert |
+|---|---|---|---|
+| Haiku: overloaded (529), 5xx, 429, a timeout, or the model retired (404) | an answer from Sonnet, `degraded: {"mode": "fallback_model", "model": ..., "reason": "haiku: 529"}` | 200 | CourseDeckFallbackModel (ticket) |
+| The provider: unreachable, a bad key, or every model failing | the 3 best passages with their citations and links, and a note that this is not a written answer (`stop_reason: "degraded"`, `degraded.mode: "search_only"`) | 200 | CourseDeckModelUnavailable (page) |
+| The provider and the search | the error and its trace id | 503 + Retry-After | CourseDeckHighErrorRate (page) |
+| The search alone (index, embedding models) | an answer without sources that says the search is unavailable; the runtime retried first | 200 | dashboard: tool faults |
+| The MCP catalog server | an answer without the catalog data, which says so | 200 | dashboard: tool faults |
+| Redis | 503 + Retry-After: the rate limit and the budget live there, and a request without them could spend without limit (fail closed, on purpose) | 503 | CourseDeckHighErrorRate; `/health` is 503 |
+| The api process | connection refused | – | CourseDeckAPIDown (page) |
+| The worker | jobs stay `queued`, and resume when it restarts | – | CourseDeckJobsStuck |
+| A bug | JSON `{"detail": "internal error", "trace_id": ...}`, the traceback in the log | 500 | CourseDeckHighErrorRate |
+
+How each step works:
+
+- **Which errors move to the next model** (`agent/fallback.py`): only errors another model
+  may not have. A connection error, 401/403 or 400 would fail on Sonnet too: the same host
+  and key serve both, and a malformed request is a bug. Those go straight to search only.
+- **Circuit breaker.** After 3 consecutive failures (`BREAKER_THRESHOLD`) a model is
+  skipped for 60 s (`BREAKER_COOLDOWN_S`). During an outage a request then costs no
+  model call at all, instead of the SDK's retries (about 1.3 s per model). After the
+  cooldown one call tries the model again; a success closes the breaker. One breaker per
+  process, so every request learns from the failures of the others; its state is the
+  gauge `coursedeck_llm_circuit_open`.
+- **The fallback stays for the run.** Once Sonnet takes over a run, the run's remaining
+  steps go to Sonnet, and its tokens are priced as Sonnet's. The budget check before each
+  call uses Sonnet's price too.
+- **Search only** runs the same `search_corpus` through the same runtime (validation,
+  timeout, retries) and the same cleaning of tool results as the agent: injected lines are
+  cut out, personal data is masked. It costs nothing.
+- **Streams** get `fallback` (the next model takes over; the text of the current step
+  starts again) and `degraded` (then the passages as one `text`). `done` always has the
+  whole answer.
+- **Why Sonnet, and not a model of another provider:** the agent loop speaks the
+  Anthropic Messages API with its tool calls, so Sonnet needs no other code, and it passed
+  31 of the 32 agent tasks (Haiku 32; REPORT §8), at about $11.7 instead of $0.67 per
+  1000 requests. It does not help when the whole provider is down. That
+  case is what search only is for. Another provider (GPT-6 Luna through OpenRouter, the
+  extraction fallback) would need the loop in a second tool-call format.
+- **Settings:** `COURSEDECK_FALLBACK_MODELS` (`sonnet`; empty turns the fallback off),
+  `BREAKER_THRESHOLD`, `BREAKER_COOLDOWN_S`, `COURSEDECK_DEGRADED_SEARCH` (`0` turns search
+  only off). The CLI and the eval tasks run without a fallback, so their results stay the
+  measurement of one model.
+- **Drills** (`LLM_FAULTS=haiku:529` makes a model fail before the call leaves the
+  process; `FAULTS=search_corpus:503` a tool):
+  `python scripts/alert_drill.py provider` and `python scripts/alert_drill.py
+  provider+search` ($0); `python scripts/fallback_demo.py` (Haiku fails with 529, Sonnet
+  answers; about $0.05). Results: REPORT §12.
+
 ### Requests and errors
 
 - **Schemas:** Pydantic models in `api/schemas.py`, and unknown fields are rejected. A
@@ -738,7 +867,9 @@ curl -N localhost:8000/v1/ask/stream -H "X-API-Key: $KEY" -H "Content-Type: appl
 - **Other errors:**
   - 401: unknown key;
   - 429: rate limit or daily budget, with `Retry-After`;
-  - 503: the model or Redis is unavailable, with `Retry-After`;
+  - 503: Redis is unavailable, or the models and the search both are, with `Retry-After`.
+    A model outage alone is not an error: the answer degrades
+    ([When a dependency fails](#when-a-dependency-fails));
   - 404: someone else's job, action or trace, which this key cannot even see;
   - 500: an unexpected exception, as JSON `{"detail": "internal error", "trace_id": ...}`.
     The traceback is in the log under that trace id.
@@ -780,6 +911,8 @@ A new prompt, model or corpus therefore never serves an old answer.
   must be confirmed by them. A cached copy would show another caller an action id they
   cannot use, or skip the proposal.
 - **Answers citing a chunk id no tool returned.** Those citations cannot be checked.
+- **Degraded answers** (a fallback model's, or search only). Once the primary model is
+  back, the same question must get its normal answer, not a day of the stand-in.
 - **Across staff groups.** The group is part of the key: the `eecs` group's staff notes
   must never reach `eaps` from the cache.
 - **Not cached at all:**
@@ -911,15 +1044,16 @@ docker compose up -d --build   # also starts Prometheus, Alertmanager, Grafana, 
     <id>` (or `--errors`).
   - A trace holds every model and tool call with tokens, cost, timings, retries and errors.
     Personal data in it is masked.
-- **Alerts** (`observability/alerts.yml`): error rate, slow answers, stuck jobs, budget
-  nearly used, API down.
+- **Alerts** (`observability/alerts.yml`): error rate, model unavailable (search-only
+  answers), fallback model, slow answers, stuck jobs, budget nearly used, API down.
   - Each notification says what users see, gives the likely cause (counted from the
     metrics when it fires) and the first command to run, and links the runbook.
   - `promtool` unit tests check every alert fires on its failure and stays quiet on
     normal traffic (CI).
-  - `python scripts/alert_drill.py` proves it live: a simulated model-provider outage, the
-    alert, its notification, the diagnosis from a trace, then the resolution
-    (`results/observability/drill.md`, REPORT §11).
+  - `python scripts/alert_drill.py provider` proves it live: a simulated model-provider
+    outage, the alert, its notification, the diagnosis from a trace, then the resolution
+    (`results/degradation/drill.md`, REPORT §12; the step-4 run is
+    `results/observability/drill.md`, REPORT §11).
 
 ## Guardrails and threat model
 

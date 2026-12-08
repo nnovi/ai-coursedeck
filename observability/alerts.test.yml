@@ -7,14 +7,16 @@ rule_files:
 evaluation_interval: 15s
 
 tests:
-  # --- the model provider is down: 2 of 3 requests get 503 ------------------------------
+  # --- the model provider and the search are down: 2 of 3 requests get 503 -------------
   - interval: 15s
     input_series:
       - series: 'coursedeck_http_requests_total{route="/v1/ask",method="POST",status="503",outcome="error"}'
         values: '0+2x40'
       - series: 'coursedeck_http_requests_total{route="/v1/ask",method="POST",status="200",outcome="ok"}'
         values: '0+1x40'
-      - series: 'coursedeck_llm_errors_total{model="claude-haiku-5-5"}'
+      - series: 'coursedeck_llm_errors_total{model="claude-haiku-5-5",kind="connection"}'
+        values: '0+2x40'
+      - series: 'coursedeck_tool_calls_total{tool="search_corpus",outcome="error"}'
         values: '0+2x40'
       - series: 'coursedeck_redis_up'
         values: '1x40'
@@ -29,17 +31,18 @@ tests:
               severity: page
             exp_annotations:
               summary: 66.67% of CourseDeck API requests fail
-              # the cause is in the text: the model, not a bug and not Redis
+              # the cause is in the text: the model and the search, not a bug and not Redis
               description: >-
-                Users get 503 or a stream `error` instead of an answer. Last 5 minutes:
-                model errors 40, internal errors (500) 0, Redis up 1.
+                Users get 503 or a stream `error` instead of an answer: nothing was left to
+                degrade to. Last 5 minutes: model errors 40, failed searches 40, internal
+                errors (500) 0, Redis up 1.
               action: >-
                 List the failed requests: docker compose exec api python -m
-                coursedeck.api.trace --errors, then open one by its id. An llm_error event
-                means the model provider (its status page, ANTHROPIC_API_KEY,
-                ANTHROPIC_BASE_URL); "a backing service is unavailable" means Redis;
-                "internal error" means a bug: docker compose logs api | grep <trace_id>
-                shows the traceback.
+                coursedeck.api.trace --errors, then open one by its id. llm_error and then a
+                failed search_corpus: the model provider and the search are both down (the
+                search's own error is in the trace); "a backing service is unavailable"
+                means Redis; "internal error" means a bug: docker compose logs api | grep
+                <trace_id> shows the traceback.
               runbook_url: https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckhigherrorrate
 
   # --- normal traffic: 1 error in 31 requests (3%) does not page -------------------------
@@ -62,6 +65,117 @@ tests:
     alert_rule_test:
       - eval_time: 5m
         alertname: CourseDeckHighErrorRate
+        exp_alerts: []
+
+  # --- the provider is unreachable: 2 of 3 new answers are search-only (HTTP 200) --------
+  - interval: 15s
+    input_series:
+      - series: 'coursedeck_http_requests_total{route="/v1/ask",method="POST",status="200",outcome="degraded"}'
+        values: '0+2x40'
+      - series: 'coursedeck_http_requests_total{route="/v1/ask",method="POST",status="200",outcome="ok"}'
+        values: '0+1x40'
+      - series: 'coursedeck_answers_total{source="api",stop_reason="degraded",cached="false"}'
+        values: '0+2x40'
+      - series: 'coursedeck_answers_total{source="api",stop_reason="end_turn",cached="false"}'
+        values: '0+1x40'
+      - series: 'coursedeck_degraded_answers_total{mode="search_only"}'
+        values: '0+2x40'
+      - series: 'coursedeck_llm_errors_total{model="claude-haiku-5-5",kind="connection"}'
+        values: '0+2x40'
+      - series: 'coursedeck_llm_circuit_open{job="api",instance="api:9100",model="claude-haiku-5-5"}'
+        values: '1x40'
+      - series: 'coursedeck_llm_circuit_open{job="worker",instance="worker:9100",model="claude-haiku-5-5"}'
+        values: '1x40'
+      - series: 'coursedeck_llm_circuit_open{job="api",instance="api:9100",model="claude-sonnet-5-5"}'
+        values: '0x40'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: CourseDeckModelUnavailable
+        exp_alerts: []
+      # degraded answers are not errors: the error-rate alert must not page for them too
+      - eval_time: 5m
+        alertname: CourseDeckHighErrorRate
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: CourseDeckModelUnavailable
+        exp_alerts:
+          - exp_labels:
+              severity: page
+            exp_annotations:
+              summary: "66.67% of new CourseDeck answers have no model: search results only"
+              # the cause: connection errors, not the key; one model's breaker open
+              # (counted once although both the api and the worker report it)
+              description: >-
+                Users get the best passages with citations and a note that the model is
+                unavailable, not a written answer; questions answered before still come
+                from the cache. Last 5 minutes: model errors 40, of them connection errors
+                (provider unreachable) 40, auth errors (401/403) 0; models with an open
+                circuit breaker 1.
+              action: >-
+                Open one degraded request: docker compose exec api python -m
+                coursedeck.api.trace --recent 5, then trace <id>; its llm_error says why.
+                connection: the provider's status page and ANTHROPIC_BASE_URL; 401/403:
+                ANTHROPIC_API_KEY; 529/5xx/timeout on every model: a provider incident.
+                Answers return by themselves: an open breaker retries the model every
+                BREAKER_COOLDOWN_S.
+              runbook_url: https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckmodelunavailable
+
+  # --- one search-only answer in 40 (2.5%): not an incident ------------------------------
+  - interval: 15s
+    input_series:
+      - series: 'coursedeck_answers_total{source="api",stop_reason="end_turn",cached="false"}'
+        values: '0+39x40'
+      - series: 'coursedeck_answers_total{source="api",stop_reason="degraded",cached="false"}'
+        values: '0+1x40'
+      - series: 'coursedeck_degraded_answers_total{mode="search_only"}'
+        values: '0+1x40'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: CourseDeckModelUnavailable
+        exp_alerts: []
+
+  # --- the primary model is overloaded: every new answer comes from the fallback ---------
+  - interval: 15s
+    input_series:
+      - series: 'coursedeck_answers_total{source="api",stop_reason="end_turn",cached="false"}'
+        values: '0+1x200'
+      - series: 'coursedeck_degraded_answers_total{mode="fallback_model"}'
+        values: '0+1x200'
+      - series: 'coursedeck_llm_errors_total{model="claude-haiku-5-5",kind="529"}'
+        values: '0+1x200'
+      - series: 'coursedeck_cost_usd_total{model="claude-sonnet-5-5"}'
+        values: '0+0.01x200'
+    alert_rule_test:
+      - eval_time: 15m  # pending: a short provider hiccup is not worth a ticket
+        alertname: CourseDeckFallbackModel
+        exp_alerts: []
+      - eval_time: 35m
+        alertname: CourseDeckFallbackModel
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+            exp_annotations:
+              summary: 100% of new CourseDeck answers come from the fallback model
+              description: >-
+                Users get answers, from the fallback model, at a higher price per answer.
+                Model spend in the last hour: $1.40; the primary's errors in 15 minutes: 60.
+              action: >-
+                docker compose exec api python -m coursedeck.api.trace --recent 10 shows the
+                primary's llm_error kind: 529 or 5xx is the provider's capacity (status page;
+                nothing to fix here), 404 means the model id was retired (change
+                COURSEDECK_MODEL). If it lasts, watch CourseDeckBudgetNearlyUsed.
+              runbook_url: https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckfallbackmodel
+
+  # --- a fallback answer now and then (1 in 10): nothing ---------------------------------
+  - interval: 15s
+    input_series:
+      - series: 'coursedeck_answers_total{source="api",stop_reason="end_turn",cached="false"}'
+        values: '0+10x200'
+      - series: 'coursedeck_degraded_answers_total{mode="fallback_model"}'
+        values: '0+1x200'
+    alert_rule_test:
+      - eval_time: 45m
+        alertname: CourseDeckFallbackModel
         exp_alerts: []
 
   # --- slow answers: all between 30 and 45 s; the model call is the slow part ------------

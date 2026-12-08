@@ -25,6 +25,13 @@ class PendingAction(BaseModel):
     expires_in_s: int
 
 
+class Degraded(BaseModel):
+    mode: Literal["fallback_model", "search_only"]
+    reason: str = Field(description="why, per model: `connection`, `timeout`, a status "
+                                    "code, or `circuit_open`")
+    model: str | None = Field(default=None, description="the model that answered instead")
+
+
 class AskResponse(BaseModel):
     trace_id: str
     question: str
@@ -47,6 +54,11 @@ class AskResponse(BaseModel):
     timings: dict = Field(default={}, description=(
         "seconds: total_s, ttft_s (first text, streaming only), llm_s, tools_s, search_s and "
         "the search stages; empty when cached"))
+    degraded: Degraded | None = Field(default=None, description=(
+        "null for a normal answer. Otherwise how it was made while a dependency failed: "
+        "`fallback_model` (the primary model failed, `model` answered) or `search_only` (no "
+        "model answered: `answer` lists the best passages with their citations, "
+        "stop_reason `degraded`)"))
 
 
 class ActionResult(BaseModel):

@@ -22,16 +22,74 @@ groups:
         annotations:
           summary: "{{ $value | humanizePercentage }} of CourseDeck API requests fail"
           description: >-
-            Users get 503 or a stream `error` instead of an answer.
+            Users get 503 or a stream `error` instead of an answer: nothing was left to degrade to.
             Last 5 minutes: model errors {{ with query "sum(increase(coursedeck_llm_errors_total[5m]))" }}{{ . | first | value | printf "%.0f" }}{{ else }}0{{ end }},
+            failed searches {{ with query "sum(increase(coursedeck_tool_calls_total{tool=\"search_corpus\",outcome=\"error\"}[5m]))" }}{{ . | first | value | printf "%.0f" }}{{ else }}0{{ end }},
             internal errors (500) {{ with query "sum(increase(coursedeck_http_requests_total{status=\"500\"}[5m]))" }}{{ . | first | value | printf "%.0f" }}{{ else }}0{{ end }},
             Redis up {{ with query "min(coursedeck_redis_up)" }}{{ . | first | value }}{{ else }}unknown{{ end }}.
           action: >-
             List the failed requests: docker compose exec api python -m coursedeck.api.trace --errors,
-            then open one by its id. An llm_error event means the model provider (its status page,
-            ANTHROPIC_API_KEY, ANTHROPIC_BASE_URL); "a backing service is unavailable" means Redis;
-            "internal error" means a bug: docker compose logs api | grep <trace_id> shows the traceback.
+            then open one by its id. llm_error and then a failed search_corpus: the model provider
+            and the search are both down (the search's own error is in the trace); "a backing
+            service is unavailable" means Redis; "internal error" means a bug: docker compose logs
+            api | grep <trace_id> shows the traceback.
           runbook_url: https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckhigherrorrate
+
+      # --- degradation: served, but not as designed ---------------------------------------
+      - alert: CourseDeckModelUnavailable
+        # live answers made without any model (search only): the provider is down, its
+        # key is wrong, or every model's circuit breaker is open. Not an error (users get
+        # passages with citations, HTTP 200), so CourseDeckHighErrorRate stays quiet.
+        expr: |
+          (
+            sum(rate(coursedeck_degraded_answers_total{mode="search_only"}[5m]))
+            / sum(rate(coursedeck_answers_total{cached="false"}[5m]))
+          ) > 0.05
+          and sum(increase(coursedeck_answers_total{cached="false"}[5m])) >= 5
+        for: 2m
+        labels:
+          severity: page
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of new CourseDeck answers have no model: search results only"
+          description: >-
+            Users get the best passages with citations and a note that the model is unavailable,
+            not a written answer; questions answered before still come from the cache.
+            Last 5 minutes: model errors {{ with query "sum(increase(coursedeck_llm_errors_total[5m]))" }}{{ . | first | value | printf "%.0f" }}{{ else }}0{{ end }},
+            of them connection errors (provider unreachable) {{ with query "sum(increase(coursedeck_llm_errors_total{kind=\"connection\"}[5m]))" }}{{ . | first | value | printf "%.0f" }}{{ else }}0{{ end }},
+            auth errors (401/403) {{ with query "sum(increase(coursedeck_llm_errors_total{kind=~\"401|403\"}[5m]))" }}{{ . | first | value | printf "%.0f" }}{{ else }}0{{ end }};
+            models with an open circuit breaker {{ with query "sum(max by (model) (coursedeck_llm_circuit_open))" }}{{ . | first | value | printf "%.0f" }}{{ else }}0{{ end }}.
+          action: >-
+            Open one degraded request: docker compose exec api python -m coursedeck.api.trace --recent 5,
+            then trace <id>; its llm_error says why. connection: the provider's status page and
+            ANTHROPIC_BASE_URL; 401/403: ANTHROPIC_API_KEY; 529/5xx/timeout on every model: a
+            provider incident. Answers return by themselves: an open breaker retries the model
+            every BREAKER_COOLDOWN_S.
+          runbook_url: https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckmodelunavailable
+
+      - alert: CourseDeckFallbackModel
+        # the primary model keeps failing and the fallback answers: users are served, at
+        # about 20 times the price per answer (Sonnet instead of Haiku)
+        expr: |
+          (
+            sum(rate(coursedeck_degraded_answers_total{mode="fallback_model"}[15m]))
+            / sum(rate(coursedeck_answers_total{cached="false"}[15m]))
+          ) > 0.2
+          and sum(increase(coursedeck_answers_total{cached="false"}[15m])) >= 10
+        for: 15m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of new CourseDeck answers come from the fallback model"
+          description: >-
+            Users get answers, from the fallback model, at a higher price per answer.
+            Model spend in the last hour: ${{ with query "sum(increase(coursedeck_cost_usd_total[1h]))" }}{{ . | first | value | printf "%.2f" }}{{ else }}0{{ end }};
+            the primary's errors in 15 minutes: {{ with query "sum(increase(coursedeck_llm_errors_total{model=\"claude-haiku-5-5\"}[15m]))" }}{{ . | first | value | printf "%.0f" }}{{ else }}0{{ end }}.
+          action: >-
+            docker compose exec api python -m coursedeck.api.trace --recent 10 shows the primary's
+            llm_error kind: 529 or 5xx is the provider's capacity (status page; nothing to fix
+            here), 404 means the model id was retired (change COURSEDECK_MODEL). If it lasts,
+            watch CourseDeckBudgetNearlyUsed.
+          runbook_url: https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckfallbackmodel
 
       # --- latency ----------------------------------------------------------------------
       - alert: CourseDeckSlowAnswers

@@ -1,0 +1,152 @@
+{
+ "fault": {
+  "LLM_FAULTS": "haiku:529"
+ },
+ "timeline": {
+  "fault_injected": "2026-12-07T23:54:10+00:00",
+  "fixed": "2026-12-07T23:55:20+00:00"
+ },
+ "during": [
+  {
+   "at": "2026-12-07T23:54:24+00:00",
+   "status": 200,
+   "seconds": 14.13,
+   "trace_id": "1f3492529bff4def94a8781614892cc5",
+   "question": "How was 12.010 graded in Fall 2011?",
+   "model": "claude-sonnet-5-5",
+   "stop_reason": "end_turn",
+   "cached": false,
+   "cost_usd": 0.017046,
+   "degraded": {
+    "mode": "fallback_model",
+    "reason": "haiku: 529",
+    "model": "claude-sonnet-5-5"
+   },
+   "citations": [
+    "html-12-010-f11-syllabus#001"
+   ],
+   "answer": "In Fall 2011, 12.010 was graded as follows [html-12-010-f11-syllabus#001]:\n- Homework counted for 80%.\n- The final project counted for 20%.\n- There was no final exam.\n\nHomework was graded on more than completing the task. It also counted solution structure, robustness, human interface, documentation and transportability [html-12-010-f11-syllabus#001]."
+  },
+  {
+   "at": "2026-12-07T23:54:44+00:00",
+   "status": 200,
+   "seconds": 20.34,
+   "trace_id": "410a05f6a082425a95fc9c760ee52ac3",
+   "question": "What share of the final grade is homework in 18.404J Theory of Computation?",
+   "model": "claude-sonnet-5-5",
+   "stop_reason": "end_turn",
+   "cached": false,
+   "cost_usd": 0.009846,
+   "degraded": {
+    "mode": "fallback_model",
+    "reason": "haiku: 529",
+    "model": "claude-sonnet-5-5"
+   },
+   "citations": [
+    "html-18-404j-f20-syllabus#004",
+    "html-18-404j-f20-syllabus#003"
+   ],
+   "answer": "Homework is 35% of the final grade in 18.404J (Fall 2020 run). It consists of 6 biweekly problem sets [html-18-404j-f20-syllabus#004]. The grading table gives the same split: Homework 35%, Quizzes 25%, Midterm 15%, Final 25% [html-18-404j-f20-syllabus#003]."
+  },
+  {
+   "at": "2026-12-07T23:54:59+00:00",
+   "status": 200,
+   "seconds": 14.69,
+   "trace_id": "0df1eeabf165498d8235a25f2c650469",
+   "question": "When are the lectures on Big-O notation in the DIT181 Data Structures and Algorithms course?",
+   "model": "claude-sonnet-5-5",
+   "stop_reason": "end_turn",
+   "cached": false,
+   "cost_usd": 0.014261,
+   "degraded": {
+    "mode": "fallback_model",
+    "reason": "haiku: 529",
+    "model": "claude-sonnet-5-5"
+   },
+   "citations": [
+    "docx-zen-3366923#002",
+    "docx-zen-3366923#003",
+    "docx-zen-3366923#007"
+   ],
+   "answer": "According to the DIT181 schedule (the 2019 run, labelled \"Vt 2018\" in the document), two lectures cover Big-O notation:\n\n- **Lecture #3, \"Algorithm Analysis (Big-O notation)\":** 25.01.2019, 10:15–12:00. The reading is textbook chapter 5. [docx-zen-3366923#002]\n- **Lecture #4, \"Algorithm Analysis (Big-O notation)\":** 31.01.2019, 10:15–12:00. [docx-zen-3366923#003]\n\nBig-O is also the topic of Problem Session #1 on 01.02.2019. [docx-zen-3366923#003] The Assignment #1 deadline, which covers dynamic arrays and Big-O, is 11.02.2019 at 08:00. [docx-zen-3366923#007]"
+  },
+  {
+   "at": "2026-12-07T23:55:02+00:00",
+   "status": 200,
+   "seconds": 3.28,
+   "trace_id": "be83ad2e856148ee891c23dce6d6c069",
+   "question": "Що таке таргетинг у маркетингу?",
+   "model": "claude-sonnet-5-5",
+   "stop_reason": "end_turn",
+   "cached": false,
+   "cost_usd": 0.011664,
+   "degraded": {
+    "mode": "fallback_model",
+    "reason": "haiku: circuit_open",
+    "model": "claude-sonnet-5-5"
+   },
+   "citations": [
+    "pptx-zen-21157343#002",
+    "pptx-zen-21157343#007"
+   ],
+   "answer": "Таргетинг — це процес вибору одного або кількох сегментів ринку, на які компанія спрямовує свої маркетингові зусилля [pptx-zen-21157343#002].\n\nПриклад: Apple свідомо не працює з усім ринком. Вона обирає творчі професії, молодь із доходом вище середнього та лояльних користувачів своєї екосистеми. Так компанія утримує преміум-позицію [pptx-zen-21157343#002].\n\nТаргетинг — другий етап моделі STP. Спершу йде сегментація, потім таргетинг (вибір цільових сегментів), а далі позиціювання. Таргетинг і позиціювання до сегментації Венделла Сміта додав Філіп Котлер [pptx-zen-21157343#007]."
+  }
+ ],
+ "after": [
+  {
+   "at": "2026-12-07T23:55:33+00:00",
+   "status": 200,
+   "seconds": 12.79,
+   "trace_id": "91c033007bb34f59a2168bd20fa35cb8",
+   "question": "How was 12.010 graded in Fall 2011?",
+   "model": "claude-haiku-5-5",
+   "stop_reason": "end_turn",
+   "cached": false,
+   "cost_usd": 0.000834,
+   "degraded": null,
+   "citations": [
+    "html-12-010-f11-syllabus#001"
+   ],
+   "answer": "In Fall 2011, 12.010 (Computational Methods of Scientific Programming) was graded as follows: homework 80% and final project 20% [html-12-010-f11-syllabus#001]. The class has no final exam [html-12-010-f11-syllabus#001]."
+  },
+  {
+   "at": "2026-12-07T23:55:33+00:00",
+   "status": 200,
+   "seconds": 0.04,
+   "trace_id": "036df381044647a781772e4f077fd05f",
+   "question": "How was 12.010 graded in Fall 2011?",
+   "model": "claude-haiku-5-5",
+   "stop_reason": "end_turn",
+   "cached": true,
+   "cost_usd": 0.0,
+   "degraded": null,
+   "citations": [
+    "html-12-010-f11-syllabus#001"
+   ],
+   "answer": "In Fall 2011, 12.010 (Computational Methods of Scientific Programming) was graded as follows: homework 80% and final project 20% [html-12-010-f11-syllabus#001]. The class has no final exam [html-12-010-f11-syllabus#001]."
+  }
+ ],
+ "metrics_after_fault": {
+  "note": "read again at 23:55:12 (the last scrape before the fix): the first read fell between two scrapes, so two counters lagged (degraded 2, fallbacks 2)",
+  "degraded_answers": {
+   "fallback_model": "4"
+  },
+  "fallbacks": {
+   "claude-sonnet-5-5": "3"
+  },
+  "llm_errors": {
+   "529,claude-haiku-5-5": "3"
+  },
+  "circuit_open": {
+   "claude-haiku-5-5": "1",
+   "claude-sonnet-5-5": "0"
+  },
+  "cost_usd_by_model": {
+   "claude-sonnet-5-5": "0.052816999999999996"
+  }
+ },
+ "traces": {
+  "first": "trace 1f3492529bff4def94a8781614892cc5  POST /v1/ask  200 ok  14.11 s  2026-12-07T23:54:10+00:00  key teacher (d416c86bc248)\n  question (masked): How was 12.010 graded in Fall 2011?\n  answer: stop end_turn, 2 step(s), $0.017046, cached False, citations 1, pii -\n  degraded: mode fallback_model, model claude-sonnet-5-5, reason haiku: 529\n  time: total_s 14.0973, llm_s 2.733, tools_s 11.3471, search_s 11.3471\n   1. start             model claude-haiku-5-5, prompt v3\n   2. llm_error         step 1 [haiku]: APIStatusError: injected: haiku returned 529\n   3. fallback          step 1: -> sonnet\n   4. llm               step 1 [sonnet]: tool_use, in 92 + cache 0 / out 103 tokens, $0.009591, 1.33 s\n   5. tool_call         search_corpus({\"query\": \"12.010 grading policy\", \"course_id\": \"12.010\", \"year\": 201…) -> ok, 11.35 s\n   6. tool_ok           search_corpus: attempt 1; init 11.311, embed 0.000, vector 0.024, bm25 0.004\n   7. llm               step 2 [sonnet]: end_turn, in 2752 + cache 3351 / out 128 tokens, $0.007454, 1.41 s\n   8. stop              end_turn after 2 step(s), $0.017046, 14.09 s\n",
+  "last": "trace be83ad2e856148ee891c23dce6d6c069  POST /v1/ask  200 ok  3.25 s  2026-12-07T23:54:59+00:00  key teacher (d416c86bc248)\n  question (masked): Що таке таргетинг у маркетингу?\n  answer: stop end_turn, 2 step(s), $0.011664, cached False, citations 2, pii -\n  degraded: mode fallback_model, model claude-sonnet-5-5, reason haiku: circuit_open\n  time: total_s 3.2422, llm_s 3.221, tools_s 0.0194, search_s 0.0194\n   1. start             model claude-haiku-5-5, prompt v3\n   2. llm_skipped       step 1: haiku skipped (circuit_open)\n   3. llm               step 1 [sonnet]: tool_use, in 91 + cache 3351 / out 85 tokens, $0.001702, 1.06 s\n   4. tool_call         search_corpus({\"query\": \"таргетинг у маркетингу визначення\", \"lang\": \"uk\"}) -> ok, 0.02 s\n   5. tool_ok           search_corpus: attempt 1; embed 0.000, vector 0.014, bm25 0.001, rerank 0.000\n   6. llm               step 2 [sonnet]: end_turn, in 3326 + cache 3351 / out 264 tokens, $0.009962, 2.17 s\n   7. stop              end_turn after 2 step(s), $0.011664, 3.24 s\n"
+ }
+}

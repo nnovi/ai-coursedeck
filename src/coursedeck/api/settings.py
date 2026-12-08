@@ -61,6 +61,13 @@ class Settings:
     # (0: no metrics server, as in the tests)
     trace_ttl_s: int = 7 * 24 * 3600
     metrics_port: int = 0
+    # degradation (agent/fallback.py, api/service.py): the models tried after `model`
+    # fails, the circuit breaker that skips a failing model, and search-only answers when
+    # no model answers
+    fallback_models: tuple[str, ...] = ("sonnet",)
+    breaker_threshold: int = 3  # consecutive failures that open a model's breaker
+    breaker_cooldown_s: float = 60.0
+    degraded_search: bool = True
     # actions with a side effect (deck drafts): which keys (by name) may have the agent
     # propose them and confirm them, and how many each may confirm per UTC day. Nobody by
     # default: a key that only asks questions never gets the tool at all.
@@ -89,6 +96,12 @@ class Settings:
             actions_per_day=int(_env("ACTIONS_PER_DAY", str(cls.actions_per_day))),
             trace_ttl_s=int(_env("TRACE_TTL_S", str(cls.trace_ttl_s))),
             metrics_port=int(_env("METRICS_PORT", str(cls.metrics_port))),
+            fallback_models=tuple(m.strip() for m in _env(
+                "COURSEDECK_FALLBACK_MODELS", ",".join(cls.fallback_models)).split(",")
+                if m.strip()),
+            breaker_threshold=int(_env("BREAKER_THRESHOLD", str(cls.breaker_threshold))),
+            breaker_cooldown_s=float(_env("BREAKER_COOLDOWN_S", str(cls.breaker_cooldown_s))),
+            degraded_search=_env("COURSEDECK_DEGRADED_SEARCH", "1") != "0",
         )
 
     @property

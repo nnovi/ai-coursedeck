@@ -31,6 +31,7 @@ from datetime import UTC, datetime
 from prometheus_client import Counter, Gauge, Histogram
 
 from coursedeck.agent.loop import SEARCH_STAGES
+from coursedeck.llm.models import MODELS
 
 log = logging.getLogger("coursedeck.obs")
 
@@ -59,7 +60,7 @@ SEARCH_STAGE_SECONDS = Histogram("coursedeck_search_stage_seconds",
                                  ["stage"], buckets=SHORT)
 # --- traffic ------------------------------------------------------------------------------
 REQUESTS = Counter("coursedeck_http_requests", "Requests by route, status and outcome "
-                   "(ok, rejected, client_error, error, cancelled)",
+                   "(ok, degraded, rejected, client_error, error, cancelled)",
                    ["route", "method", "status", "outcome"])
 ANSWERS = Counter("coursedeck_answers", "Answers by source (api, stream, job), stop reason "
                   "and whether they came from the answer cache",
@@ -68,7 +69,16 @@ TOKENS = Counter("coursedeck_llm_tokens", "Model tokens by kind", ["model", "kin
 COST = Counter("coursedeck_cost_usd", "Model spend in dollars", ["model"])
 # --- errors -------------------------------------------------------------------------------
 LLM_ERRORS = Counter("coursedeck_llm_errors", "Model calls that failed after the SDK's "
-                     "retries (the answer is an error)", ["model"])
+                     "retries, by model and kind (connection, timeout, a status code)",
+                     ["model", "kind"])
+# --- degradation (also errors and saturation) -----------------------------------------------
+FALLBACKS = Counter("coursedeck_llm_fallbacks", "Model calls moved to the next model of the "
+                    "chain, by the model that took over", ["model"])
+DEGRADED = Counter("coursedeck_degraded_answers", "Answers served degraded: fallback_model "
+                   "(another model answered) or search_only (no model: passages only)",
+                   ["mode"])
+CIRCUIT_OPEN = Gauge("coursedeck_llm_circuit_open", "1 from the moment a model's circuit "
+                     "breaker opens until a call to it succeeds again", ["model"])
 TOOL_CALLS = Counter("coursedeck_tool_calls", "Tool calls by result as the model saw it",
                      ["tool", "outcome"])
 TOOL_FAULTS = Counter("coursedeck_tool_faults", "Failures inside tool calls (some were "
@@ -117,6 +127,11 @@ def install_logging() -> None:
 
 # --- one request --------------------------------------------------------------------------
 
+def breaker_changed(model: str, is_open: bool) -> None:
+    """The circuit breaker's hook (`model` is an alias of llm.models)."""
+    CIRCUIT_OPEN.labels(MODELS[model].model_id).set(int(is_open))
+
+
 def outcome_of(status: int, reason: str | None = None) -> str:
     if status >= 500:
         return "error"
@@ -132,19 +147,29 @@ def observe_answer(ans, source: str) -> None:
     ANSWERS.labels(source, ans.stop_reason, str(ans.cached).lower()).inc()
     if ans.cached:  # no model call, no tool call: nothing else happened
         return
-    model = ans.model
-    COST.labels(model).inc(ans.cost_usd)
+    if ans.degraded:
+        DEGRADED.labels(ans.degraded["mode"]).inc()
+    # tokens and dollars go to the model that made the answer (the fallback's, if it took
+    # over); each call's latency and error to the model that made that call
+    COST.labels(ans.model).inc(ans.cost_usd)
     for kind, n in (ans.usage or {}).items():
         if n:
-            TOKENS.labels(model, kind.removesuffix("_tokens")).inc(n)
+            TOKENS.labels(ans.model, kind.removesuffix("_tokens")).inc(n)
     if (ans.timings or {}).get("ttft_s") is not None:
         TTFT_SECONDS.labels(source).observe(ans.timings["ttft_s"])
+    primary = next((e["model"] for e in ans.trace if e.get("event") == "start"), ans.model)
+
+    def model_of(e: dict) -> str:  # a call names its model only when it is a fallback
+        return MODELS[e["model"]].model_id if "model" in e else primary
+
     for e in ans.trace:
         kind = e.get("event")
         if kind == "llm" and "latency_s" in e:
-            LLM_SECONDS.labels(model).observe(e["latency_s"])
+            LLM_SECONDS.labels(model_of(e)).observe(e["latency_s"])
         elif kind == "llm_error":
-            LLM_ERRORS.labels(model).inc()
+            LLM_ERRORS.labels(model_of(e), e.get("kind", "other")).inc()
+        elif kind == "fallback":
+            FALLBACKS.labels(model_of(e)).inc()
         elif kind == "tool_call":
             TOOL_CALLS.labels(e["tool"], "error" if e["is_error"] else "ok").inc()
             TOOL_SECONDS.labels(e["tool"]).observe(e.get("duration_s", 0.0))
@@ -189,6 +214,8 @@ class RequestRecord:
         outcome = outcome or outcome_of(status, self.reason)
         if self.answer is not None and self.answer.stop_reason == "error":
             outcome = "error"
+        elif self.answer is not None and self.answer.stop_reason == "degraded":
+            outcome = "degraded"  # served, but without a model: not an error, not ok
         REQUESTS.labels(self.route, self.method, str(status), outcome).inc()
         REQUEST_SECONDS.labels(self.route).observe(duration)
         return trace_record(self, status, outcome, duration)

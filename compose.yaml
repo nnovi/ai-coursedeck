@@ -20,6 +20,10 @@ x-app: &app
     ANSWER_CACHE_TTL_S: ${ANSWER_CACHE_TTL_S:-86400}
     # the alert drill points this at a closed port to simulate a model-provider outage
     ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-https://api.anthropic.com}
+    # fault injection for drills (empty in normal runs): a failing model (LLM_FAULTS,
+    # e.g. haiku:529) or tool (FAULTS, e.g. search_corpus:503); scripts/alert_drill.py
+    LLM_FAULTS: ${LLM_FAULTS:-}
+    FAULTS: ${FAULTS:-}
     METRICS_PORT: "9100"   # internal: scraped by Prometheus, not published
   volumes:
     - models:/models

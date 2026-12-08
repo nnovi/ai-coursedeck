@@ -14,7 +14,7 @@ import httpx
 import pytest
 from prometheus_client import REGISTRY, generate_latest
 from test_agent import call, reply, text
-from test_api import DECK, A, B, make_env, sse
+from test_api import DECK, A, B, make_env, search_down, sse
 
 from coursedeck.api import observability as obs
 from coursedeck.api import trace as trace_cli
@@ -83,17 +83,20 @@ def test_metrics_hold_no_question_key_or_trace_id(env):
     assert 'route="/v1/ask"' in exported  # route templates, not raw paths
 
 
-def test_model_outage_is_an_error_with_a_trace_and_a_cause(env):
+def test_model_and_search_outage_is_an_error_with_a_trace_and_a_cause(env, monkeypatch):
+    """Nothing left to degrade to (a model outage alone gives search-only answers: see
+    test_degradation)."""
     model = AgentService(env.settings, env.store, env.llm).model_id
     errors = requests("/v1/ask", "503", "error")
-    llm_errors = value("coursedeck_llm_errors_total", model=model)
+    llm_errors = value("coursedeck_llm_errors_total", model=model, kind="connection")
     env.llm.error = llm_down()
+    search_down(monkeypatch)
     r = env.client.post("/v1/ask", headers=A, json={"question": "How is 12.010 graded?"})
     assert r.status_code == 503
     trace_id = r.headers["X-Trace-Id"]
     assert r.json()["trace_id"] == trace_id  # the error body names the trace
     assert requests("/v1/ask", "503", "error") - errors == 1
-    assert value("coursedeck_llm_errors_total", model=model) - llm_errors == 1
+    assert value("coursedeck_llm_errors_total", model=model, kind="connection") - llm_errors == 1
     t = stored(env, trace_id)
     assert t["outcome"] == "error" and t["status"] == 503 and t["error"] == "llm_unavailable"
     assert any(e["event"] == "llm_error" and "APIConnectionError" in e["error"]
@@ -166,9 +169,10 @@ def test_stream_is_traced_when_it_ends(env):
     assert value("coursedeck_http_inflight_requests") == 0
 
 
-def test_stream_that_ends_in_a_model_error_counts_as_an_error(env):
+def test_stream_that_ends_in_an_error_counts_as_an_error(env, monkeypatch):
     before = requests("/v1/ask/stream", "200", "error")
     env.llm.error = llm_down()
+    search_down(monkeypatch)
     r = env.client.post("/v1/ask/stream", headers=A, json={"question": "How is 12.010 graded?"})
     assert sse(r)[-1][1]["stop_reason"] == "error"
     assert requests("/v1/ask/stream", "200", "error") - before == 1
@@ -241,6 +245,7 @@ def test_redis_down_shows_in_the_gauge():
 
 def test_trace_cli_lists_failures_and_prints_one_request(env, monkeypatch, capsys):
     env.llm.error = llm_down()
+    search_down(monkeypatch)
     r = env.client.post("/v1/ask", headers=A, json={"question": "How is 12.010 graded?"})
     trace_id = r.headers["X-Trace-Id"]
     record = stored(env, trace_id)
