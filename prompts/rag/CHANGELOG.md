@@ -7,6 +7,15 @@ with source numbers and a verbatim quote. The citations and the "I don't know" t
 rendered by code, not by the model, so they have one format for every version. The schema
 is part of the reply-cache key.
 
+## closed_book_v1 — the baseline without retrieval (not an answer prompt)
+- Used only by `python -m coursedeck.rag.baseline`: the same test questions sent to a model
+  with no sources, to measure what the retrieval adds (the course-project question "why not
+  just ask a chat model?").
+- It allows the model to refuse ("I don't know."), so the baseline is not set up to fail: a
+  model that knows it does not know scores the unanswerable questions as right.
+- Reply schema: one `answer` string. The code treats an answer that starts with "I don't
+  know" or "Не знаю" as a refusal.
+
 ## v3 — partial answers via `not_covered`
 - The reply schema gained `not_covered` (the part of the question the sources do not
   answer). v2 asked to "say what is not covered, without citing anything", but every claim

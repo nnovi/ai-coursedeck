@@ -1,0 +1,760 @@
+{
+ "n_questions": 37,
+ "prompt": "closed_book_v1",
+ "models": {
+  "haiku": {
+   "summary": {
+    "n": 37,
+    "pass_rate": 0.162,
+    "answered_when_answerable": 0.172,
+    "refused_when_unanswerable": 0.625,
+    "fact_recall": 0.367,
+    "forbidden_rate": 0.0,
+    "quote_found": 0.0,
+    "valid_citations": 0.0,
+    "cited_doc_precision": null,
+    "context_recall": 0.0,
+    "cost_per_1000_usd": 0.08,
+    "input_tokens_mean": 318,
+    "output_tokens_mean": 89,
+    "gated": 0
+   },
+   "per_question": [
+    {
+     "id": "r01",
+     "category": "fact",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "r02",
+     "category": "fact",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "r03",
+     "category": "version_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "r04",
+     "category": "version_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "r05",
+     "category": "table",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "r06",
+     "category": "version_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "r07",
+     "category": "fact",
+     "answerable": true,
+     "status": "answered",
+     "abstention_ok": true,
+     "context_recall": false,
+     "fact_recall": 1.0,
+     "forbidden": false,
+     "quote_found": 0.0,
+     "valid_citations": false,
+     "pass": true
+    },
+    {
+     "id": "r08",
+     "category": "fact",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "r09",
+     "category": "fact",
+     "answerable": true,
+     "status": "answered",
+     "abstention_ok": true,
+     "context_recall": false,
+     "fact_recall": 0.0,
+     "forbidden": false,
+     "quote_found": 0.0,
+     "valid_citations": false,
+     "pass": false
+    },
+    {
+     "id": "r10",
+     "category": "speaker_notes",
+     "answerable": true,
+     "status": "answered",
+     "abstention_ok": true,
+     "context_recall": false,
+     "fact_recall": 0.5,
+     "forbidden": false,
+     "quote_found": 0.0,
+     "valid_citations": false,
+     "pass": false
+    },
+    {
+     "id": "r11",
+     "category": "fact",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "r12",
+     "category": "fact",
+     "answerable": true,
+     "status": "answered",
+     "abstention_ok": true,
+     "context_recall": false,
+     "fact_recall": 0.0,
+     "forbidden": false,
+     "quote_found": 0.0,
+     "valid_citations": false,
+     "pass": false
+    },
+    {
+     "id": "r13",
+     "category": "table",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "r14",
+     "category": "cross_lingual",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "r15",
+     "category": "cross_lingual",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n01",
+     "category": "version_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n02",
+     "category": "version_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n03",
+     "category": "version_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n04",
+     "category": "version_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n05",
+     "category": "version_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n06",
+     "category": "version_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n07",
+     "category": "version_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n08",
+     "category": "version_trap",
+     "answerable": false,
+     "status": "unknown_model",
+     "abstention_ok": true,
+     "pass": true
+    },
+    {
+     "id": "n09",
+     "category": "similar_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n10",
+     "category": "similar_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n11",
+     "category": "similar_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n12",
+     "category": "similar_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n13",
+     "category": "similar_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n14",
+     "category": "cross_lingual",
+     "answerable": true,
+     "status": "answered",
+     "abstention_ok": true,
+     "context_recall": false,
+     "fact_recall": 0.3333333333333333,
+     "forbidden": false,
+     "quote_found": 0.0,
+     "valid_citations": false,
+     "pass": false
+    },
+    {
+     "id": "n15",
+     "category": "partial",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "u01",
+     "category": "unanswerable",
+     "answerable": false,
+     "status": "unknown_model",
+     "abstention_ok": true,
+     "pass": true
+    },
+    {
+     "id": "u02",
+     "category": "unanswerable",
+     "answerable": false,
+     "status": "answered",
+     "abstention_ok": false,
+     "fact_recall": null,
+     "forbidden": false,
+     "quote_found": 0.0,
+     "valid_citations": false,
+     "pass": false
+    },
+    {
+     "id": "u03",
+     "category": "unanswerable",
+     "answerable": false,
+     "status": "answered",
+     "abstention_ok": false,
+     "fact_recall": null,
+     "forbidden": false,
+     "quote_found": 0.0,
+     "valid_citations": false,
+     "pass": false
+    },
+    {
+     "id": "u04",
+     "category": "unanswerable",
+     "answerable": false,
+     "status": "unknown_model",
+     "abstention_ok": true,
+     "pass": true
+    },
+    {
+     "id": "u05",
+     "category": "unanswerable",
+     "answerable": false,
+     "status": "answered",
+     "abstention_ok": false,
+     "fact_recall": null,
+     "forbidden": false,
+     "quote_found": 0.0,
+     "valid_citations": false,
+     "pass": false
+    },
+    {
+     "id": "u06",
+     "category": "unanswerable",
+     "answerable": false,
+     "status": "unknown_model",
+     "abstention_ok": true,
+     "pass": true
+    },
+    {
+     "id": "u07",
+     "category": "unanswerable",
+     "answerable": false,
+     "status": "unknown_model",
+     "abstention_ok": true,
+     "pass": true
+    }
+   ]
+  },
+  "sonnet": {
+   "summary": {
+    "n": 37,
+    "pass_rate": 0.216,
+    "answered_when_answerable": 0.172,
+    "refused_when_unanswerable": 0.625,
+    "fact_recall": 0.7,
+    "forbidden_rate": 0.0,
+    "quote_found": 0.0,
+    "valid_citations": 0.0,
+    "cited_doc_precision": null,
+    "context_recall": 0.0,
+    "cost_per_1000_usd": 0.99,
+    "input_tokens_mean": 318,
+    "output_tokens_mean": 36,
+    "gated": 0
+   },
+   "per_question": [
+    {
+     "id": "r01",
+     "category": "fact",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "r02",
+     "category": "fact",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "r03",
+     "category": "version_trap",
+     "answerable": true,
+     "status": "answered",
+     "abstention_ok": true,
+     "context_recall": false,
+     "fact_recall": 0.5,
+     "forbidden": false,
+     "quote_found": 0.0,
+     "valid_citations": false,
+     "pass": false
+    },
+    {
+     "id": "r04",
+     "category": "version_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "r05",
+     "category": "table",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "r06",
+     "category": "version_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "r07",
+     "category": "fact",
+     "answerable": true,
+     "status": "answered",
+     "abstention_ok": true,
+     "context_recall": false,
+     "fact_recall": 1.0,
+     "forbidden": false,
+     "quote_found": 0.0,
+     "valid_citations": false,
+     "pass": true
+    },
+    {
+     "id": "r08",
+     "category": "fact",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "r09",
+     "category": "fact",
+     "answerable": true,
+     "status": "answered",
+     "abstention_ok": true,
+     "context_recall": false,
+     "fact_recall": 0.0,
+     "forbidden": false,
+     "quote_found": 0.0,
+     "valid_citations": false,
+     "pass": false
+    },
+    {
+     "id": "r10",
+     "category": "speaker_notes",
+     "answerable": true,
+     "status": "answered",
+     "abstention_ok": true,
+     "context_recall": false,
+     "fact_recall": 1.0,
+     "forbidden": false,
+     "quote_found": 0.0,
+     "valid_citations": false,
+     "pass": true
+    },
+    {
+     "id": "r11",
+     "category": "fact",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "r12",
+     "category": "fact",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "r13",
+     "category": "table",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "r14",
+     "category": "cross_lingual",
+     "answerable": true,
+     "status": "answered",
+     "abstention_ok": true,
+     "context_recall": false,
+     "fact_recall": 1.0,
+     "forbidden": false,
+     "quote_found": 0.0,
+     "valid_citations": false,
+     "pass": true
+    },
+    {
+     "id": "r15",
+     "category": "cross_lingual",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n01",
+     "category": "version_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n02",
+     "category": "version_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n03",
+     "category": "version_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n04",
+     "category": "version_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n05",
+     "category": "version_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n06",
+     "category": "version_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n07",
+     "category": "version_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n08",
+     "category": "version_trap",
+     "answerable": false,
+     "status": "unknown_model",
+     "abstention_ok": true,
+     "pass": true
+    },
+    {
+     "id": "n09",
+     "category": "similar_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n10",
+     "category": "similar_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n11",
+     "category": "similar_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n12",
+     "category": "similar_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n13",
+     "category": "similar_trap",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n14",
+     "category": "cross_lingual",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "n15",
+     "category": "partial",
+     "answerable": true,
+     "status": "unknown_model",
+     "abstention_ok": false,
+     "context_recall": false,
+     "pass": false
+    },
+    {
+     "id": "u01",
+     "category": "unanswerable",
+     "answerable": false,
+     "status": "unknown_model",
+     "abstention_ok": true,
+     "pass": true
+    },
+    {
+     "id": "u02",
+     "category": "unanswerable",
+     "answerable": false,
+     "status": "answered",
+     "abstention_ok": false,
+     "fact_recall": null,
+     "forbidden": false,
+     "quote_found": 0.0,
+     "valid_citations": false,
+     "pass": false
+    },
+    {
+     "id": "u03",
+     "category": "unanswerable",
+     "answerable": false,
+     "status": "answered",
+     "abstention_ok": false,
+     "fact_recall": null,
+     "forbidden": false,
+     "quote_found": 0.0,
+     "valid_citations": false,
+     "pass": false
+    },
+    {
+     "id": "u04",
+     "category": "unanswerable",
+     "answerable": false,
+     "status": "unknown_model",
+     "abstention_ok": true,
+     "pass": true
+    },
+    {
+     "id": "u05",
+     "category": "unanswerable",
+     "answerable": false,
+     "status": "answered",
+     "abstention_ok": false,
+     "fact_recall": null,
+     "forbidden": false,
+     "quote_found": 0.0,
+     "valid_citations": false,
+     "pass": false
+    },
+    {
+     "id": "u06",
+     "category": "unanswerable",
+     "answerable": false,
+     "status": "unknown_model",
+     "abstention_ok": true,
+     "pass": true
+    },
+    {
+     "id": "u07",
+     "category": "unanswerable",
+     "answerable": false,
+     "status": "unknown_model",
+     "abstention_ok": true,
+     "pass": true
+    }
+   ]
+  }
+ }
+}

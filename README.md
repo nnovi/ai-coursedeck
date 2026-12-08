@@ -1,57 +1,130 @@
 # CourseDeck
 
-Teacher assistant: from a lecture-notes PDF to a structured lecture card and a presentation draft in Visme.
+An assistant for university course staff. It answers questions about a course from the
+course's own materials (syllabi, lecture notes, slides; English and Ukrainian) with a
+citation for every statement, says "I don't know" when the materials do not answer, and
+turns a lecture PDF into a lecture card and a slide-deck draft that a person confirms.
 
-Stages:
-1. **Extraction**: PDF → lecture card (Pydantic schema, structured output).
-2. **RAG**: search over lecture-note chunks with document/page citations.
-3. **Agent**: builds a presentation draft from retrieved material.
-4. **Service**: FastAPI, batch processing of new documents.
+## Problem and users
 
-## Quick start
+Course materials are scattered over syllabi, lecture PDFs, slides and course pages, a new
+version every year, in two languages. The same questions come back every term, and each
+answer means opening documents by hand. CourseDeck serves three kinds of course staff:
 
-Requires Python 3.11+. Optional: [Ollama](https://ollama.com) for the local model.
+| user | the job today | what CourseDeck does | measured |
+|---|---|---|---|
+| **course assistant (TA)** | answers students' recurring questions: grading, dates, topics, readings, for the right course and year | searches the materials and answers with citations, or "I don't know" | 36 of 37 test questions right with a source (0.973), 8 of 8 unanswerable ones refused; ~10 s for a new question, ~2 s for a repeated one; $1.07 per 1000 answers |
+| **lecturer** | prepares a lecture from existing PDFs | PDF → structured lecture card; a slide-deck draft, written only after the person confirms | cards: 0.93 accuracy, 50 of 50 valid, 5–7% hallucinated facts, ~$2 per 1000 documents; 0 actions without confirmation in 4 of 4 tasks |
+| **department coordinator** | looks across courses: which runs exist, what the staff decided in internal notes | the course catalog and staff notes through an MCP server, each staff group sees only its own notes | 5 of 5 catalog tasks, including 2 of 2 refusals of another group's notes; the answer cache never mixes groups (a test) |
+
+The people who run the service get the production side: a daily budget per key, alerts that
+say what to do, and answers that degrade instead of failing (see "API (production
+service)").
+
+These are **target users**: the project has no field study. Usefulness is measured on test
+sets (below and REPORT §13), not on real users; a pilot with one real course is the next
+step.
+
+## Why not something simpler
+
+Measured on the same questions (REPORT §13):
+
+| approach | result |
+|---|---|
+| **keyword search** (what a site search does: BM25 only) | the passage with the answer first for 0.60 of the questions, in the top 5 for 0.80; one is not in the top 10 |
+| **CourseDeck's search** (meaning + keywords + reranking + course and year filters) | first for 0.80, in the top 5 for 1.00 |
+| **a chat model without the materials** (the same Haiku; Sonnet in brackets) | 0.162 (0.216) right; it cannot answer course-specific questions, cites nothing, and answers questions the materials do not cover (18.06 credits: Haiku "4 units", Sonnet "12 units") |
+| **CourseDeck** (the same Haiku with the materials) | 0.973 right, every statement cited |
+
+- **Why a model at all.** The questions are free text, often in Ukrainian about English
+  materials, and the answer is often a row of a table or a line of a slide. An FAQ cannot
+  hold every course × year × question, and keyword search does not cross languages.
+- **Why an agent.** One question can need several sources (the materials, the course
+  catalog, the staff notes, with access by group), and the deck draft is an action with a
+  side effect that must wait for a person's confirmation.
+- **For scale, not ours:** in a 2025 Gallup / Walton Family Foundation survey of US school
+  teachers, those who use AI weekly reported saving 5.9 hours a week (self-reported;
+  [Gallup](https://news.gallup.com/poll/691967/three-teachers-weekly-saving-time.aspx)).
+
+## How usefulness is measured
+
+- **Offline, on every change** (CI): the share of answers right with a source, refusals
+  when the materials do not answer, faithfulness by an LLM judge calibrated on labels
+  (REPORT §7); 32 agent tasks (§8); guardrail cases (§10).
+- **Time and cost per answer:** the latency and cost benchmark (§9).
+- **In production:** the share of "I don't know" answers
+  (`coursedeck_dont_know_answers_total`): a jump means the search stopped finding what
+  people ask; the share of degraded answers; the spend per key.
+
+## Run it
+
+Requires Docker, an Anthropic API key, and about 5 GB for the search models (downloaded
+once).
 
 ```bash
-git clone https://github.com/nnovi/ai-coursedeck.git
-cd ai-coursedeck
-python -m venv .venv
-.venv/Scripts/activate            # Windows; use `source .venv/bin/activate` elsewhere
-pip install -e ".[dev]"
-cp .env.example .env              # add ANTHROPIC_API_KEY and/or OPENROUTER_API_KEY
-
-python main.py                    # or: make run
+git clone https://github.com/nnovi/ai-coursedeck.git && cd ai-coursedeck
+cp .env.example .env     # set ANTHROPIC_API_KEY and COURSEDECK_API_KEYS (name:group:key)
+docker compose up --build
+# API: http://localhost:8000/docs  Grafana: http://localhost:3000
 ```
 
-`main.py` runs the experiment matrix from `configs/experiments.toml` and writes the
-comparison table to `results/comparison.md`. Results already in `results/runs/` are reused,
-so on a fresh clone it only recomputes the metrics (no API cost, no keys needed).
-
-- `python main.py --local` — also run local Qwen3-VL experiments
-  (`ollama pull qwen3-vl:4b-instruct` fits a laptop; `qwen3-vl:8b-instruct` needs ~16 GB VRAM).
-- `python main.py --only NAME --force` — rerun one experiment;
-  `--dry-run` shows what would run.
-- `python -m pytest -q` — tests.
-
-The comparison and the production choice are in [REPORT.md](REPORT.md). How the project was
-built with a coding agent, and how its code was verified: [REFLECTION.md](REFLECTION.md);
-the agent's working rules: [CLAUDE.md](CLAUDE.md).
-
-**RAG part** (search over course materials, answers with citations, evals):
+Without a key (Python 3.11+, `pip install -e ".[dev]"`): the evals replay from the
+committed caches, with no API call and no GPU:
 
 ```bash
-python main.py --rag              # or: make rag — index, retrieval eval, answer eval + judge
-make ask Q="How was 12.010 graded in Fall 2011?"
+python main.py --rag      # retrieval and answer evals with the judge, thresholds
+python main.py --agent    # unit tests, then the 32 agent tasks
+python -m coursedeck.rag.baseline   # the chat model without the materials
 ```
 
-On a fresh clone it runs from the committed caches (embeddings, rerank scores, model
-replies): no GPU and no API key needed. Results: [REPORT.md, section 7](REPORT.md#7-rag-on-course-materials-retrieval-answers-evals).
-
-**API** (the agent as a service, with Redis):
+## Example requests
 
 ```bash
-docker compose up --build         # http://localhost:8000/docs; see "API (production service)"
+curl -s localhost:8000/v1/ask -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+     -d '{"question": "Як оцінювався курс 12.010 восени 2011 року?"}'
 ```
+
+> Курс 12.010 (Computational Methods of Scientific Programming, осінь 2011) оцінювався так:
+> - Домашні завдання: 80%. … [html-12-010-f11-syllabus#001]
+> - Фінальний проєкт: 20% [html-12-010-f11-syllabus#001].
+> - Окремого фінального іспиту немає … [html-12-010-f11-syllabus#001].
+>
+> `stop_reason: end_turn`, 4 citations, $0.0013, Haiku, 2 steps.
+
+A Ukrainian question, an English syllabus, and the 2011 run rather than the 2024 one
+(which grades differently).
+
+```bash
+curl -s localhost:8000/v1/ask -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+     -d '{"question": "How many units of credit is 18.06 Linear Algebra?"}'
+```
+
+> I don't know: the course materials do not cover this. I searched for 18.06 Linear
+> Algebra and found no 18.06 course pages in the library …
+>
+> No citations, $0.0005.
+
+The same question without the materials got "4 units" from Haiku and "12 units" from
+Sonnet. Streaming (`/v1/ask/stream`), background jobs, action confirmation and traces:
+"API (production service)". A blocked prompt injection: "Guardrails and threat model".
+
+## Limitations
+
+- **Target users, no field study.** Usefulness is measured on test sets of 37 answer
+  questions, 15 retrieval questions and 32 agent tasks, written by the project.
+- **Small sets for some users.** The coordinator's tasks are 5; the lecturer's deck-draft
+  *content* is not evaluated (only that it needs confirmation).
+- **Guardrails are rules.** 3 of 18 paraphrased attacks pass the input rules (their
+  effect is limited in code); names and addresses are not masked (REPORT §10.6).
+- **One model provider.** If Anthropic is down, answers are search-only passages, not a
+  written answer (REPORT §12.6).
+- **One machine, one search at a time:** about 460 new-search requests per hour per
+  process; no load test (REPORT §9.6).
+- More: REPORT §6 (extraction), §11.6 (observability).
+
+The rest of this README is the technical reference, part by part. How the project was
+built with a coding agent: [REFLECTION.md](REFLECTION.md); the agent's working rules:
+[CLAUDE.md](CLAUDE.md).
 
 ## Layout
 
@@ -59,7 +132,8 @@ docker compose up --build         # http://localhost:8000/docs; see "API (produc
 main.py               one-command benchmark: run missing experiments, score, compare
 configs/              experiment matrix (models, input modes, prompt versions, sampling)
 prompts/extract/      versioned prompts v1..v3 + CHANGELOG.md
-prompts/rag/          versioned RAG answer prompts v1..v3 + CHANGELOG.md
+prompts/rag/          versioned RAG answer prompts v1..v3, the closed-book baseline prompt
+                      + CHANGELOG.md
 prompts/judge/        versioned LLM-judge prompts v1..v3 + CHANGELOG.md (calibration history)
 prompts/agent/        agent system prompts v1..v3, history summary prompt + CHANGELOG.md
 prompts/tools/, mcp/  tool and MCP-tool descriptions (versioned JSON) + CHANGELOG.md
@@ -75,7 +149,8 @@ src/coursedeck/
   dataset/            manifests, PDF inspection, fetching by manifest
   rag/                RAG corpus manifest, parsers (PDF/HTML/DOCX/PPTX), cleaning,
                       deduplication, chunking, ingestion CLI; index and hybrid search;
-                      answers with citations (answer.py)
+                      answers with citations (answer.py); the baseline without the
+                      materials (baseline.py)
   agent/              agent loop with limits, tool runtime (validation, retries, faults,
                       confirmation), tools, MCP client, memory, chat CLI, task-set evals,
                       model fallback chain and circuit breaker (fallback.py)
@@ -95,7 +170,8 @@ data/rag/             RAG corpus manifest, raw HTML/DOCX, chunks.jsonl, ingest r
 evals/                retrieval questions, answer testset, judge labels + labelling guide,
                       thresholds.toml (CI gates)
 results/rag/          chunking comparison, retrieval quality (recall@k, MRR), answers per
-                      prompt version and answer quality (answers.md)
+                      prompt version and answer quality (answers.md); closed_book/: the
+                      same questions to a chat model without the materials (REPORT §13)
 results/bench/        API latency and cost benchmark per configuration (REPORT §9)
 results/guard/        guardrail eval results (REPORT §10)
 results/observability/  the alert drill: a simulated outage, the alert, its resolution (§11)
@@ -104,7 +180,10 @@ data/pdfs/            core documents (tier 50, committed)
 data/golden/          hand-labelled golden set (+ annotation guide)
 results/runs/         model outputs per experiment (config, per-document JSON, summary)
 results/comparison.md metrics table: model x mode x prompt x sampling
-scripts/              dataset collection and selection; the alert drill (alert_drill.py)
+scripts/              dataset collection and selection; the alert drill (alert_drill.py) and
+                      the live fallback demo (fallback_demo.py)
+docs/pitch/           the course-project pitch: demo script with recorded outputs, slides
+docs/superpowers/     the design and plan of the course-project submission
 tests/
 ```
 
@@ -154,6 +233,22 @@ by text fingerprint and lecture heading. Manual decisions live in
 `scripts/exclude.json`.
 
 ## Extraction
+
+The extraction benchmark (part 1) runs the experiment matrix of
+`configs/experiments.toml` and writes `results/comparison.md`. Results already in
+`results/runs/` are reused, so on a fresh clone it only recomputes the metrics (no API
+cost, no keys needed).
+
+```bash
+python main.py                    # or: make run
+```
+
+- `python main.py --local` — also run local Qwen3-VL experiments
+  (`ollama pull qwen3-vl:4b-instruct` fits a laptop; `qwen3-vl:8b-instruct` needs ~16 GB VRAM).
+- `python main.py --only NAME --force` — rerun one experiment;
+  `--dry-run` shows what would run.
+
+The comparison and the production choice are in [REPORT.md](REPORT.md).
 
 A single run outside the matrix:
 

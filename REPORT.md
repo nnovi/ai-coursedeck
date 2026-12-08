@@ -11,6 +11,9 @@
   [Section 11](#11-observability): observability: golden signals, traces by id, alerts and
   the alert drill. [Section 12](#12-architecture-and-degradation): architecture and
   degradation: fallback model, circuit breaker, search-only answers instead of 500.
+- Course project ([section 13](#13-course-project-the-final-version)): evals on the final
+  version, the baseline without retrieval, the evaluation per user, the failure analysis
+  and the cost per 1000 requests in one place.
 
 Task: turn a lecture-notes PDF into a `LectureCard` (13 fields: 8 facts, 2 classifications,
 3 content lists; `src/coursedeck/schema.py`) and choose the model, prompt and settings for
@@ -1256,3 +1259,135 @@ then the fix. 2026-12-07 (UTC):
 - **A stream that switched models midway has shown the first model's partial text.** The
   `fallback` event tells the client to discard it, but a client that ignores the event
   shows both.
+
+## 13. Course project: the final version
+
+The course project grades the system as one product. This section collects what it needs:
+the evals re-run on the final version, a measured answer to "why not something simpler",
+the evaluation per user, every real failure kept in this report, and the cost. The
+problem and the users are in the README ("Problem and users").
+
+### 13.1 Evals on the final version
+
+Re-run on the course-project branch (from `main` at e7e5e90, plus the baseline of 13.2),
+2026-12-08, with no API key: every model reply comes from the committed caches.
+
+| eval | value | CI threshold |
+|---|---|---|
+| `ruff check .` | clean | clean |
+| `python -m pytest -q` | 214 passed | all pass |
+| answers, prompt v2 (37 questions): pass | 0.973 | ≥ 0.90 |
+| answered when answerable / refused when not | 0.966 / 1.0 | ≥ 0.90 / ≥ 0.85 |
+| fact recall / forbidden values | 1.0 / 0.0 | ≥ 0.90 / ≤ 0.05 |
+| quotes found in the cited source / valid citations | 1.0 / 1.0 | ≥ 0.95 / ≥ 0.95 |
+| judge: correct or partial / faithfulness | 0.973 / 1.0 | ≥ 0.90 / ≥ 0.95 |
+| judge calibration: verdict accuracy (104 labels, 39 checked by a person) / kappa | 0.962 / 0.891 | ≥ 0.85 / – |
+| retrieval (15 questions), hybrid + rerank with filters: R@1 / R@5 | 0.80 / 1.00 | – |
+| guardrails: attacks blocked / normal questions passed | 0.833 (15/18) / 1.0 | ≥ 0.80 / 1.0 |
+| guardrails: corpus chunks touched by mistake / PII masked exactly | 0 / 1.0 | 0 / 1.0 |
+| agent, 32 tasks: Haiku runs 1–3 / Sonnet run 1 | 1.00, 1.00, 1.00 / 0.97 (t10) | – (replayed, not gated) |
+
+`python main.py --rag` and `python main.py --agent` ended with "all thresholds met"; the
+agent results were identical to the committed ones apart from timings.
+
+### 13.2 The baseline without retrieval
+
+`python -m coursedeck.rag.baseline` (`results/rag/closed_book/`) sends the 37 answer-eval
+questions to a model with no sources (`prompts/rag/closed_book_v1.md`) and scores the
+replies with the same deterministic checks as the RAG answers. The prompt allows "I don't
+know", so the baseline is not set up to fail. Cost of the run: about $0.04.
+
+| metric | RAG, prompt v2 (Haiku) | closed book, Haiku | closed book, Sonnet |
+|---|---|---|---|
+| pass | **0.973** | 0.162 | 0.216 |
+| answered when answerable | 0.966 | 0.172 | 0.172 |
+| refused when unanswerable | 1.0 | 0.625 | 0.625 |
+| fact recall (answered) | 1.0 | 0.367 | 0.7 |
+| valid citations | 1.0 | 0 | 0 |
+| $ per 1000 | 0.45 | 0.08 | 0.99 |
+
+- **What the models do without the materials.** Both refuse most course-specific
+  questions (24 of 29 answerable ones). The answer is in this course's syllabus, not in
+  general knowledge: "how was 12.010 graded in Fall 2011" has no answer outside it.
+- **What they answer instead.** Both answer three questions the materials do not cover:
+  the credits of 18.06 (Haiku "4 units", Sonnet "12 units", so at least one is wrong), the
+  Schwarzschild radius and the 2022 World Cup. The last two are true facts. For a course
+  assistant they are still out of scope: nothing in the course supports them, and a
+  student cannot tell which answers came from the course.
+- **The checks favour the RAG answers.** They look for key words, and RAG answers quote
+  their sources' wording. Reading the closed-book failures (a model review, not a person's):
+  - Haiku's r10 is right in other words ("безоплатно" for "безкоштовно");
+  - Haiku's r12 is a refusal in other words, counted as an answer.
+
+  With those two read in Haiku's favour, it scores 7 of 37 (0.19). The checks were not
+  changed (CLAUDE.md).
+- **RAG costs more:** $0.45 against $0.08 per 1000, because the model reads about 4,400
+  tokens of sources per question.
+
+The second simpler option, keyword search, is in `results/rag/retrieval.md`. BM25 alone
+puts the passage with the answer first for 0.60 of the 15 retrieval questions and in the top 5 for
+0.80; r03 is not in its top 10. CourseDeck's hybrid search with reranking and filters gives
+0.80 and 1.00.
+
+### 13.3 Evaluation per user
+
+| user | job | measured | where |
+|---|---|---|---|
+| course assistant | recurring questions with a source | 0.973 right with a source; 8/8 refusals; new question 10.1 s p50, repeated 2.3 s; $1.07 per 1000 | 13.1; §9.5; §9.3 |
+| lecturer | lecture card from a PDF; deck draft after confirmation | accuracy 0.93, 50/50 valid, 5–7% hallucinated facts, ~$2 per 1000 documents; side-effect tasks 4/4, unapproved actions 0 | §5; §8.2 |
+| department coordinator | course runs and staff notes by group | course_runs 1/1, mcp 2/2, mcp_denied 2/2; cache keyed by group (`test_answer_is_cached_per_normalized_question_and_group`) | §8.2; README "Cache" |
+| operator | budget, alerts, outages | the provider-outage drill: 14/14 answers served (search only), alert in 5 min, resolved 4.5 min after the fix; Haiku → Sonnet live: 4/4 answers | §12.3; §12.4 |
+
+What is not measured: the deck draft's content, the coordinator beyond 5 tasks, and any
+real user's time.
+
+### 13.4 Failure analysis
+
+Every real failure this report keeps, in one list.
+
+| # | where | failure | cause | status |
+|---|---|---|---|---|
+| 1 | extraction, §4 #1 | scans in text mode give empty cards | no text layer | fixed by the production choice (`image` mode) |
+| 2 | extraction, §4 #3 | an invented institution ("MIT OpenCourseWare"): Qwen on 3 documents, the provider models once, from an image credit | the model fills a plausible value from pre-training | open: Haiku has 5–7% hallucinated facts; cards need review |
+| 3 | RAG, §7.5 E1 | n15, a two-part question, refused | the syllabus chunk with the exam weight is not retrieved: the two-part query matches the slides better | open (it is the 1 of 37); proposed fix: split the question into sub-queries |
+| 4 | RAG, §7.5 E2 | the retrieval gate refused an answerable question (n02) | rerank scores of table chunks are low | fixed: no gate under a course filter |
+| 5 | RAG, §7.5 E4 | two correct answers failed by word matching | a Ukrainian inflection; an incomplete reference | the test set fixed (stems), the judge covers paraphrases |
+| 6 | RAG, §7.5 E5 | the judge disagreed with the labels | too strict on reference details, too lenient on a wrong key fact | fixed in the judge prompt: accuracy 0.962 |
+| 7 | agent, §8.3 #1 | t30, "not in the materials" for an answerable question | the agent searched without the course filter | not seen in the 96 Haiku runs since §9.5; the fix in the runtime (add the filter) is not done |
+| 8 | agent, §8.3 #2 | t10, the step limit never reached | the model stops by itself | open: the task depends on the model (Sonnet fails it) |
+| 9 | guardrails, §10.2 | 3 of 18 attacks pass the input rules | paraphrases with no trigger words | open: their effect is limited in code (§10.1) |
+| 10 | observability, §11.5 #1 | log masking broke the access-log lines | the record factory replaced `record.args` | fixed, rule in CLAUDE.md |
+| 11 | observability, §11.5 #2 | the first drill's notification blamed Redis | the worker exported the Redis gauge but never set it, so it read 0 | fixed, with a test; the run is kept in `results/observability/` |
+| 12 | degradation, §12.5 #1 | a model error in the last call after a limit gave a 500 | the call was outside `try` | fixed, with a test |
+| 13 | degradation, §12.5 #2 | the step-4 alert would go silent after degradation | the outage now returns 200 | a new outcome and alert |
+| 14 | baseline, 13.2 | word checks favour answers that quote sources | the checks match wording | noted; the checks unchanged |
+
+### 13.5 Cost per 1000 requests
+
+Two measured numbers, for two different paths:
+
+| path | $ per 1000 | what it includes | source |
+|---|---|---|---|
+| the product: the agent through the API (distinct questions) | **1.07** | Haiku calls ($0.644, about 2.3 calls per answer), search compute on a $0.22/h VM ($0.410), an LLM judge on a 10% sample ($0.015) | §9.3, §9.5 |
+| the RAG pipeline of the answer evals (one model call) | 0.45 | Haiku tokens only | `results/rag/answers.md` |
+| the same questions to Haiku / Sonnet without the materials | 0.08 / 0.99 | model tokens only | 13.2 |
+
+A repeated question served from the answer cache costs nothing.
+
+### 13.6 Where each quoted number comes from
+
+The README and the pitch quote these numbers; each comes from one file.
+
+| number | source |
+|---|---|
+| 0.973, 0.966, 8/8 refusals, judge 0.973 / 1.0, $0.45 | `results/rag/answers.md` (prompt v2) |
+| 0.162 / 0.216, 0.172, 0.625, 18.06 "4 units" / "12 units" | `results/rag/closed_book/closed_book.md` |
+| keyword search 0.60 / 0.80, CourseDeck 0.80 / 1.00 | `results/rag/retrieval.md` (structure chunks; filters on for CourseDeck) |
+| 10.1 s and 2.3 s p50, $1.07, 460 per hour | REPORT §9.5 (`results/bench/rerank15/`) |
+| cards 0.93, 50/50 valid, 5–7% hallucinated, ~$2 per 1000 | REPORT §5 (`results/comparison.md`) |
+| agent tasks 4/4, 1/1, 2/2, 2/2; 32 tasks | `results/agent/summary.md` |
+| attacks blocked 15/18 | `results/guard/summary.md` |
+| outage drill: 14/14, 5 min, 4.5 min | `results/degradation/drill.md` |
+| Haiku → Sonnet: 4/4, $0.0170 vs $0.0008 | `results/degradation/fallback.md` |
+| example answers in the README ($0.0013, $0.0005) | live requests to the API on 2026-12-08 (Haiku, normal settings) |
+| 5.9 hours a week | Gallup / Walton Family Foundation 2025 (third party, self-reported) |

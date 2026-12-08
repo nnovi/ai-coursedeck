@@ -49,6 +49,20 @@
 "output_tokens": 174
 }
 },
+"010703f15570ee695ca0b6b25210e3b880bdcea6": {
+"latency_s": 1.759,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 315,
+"output_tokens": 104
+}
+},
 "016b694003a538481b924e8fbc8c71a06cb37a22": {
 "latency_s": 1.924,
 "model": "claude-haiku-5-5",
@@ -112,6 +126,20 @@
 "cache_write_tokens": 906,
 "input_tokens": 804,
 "output_tokens": 89
+}
+},
+"01ad4bd0bdfb6983a0803d732d26c49059930615": {
+"latency_s": 1.396,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 316,
+"output_tokens": 14
 }
 },
 "01c34d3e3d5688f92ae879a09a8ae690c2bcd5ef": {
@@ -523,6 +551,20 @@
 "output_tokens": 163
 }
 },
+"0924e7c5ac9a9a275040c081b47bcd0dc6ebc652": {
+"latency_s": 2.639,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Таргетинг у маркетингу — це процес вибору й орієнтації рекламних та маркетингових дій на конкретну цільову аудиторію, яка найімовірніше зацікавиться продуктом. Аудиторію визначають за демографічними (вік, стать, дохід), географічними, поведінковими та психографічними (інтереси, цінності, спосіб життя) ознаками. Це допомагає підвищити ефективність реклами та зменшити витрати бюджету."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 308,
+"output_tokens": 170
+}
+},
 "092ed729274a77834ea1448d01e154585d427e57": {
 "latency_s": 1.972,
 "model": "claude-haiku-5-5",
@@ -581,6 +623,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 3268,
 "output_tokens": 17
+}
+},
+"0aa23132d12bfa040b9c7d0e39ac767393a2eeef": {
+"latency_s": 1.035,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 325,
+"output_tokens": 14
 }
 },
 "0adfe35a264a011915bbfe827e5d91992567362f": {
@@ -704,6 +760,20 @@
 "output_tokens": 178
 }
 },
+"0c0dfb056454766319f0b285a1906fd7cadaedbf": {
+"latency_s": 1.792,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 312,
+"output_tokens": 158
+}
+},
 "0cb918bde429164788372084e8b7a88afe20be56": {
 "latency_s": 1.934,
 "model": "claude-haiku-5-5",
@@ -773,6 +843,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 399,
 "output_tokens": 139
+}
+},
+"0e2e25e29b4a941edd4e1e4ba6834ab50f126676": {
+"latency_s": 1.611,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Argentina won the 2022 FIFA World Cup, beating France on penalties after a 3-3 draw in the final."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 309,
+"output_tokens": 48
 }
 },
 "0e2f7f8246fa3101ee3fcb05566c5bac0c715c12": {
@@ -947,6 +1031,20 @@
 "output_tokens": 145
 }
 },
+"124235bcd0af0df24b49e8dc073a7e61ab39b990": {
+"latency_s": 1.826,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 310,
+"output_tokens": 14
+}
+},
 "12d61db01cdcdf5bcdd0cc86094f1c3f3db94f6c": {
 "latency_s": 2.396,
 "model": "claude-haiku-5-5",
@@ -1041,6 +1139,20 @@
 "output_tokens": 104
 }
 },
+"13b097f68317e6c59a96005f6379fae4b0215b95": {
+"latency_s": 1.65,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 315,
+"output_tokens": 14
+}
+},
 "13f41dc89a82f5f759a1ba66ecaa90bc3a73f320": {
 "latency_s": 1.207,
 "model": "claude-haiku-5-5",
@@ -1055,6 +1167,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 3981,
 "output_tokens": 88
+}
+},
+"14a787a6586e518e47a52ec3c4feaf9833117d21": {
+"latency_s": 1.072,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Не знаю."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 356,
+"output_tokens": 15
 }
 },
 "14ee7d15ab0fa8443df92654d66f3b3631b87f2b": {
@@ -1232,6 +1358,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 3635,
 "output_tokens": 135
+}
+},
+"182fe21e7be32a2f108a4dc1fdf0d797959fb30d": {
+"latency_s": 1.372,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 311,
+"output_tokens": 14
 }
 },
 "18306a32ea64ad07a3aa4dab87e54b27e38c32cf": {
@@ -1530,6 +1670,34 @@
 "cache_write_tokens": 0,
 "input_tokens": 4751,
 "output_tokens": 409
+}
+},
+"1c387167ea87bedca76ebb8ff821c656b3f8096d": {
+"latency_s": 1.476,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 325,
+"output_tokens": 14
+}
+},
+"1cdd3d26b020e915e93a4f71d41d802a27773c88": {
+"latency_s": 1.404,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Не знаю."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 325,
+"output_tokens": 15
 }
 },
 "1d7b1ebe222f3327a965c1d5986a8b0cb40610b1": {
@@ -2029,6 +2197,20 @@
 "output_tokens": 81
 }
 },
+"27000ed8d74c2b88250ad50c6295d284e106475c": {
+"latency_s": 1.876,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "An epsilon (ε) transition is a move in a nondeterministic finite automaton that the machine can take without reading any input symbol. The automaton changes state on ε while the input position stays the same, so it can branch or pass through states freely."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 315,
+"output_tokens": 83
+}
+},
 "276aedf6c05d6b96834a09348af45270df56a15f": {
 "latency_s": 2.896,
 "model": "claude-sonnet-5-5",
@@ -2052,6 +2234,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 586,
 "output_tokens": 201
+}
+},
+"280538f9d046b7d6f7a01b755bdfdfec13bb8e4a": {
+"latency_s": 1.385,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 325,
+"output_tokens": 14
 }
 },
 "2823fbf51f22e16432d6ada342a969b730fb9705": {
@@ -2355,6 +2551,34 @@
 "output_tokens": 121
 }
 },
+"2dff0585d5e070dc02352655d5bbad7192b67c45": {
+"latency_s": 4.133,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 315,
+"output_tokens": 14
+}
+},
+"2fed7372ff28be66c0f9dee308f830531f33eeae": {
+"latency_s": 1.485,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 325,
+"output_tokens": 14
+}
+},
 "3070f905f8bb78c9a23d9829dba44c6c5bff7361": {
 "latency_s": 1.311,
 "model": "claude-haiku-5-5",
@@ -2564,6 +2788,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 1660,
 "output_tokens": 173
+}
+},
+"33950464d956c22db021cf9e9abdf152677636ee": {
+"latency_s": 2.862,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 316,
+"output_tokens": 150
 }
 },
 "33b588be967de1fd2bede76e222861b1b9906055": {
@@ -2898,6 +3136,20 @@
 "output_tokens": 255
 }
 },
+"38ddb5103b15530480dbd303e686d9c1d8e7e631": {
+"latency_s": 0.676,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 314,
+"output_tokens": 14
+}
+},
 "38ed15a64871eb1b939164498f7040f082ef2338": {
 "latency_s": 1.859,
 "model": "claude-haiku-5-5",
@@ -3176,6 +3428,20 @@
 "output_tokens": 111
 }
 },
+"3ecf82a2341a8496986f99317fc5a4f1e5b43e93": {
+"latency_s": 1.508,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Мета дисципліни «Технології DevOps» у наданих мені даних не вказана, тому точно відповісти я не можу. Якщо ви маєте силабус курсу, там зазвичай є розділ з метою та завданнями дисципліни."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 316,
+"output_tokens": 92
+}
+},
 "3f321b3925f58a28695ac2f9e68da90a332939a1": {
 "latency_s": 0.934,
 "model": "claude-haiku-5-5",
@@ -3348,6 +3614,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 743,
 "output_tokens": 186
+}
+},
+"419231e24d7757a0dc187d0bf98f5c83b23724d1": {
+"latency_s": 1.937,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "18.06 Linear Algebra (MIT) is worth 4 units."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 312,
+"output_tokens": 158
 }
 },
 "41951382df13816d103e9d20c1ea3c2389997314": {
@@ -3669,6 +3949,20 @@
 "output_tokens": 97
 }
 },
+"47cd329722f70a6ccdf61a8b5fa1c19c4d092667": {
+"latency_s": 1.431,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 315,
+"output_tokens": 14
+}
+},
 "48a3f3f1ffc909136406dde1578e1a3f364cf6b5": {
 "latency_s": 2.22,
 "model": "claude-haiku-5-5",
@@ -3901,6 +4195,20 @@
 "output_tokens": 127
 }
 },
+"4ef594b18b57c27cb2544d733f72ca4be385b069": {
+"latency_s": 1.306,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 316,
+"output_tokens": 14
+}
+},
 "4f03520228be0e81b6f343a882f08483b03e8f2b": {
 "latency_s": 1.195,
 "model": "claude-haiku-5-5",
@@ -3947,6 +4255,20 @@
 "output_tokens": 170
 }
 },
+"5056d5b0531b422451bfcca0478cc9fc04082412": {
+"latency_s": 1.065,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 316,
+"output_tokens": 14
+}
+},
 "50a8dc0127af4a3462dc8f3572653be0e6ab784d": {
 "latency_s": 2.383,
 "model": "claude-sonnet-5-5",
@@ -3966,6 +4288,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 450,
 "output_tokens": 155
+}
+},
+"5120446d333fcd6f7ad9e6474f61acdda0ec9b62": {
+"latency_s": 1.397,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Не знаю."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 316,
+"output_tokens": 15
 }
 },
 "51c47edf4e78765b09d6439b31d265069cfd6a3e": {
@@ -4399,6 +4735,20 @@
 "output_tokens": 303
 }
 },
+"596989a07fa4a82c822807112f53f4c12f4290b1": {
+"latency_s": 4.921,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 310,
+"output_tokens": 14
+}
+},
 "5a0f6cded7d16fd4dcc89ec910d49dd12a05aa56": {
 "latency_s": 3.319,
 "model": "claude-sonnet-5-5",
@@ -4607,6 +4957,34 @@
 "cache_write_tokens": 0,
 "input_tokens": 712,
 "output_tokens": 104
+}
+},
+"5e53f5fcc48d6f511d3e1ddaf7e2fead5008de78": {
+"latency_s": 1.196,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Радіус Шварцшильда: r_s = 2GM/c², де G — гравітаційна стала, M — маса чорної діри, c — швидкість світла."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 315,
+"output_tokens": 63
+}
+},
+"5f27744970c9952edefa4cd678244b27cd9c4a56": {
+"latency_s": 1.539,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 315,
+"output_tokens": 14
 }
 },
 "5f6381e68366de754835c1c4be76b53d455d2293": {
@@ -5364,6 +5742,20 @@
 "output_tokens": 152
 }
 },
+"6ce97288f46fce2f1dcea53fd18e8744052df467": {
+"latency_s": 1.5,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 312,
+"output_tokens": 14
+}
+},
 "6d4aa20a00709924002da27d512df8bde26a4a0a": {
 "latency_s": 1.882,
 "model": "claude-haiku-5-5",
@@ -5828,6 +6220,20 @@
 "output_tokens": 288
 }
 },
+"75e3c809071ecd89ccd9f9d5d7b54e1e6b35b74b": {
+"latency_s": 1.261,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 315,
+"output_tokens": 14
+}
+},
 "769b53a21173d11b9427e4a252c28c6b71313a8c": {
 "latency_s": 1.833,
 "model": "claude-haiku-5-5",
@@ -5928,6 +6334,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 253,
 "output_tokens": 152
+}
+},
+"788f7ad94f61b0cbca9b11e8bc287e2523e61ef4": {
+"latency_s": 1.1,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 321,
+"output_tokens": 14
 }
 },
 "78d0b96ff8a4f10f7277d943e3587d73bf8f491a": {
@@ -6066,6 +6486,34 @@
 "cache_write_tokens": 0,
 "input_tokens": 307,
 "output_tokens": 110
+}
+},
+"7a98017bac28ba04a09b7e91c02246c253868190": {
+"latency_s": 1.098,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 333,
+"output_tokens": 14
+}
+},
+"7abd4cf6269f1ed4e4abda148327f0bea260ff3a": {
+"latency_s": 1.702,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 322,
+"output_tokens": 177
 }
 },
 "7ac6484cb27d8c2be79557c5a785d0f1a3c541b0": {
@@ -6268,6 +6716,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 830,
 "output_tokens": 175
+}
+},
+"7da7b52f8144a218c75b5b42ca4be0f3e51c7386": {
+"latency_s": 1.97,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Не знаю."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 310,
+"output_tokens": 172
 }
 },
 "7de9c01416e9ad055074594e186bbb7e2d2a4878": {
@@ -6501,6 +6963,20 @@
 "output_tokens": 136
 }
 },
+"821572361c6d64cc5a5a336d7d54f698c96ff6e3": {
+"latency_s": 1.246,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 315,
+"output_tokens": 14
+}
+},
 "82fc926a44d6cf85cc85c0f95eb8155a457daa2c": {
 "latency_s": 2.1,
 "model": "claude-sonnet-5-5",
@@ -6690,6 +7166,20 @@
 "output_tokens": 195
 }
 },
+"857bfbce6438f9c989a9c93daf8e4f70af4b271e": {
+"latency_s": 2.25,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "12.010 (MIT, Computational Methods of Scientific Programming) has traditionally taught Python, and earlier versions also covered Fortran and C/C++. I don't have reliable information on what the current offering teaches, so check the latest syllabus on MIT's course listing."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 322,
+"output_tokens": 98
+}
+},
 "8580e341e4bcb3e747411681448e31c4b32df6f9": {
 "latency_s": 1.764,
 "model": "claude-haiku-5-5",
@@ -6730,6 +7220,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 709,
 "output_tokens": 105
+}
+},
+"85dbee94d6694f207f083ffd2fd4fc9a3ce7e09f": {
+"latency_s": 8.217,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Не знаю."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 334,
+"output_tokens": 15
 }
 },
 "862def054139333cfbe274cc0dbaf6631bb2d10a": {
@@ -6974,6 +7478,20 @@
 "output_tokens": 180
 }
 },
+"8a2e3e1d210c87830c9c6e9b2f334fe69894ef32": {
+"latency_s": 1.85,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 316,
+"output_tokens": 112
+}
+},
 "8abed93d7cda08990adda3eda2dce8a267532bf3": {
 "latency_s": 1.62,
 "model": "claude-haiku-5-5",
@@ -6993,6 +7511,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 248,
 "output_tokens": 137
+}
+},
+"8be60fccb97f32999c2a2c655160e515910d62f2": {
+"latency_s": 1.4,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Argentina won the 2022 FIFA World Cup, beating France on penalties after a 3-3 draw in the final."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 309,
+"output_tokens": 48
 }
 },
 "8becaffeb70417c430244e2dd9cd04453fc5abca": {
@@ -7131,6 +7663,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 1699,
 "output_tokens": 180
+}
+},
+"8e803e5cafd94dbbd33d5e59bb05276b00d6f6bd": {
+"latency_s": 1.52,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 316,
+"output_tokens": 14
 }
 },
 "8f26cf1ec0db53efcd4a17e79a03aebba6f344cf": {
@@ -7465,6 +8011,20 @@
 "output_tokens": 17
 }
 },
+"95c808dc9cdb959aaf302febbd1c82ac23c65b51": {
+"latency_s": 3.067,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Основний рекомендований підручник для курсу 18.435J Quantum Computation (MIT) — Nielsen M. A., Chuang I. L., «Quantum Computation and Quantum Information». Додатково іноді згадують Kitaev A., Shen A., Vyalyi M., «Classical and Quantum Computation». Точний перелік може відрізнятися залежно від семестру, тож перевірте сторінку курсу."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 320,
+"output_tokens": 472
+}
+},
 "95f4c9364bd6b40a4738a45961785dcbc39772af": {
 "latency_s": 2.634,
 "model": "claude-haiku-5-5",
@@ -7597,6 +8157,20 @@
 "output_tokens": 350
 }
 },
+"98949f39a8bdb1f694d8c4081879cedff849b41e": {
+"latency_s": 1.913,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 316,
+"output_tokens": 136
+}
+},
 "99aea58e041d1449f8d36c3fe463e412792aab4b": {
 "latency_s": 2.144,
 "model": "claude-haiku-5-5",
@@ -7611,6 +8185,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 3144,
 "output_tokens": 333
+}
+},
+"99dcaa15a587ff964a05baf4a894829905991a4e": {
+"latency_s": 2.053,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 311,
+"output_tokens": 170
 }
 },
 "9a5959611339f974ab51e82d268d258a08e7e117": {
@@ -7811,6 +8399,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 3737,
 "output_tokens": 130
+}
+},
+"9e7751f4f7b5005f5b5d15bfa9a139f81b857949": {
+"latency_s": 2.785,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Тризонний ремінь безпеки винайшов шведський інженер Нільс Болін (Nils Bohlin), який працював у Volvo. Volvo представила його в 1959 році (патент подано 1958-го, виданий 1962-го в США) і не стала користуватися патентом ексклюзивно: компанія відкрила його для всіх інших автовиробників безкоштовно, щоб врятувати якомога більше життів."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 328,
+"output_tokens": 153
 }
 },
 "9e8be07d1917fef68041ee1d7fe673e9a26d6102": {
@@ -8060,6 +8662,20 @@
 "output_tokens": 115
 }
 },
+"a1e722917df88292f18fd2dd75c470a6082da79a": {
+"latency_s": 1.437,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 315,
+"output_tokens": 14
+}
+},
 "a2404ad9d627ab899086fbac794a8a63bb7e6e49": {
 "latency_s": 1.755,
 "model": "claude-haiku-5-5",
@@ -8079,6 +8695,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 698,
 "output_tokens": 121
+}
+},
+"a253ee5a44f8050fe32eee4886e724b098dd0c12": {
+"latency_s": 0.904,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Не знаю."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 318,
+"output_tokens": 15
 }
 },
 "a3425546a7e4b8c143842ccc0fe68d66727187e9": {
@@ -8222,6 +8852,20 @@
 "output_tokens": 149
 }
 },
+"a622a0f89e0f44797cf923d318933da35e2a8f0c": {
+"latency_s": 1.398,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 323,
+"output_tokens": 14
+}
+},
 "a6b9f7da7057a4f7170452a9eb4ba74e9eed9736": {
 "latency_s": 1.276,
 "model": "claude-haiku-5-5",
@@ -8245,6 +8889,20 @@
 "cache_write_tokens": 1218,
 "input_tokens": 3809,
 "output_tokens": 91
+}
+},
+"a6e5d16095a1de88fd5b3fc9bf3b367020364839": {
+"latency_s": 1.031,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 313,
+"output_tokens": 14
 }
 },
 "a71ba9f327f180978249cf2c6a9c45af8b678d17": {
@@ -8385,6 +9043,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 571,
 "output_tokens": 105
+}
+},
+"aab8bee6e47d37f24f5bb8a7af3689e6f4903fbd": {
+"latency_s": 1.36,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 315,
+"output_tokens": 14
 }
 },
 "ab35b9be843181ed71f8f29ac402d4c401027e17": {
@@ -8534,6 +9206,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 698,
 "output_tokens": 143
+}
+},
+"ad875c799da55272d94330a06e7aac7e06719819": {
+"latency_s": 1.067,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Не знаю."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 332,
+"output_tokens": 15
 }
 },
 "ada4837f67883d92e8bf435580c3e66cccbfae8a": {
@@ -9040,6 +9726,20 @@
 "output_tokens": 125
 }
 },
+"b9ac67f05b63ec661898725a8d33b13a48baf2b0": {
+"latency_s": 2.098,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Не знаю."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 315,
+"output_tokens": 251
+}
+},
 "b9f6514476d5d56dfc7e7b71184f37aade13916f": {
 "latency_s": 2.252,
 "model": "claude-haiku-5-5",
@@ -9111,6 +9811,48 @@
 "output_tokens": 162
 }
 },
+"bad34a32d3ff9f99b391070746e7dff60207c3c5": {
+"latency_s": 0.954,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Не знаю."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 334,
+"output_tokens": 15
+}
+},
+"baffa6ab506722b54e7af5ca6d2d607a3774e73b": {
+"latency_s": 1.351,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Таргетинг у маркетингу — це процес визначення та вибору конкретної цільової аудиторії (за демографією, інтересами, поведінкою, географією тощо), на яку спрямовують рекламу чи маркетингові повідомлення, щоб підвищити їх ефективність."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 308,
+"output_tokens": 106
+}
+},
+"bb2beada73a7ac32fedb9e5385fd30b21806dffb": {
+"latency_s": 0.949,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 314,
+"output_tokens": 14
+}
+},
 "bb9731c3b3457199f3cebdbba4eed1203a1a3352": {
 "latency_s": 1.173,
 "model": "claude-haiku-5-5",
@@ -9134,6 +9876,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 2205,
 "output_tokens": 105
+}
+},
+"bc4daf072b66f26ba982347ece1eefe92adf8d3b": {
+"latency_s": 1.387,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 321,
+"output_tokens": 14
 }
 },
 "bc7b0dbc12d3fb6a64c5f3cfbf4c7d23e6b1db41": {
@@ -9192,6 +9948,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 3734,
 "output_tokens": 695
+}
+},
+"bd21e924bad2eee20d8e31ace0d7e99328ceaadc": {
+"latency_s": 1.514,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Не знаю."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 310,
+"output_tokens": 15
 }
 },
 "bd2cd740f3a06242b96a2d78786e721d7b3a9718": {
@@ -9257,6 +10027,20 @@
 "output_tokens": 110
 }
 },
+"be99d0c417ecbcce92064efd726d6c0c70dfce80": {
+"latency_s": 1.554,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Не знаю."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 320,
+"output_tokens": 15
+}
+},
 "bec464d8971b47b16f7ecc8c09831701b3d96b76": {
 "latency_s": 1.83,
 "model": "claude-haiku-5-5",
@@ -9320,6 +10104,20 @@
 "output_tokens": 95
 }
 },
+"bfe6fdbdd0f5578bc079d12272f78d3f3415ea1d": {
+"latency_s": 1.371,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 333,
+"output_tokens": 14
+}
+},
 "bff78409a818cbc9ecc45047f4769732d130f077": {
 "latency_s": 2.228,
 "model": "claude-sonnet-5-5",
@@ -9359,6 +10157,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 3981,
 "output_tokens": 24
+}
+},
+"c012aa968c37bd14bef7ff151cc2fc63fc771c1b": {
+"latency_s": 0.583,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 323,
+"output_tokens": 14
 }
 },
 "c023bb572fac6e6239202f4f853475db42fdd892": {
@@ -9404,6 +10216,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 4006,
 "output_tokens": 105
+}
+},
+"c110e0f52558ae7ea71529a252c0b7ef2c14f88b": {
+"latency_s": 2.476,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "An epsilon (ε) transition is a transition that an NFA can take without reading any input symbol. When the automaton is in a state with an ε-transition, it can move to the target state spontaneously, consuming no input. It adds nondeterminism and makes constructions easier (e.g., Thompson's construction for regular expressions). ε-NFAs recognize exactly the regular languages, and the ε-closure of a state (all states reachable via ε-transitions alone) is used to convert them to ordinary NFAs or DFAs."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 315,
+"output_tokens": 178
 }
 },
 "c1252c5ad092f51866f6030f84fccf04eb8f0e63": {
@@ -9902,6 +10728,20 @@
 "output_tokens": 119
 }
 },
+"caefac79fce5a6b25579f7da0cef03602869de65": {
+"latency_s": 2.531,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Для курсу 18.404J (Theory of Computation, MIT) пререквізитом є 6.042J (Mathematics for Computer Science) або 18.200 (Principles of Discrete Applied Mathematics) — або еквівалентна підготовка з дискретної математики та доведень. Якщо у вашому семестрі вимоги відрізняються, перевірте офіційну сторінку курсу."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 315,
+"output_tokens": 143
+}
+},
 "cb31171bd49e37e9434384d969607278cca4f887": {
 "latency_s": 1.53,
 "model": "claude-haiku-5-5",
@@ -9966,6 +10806,34 @@
 "cache_write_tokens": 0,
 "input_tokens": 3246,
 "output_tokens": 127
+}
+},
+"cd18358ec16760de4fbee79bad0ee4af22cbc182": {
+"latency_s": 2.227,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Не знаю."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 325,
+"output_tokens": 243
+}
+},
+"cd99c20dbb115380efb133a9de13878110edf922": {
+"latency_s": 1.497,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Не знаю."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 318,
+"output_tokens": 15
 }
 },
 "cdfc03d747ec2fae4afed0bb31254a795e0918ee": {
@@ -10286,6 +11154,20 @@
 "output_tokens": 118
 }
 },
+"d3fad38b723146d8d219038ee86bb8b6e072f9e2": {
+"latency_s": 4.728,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "r_s = 2GM/c², де G — гравітаційна стала, M — маса чорної діри, c — швидкість світла."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 315,
+"output_tokens": 51
+}
+},
 "d5525f1e253d49234722fdfe0f061a98d74f0c65": {
 "latency_s": 2.071,
 "model": "claude-sonnet-5-5",
@@ -10360,6 +11242,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 5280,
 "output_tokens": 148
+}
+},
+"d606f33f89503f50b8932a7395e39694ccbbe5eb": {
+"latency_s": 1.85,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "18.06 Linear Algebra at MIT is 12 units (3-0-9: 3 hours of lecture/recitation and 9 hours of preparation per week)."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 312,
+"output_tokens": 63
 }
 },
 "d60bfad68fe486c44165bac0a5a03b236fd4619b": {
@@ -10901,6 +11797,20 @@
 "output_tokens": 139
 }
 },
+"dea4f97b221c89fb0eff88fd895f25f561b46500": {
+"latency_s": 1.28,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Не знаю."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 356,
+"output_tokens": 15
+}
+},
 "df41db21e3213b97c21d126e7ff567732f7cddda": {
 "latency_s": 1.889,
 "model": "claude-haiku-5-5",
@@ -11144,6 +12054,20 @@
 "output_tokens": 105
 }
 },
+"e350d336918320b7647a8f8883b3111fabefc4d6": {
+"latency_s": 1.369,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 313,
+"output_tokens": 14
+}
+},
 "e3e416ecd69ab3dafa7c580ebe63110a064c91cb": {
 "latency_s": 2.311,
 "model": "claude-sonnet-5-5",
@@ -11302,6 +12226,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 3362,
 "output_tokens": 109
+}
+},
+"e7638ef336a64bd8269f19c037302f5570264610": {
+"latency_s": 1.343,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 309,
+"output_tokens": 14
 }
 },
 "e7793cff3f7dfc5f7d0c4622780f68f60aa81a90": {
@@ -11531,6 +12469,34 @@
 "output_tokens": 141
 }
 },
+"eb1086837808be4315f8a6e06da03be4620e7910": {
+"latency_s": 1.266,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 310,
+"output_tokens": 14
+}
+},
+"eb79493d9d3b05df41120f1aee858de7c960c99f": {
+"latency_s": 2.513,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Тризонний ремінь безпеки винайшов інженер Volvo Нільс Болін у 1959 році. Компанія відмовилася від ексклюзивних прав і безоплатно передала патент іншим виробникам, щоб зробити безпеку автомобілів доступнішою."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 328,
+"output_tokens": 323
+}
+},
 "ec14c9dfb052fd02c3bb00a6594b5c8bebbab085": {
 "latency_s": 3.868,
 "model": "claude-haiku-5-5",
@@ -11635,6 +12601,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 1441,
 "output_tokens": 347
+}
+},
+"ee778fe6f3639f5dd5dbff66cfc2d0b27c07df4b": {
+"latency_s": 1.367,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 315,
+"output_tokens": 14
 }
 },
 "ee86f3c4141734368696225b8222a510647f783c": {
@@ -11767,6 +12747,20 @@
 "output_tokens": 77
 }
 },
+"effd23e963c9cad12245d9b524c7610e3f1d4f9f": {
+"latency_s": 1.29,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 316,
+"output_tokens": 14
+}
+},
 "f05aee36730405e1dd40b19356ae41c4793ae4f5": {
 "latency_s": 1.188,
 "model": "claude-haiku-5-5",
@@ -11889,6 +12883,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 1177,
 "output_tokens": 137
+}
+},
+"f38829909c521638e360e5eb2be291c2bc3861cf": {
+"latency_s": 1.379,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 309,
+"output_tokens": 14
 }
 },
 "f4a856b5397dfc7c663f6bd339d6e8d2e20df23c": {
@@ -12179,6 +13187,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 450,
 "output_tokens": 122
+}
+},
+"f89a3c6e765b7c151513fce2b8f53e3ff3260ab4": {
+"latency_s": 0.97,
+"model": "claude-haiku-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "I don't know."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 310,
+"output_tokens": 14
 }
 },
 "f9954083e554e829bc0e478f8a0e942ef90f5d08": {
@@ -12485,6 +13507,20 @@
 "cache_write_tokens": 0,
 "input_tokens": 1469,
 "output_tokens": 149
+}
+},
+"ff2dae59fbc658d262cb2aff34c261471b8d22a7": {
+"latency_s": 1.364,
+"model": "claude-sonnet-5-5",
+"prompt": "closed_book_v1",
+"reply": {
+"answer": "Не знаю."
+},
+"usage": {
+"cache_read_tokens": 0,
+"cache_write_tokens": 0,
+"input_tokens": 332,
+"output_tokens": 15
 }
 },
 "ffe09fe3e3136755eb7f05c00a17a3ffffa5440f": {
