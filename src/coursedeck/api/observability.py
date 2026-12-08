@@ -7,7 +7,8 @@ publish; Prometheus scrapes the api and the worker):
   tool calls and the stages of a search;
 - **traffic:** requests per route and outcome, answers per stop reason, tokens and dollars;
 - **errors:** the `outcome` of every request (`error` = 5xx, or a stream that ended in an
-  error), model errors, failed tool calls, guard events;
+  error), model errors by kind (the provider's 429 is `kind="429"`), failed tool calls,
+  guard events and rejections, and "I don't know" answers;
 - **saturation:** requests in flight, the job queue, the wait for the search lock, the share
   of each key's daily budget spent, Redis reachability.
 
@@ -30,6 +31,7 @@ from datetime import UTC, datetime
 
 from prometheus_client import Counter, Gauge, Histogram
 
+from coursedeck.agent.evals import UNKNOWN_RE
 from coursedeck.agent.loop import SEARCH_STAGES
 from coursedeck.llm.models import MODELS
 
@@ -86,6 +88,8 @@ TOOL_FAULTS = Counter("coursedeck_tool_faults", "Failures inside tool calls (som
                       ["tool", "kind"])
 GUARD_EVENTS = Counter("coursedeck_guard_events", "What the guardrails did",
                        ["check", "action"])
+DONT_KNOW = Counter("coursedeck_dont_know_answers", "Answers that say the materials do not "
+                    "cover the question (cached ones too), by source", ["source"])
 REJECTED = Counter("coursedeck_rejected_requests", "Requests refused before the agent ran",
                    ["reason"])
 # --- saturation ---------------------------------------------------------------------------
@@ -142,9 +146,20 @@ def outcome_of(status: int, reason: str | None = None) -> str:
     return "ok"
 
 
+def says_unknown(ans) -> bool:
+    """An "I don't know" answer, by the rule of the agent evals (`answer_unknown`): a finished
+    answer with no citation that says the materials do not cover the question. A rising
+    share means the search stopped finding what users ask about (an index or corpus
+    problem), or users ask about something the corpus lacks."""
+    return ans.stop_reason == "end_turn" and not ans.citations and bool(
+        UNKNOWN_RE.search(ans.answer))
+
+
 def observe_answer(ans, source: str) -> None:
     """Metrics of one answer (an `api.service.Answer`), from its trace."""
     ANSWERS.labels(source, ans.stop_reason, str(ans.cached).lower()).inc()
+    if says_unknown(ans):
+        DONT_KNOW.labels(source).inc()
     if ans.cached:  # no model call, no tool call: nothing else happened
         return
     if ans.degraded:

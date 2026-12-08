@@ -942,7 +942,7 @@ Code: `src/coursedeck/api/observability.py`. Rules, tests, dashboard and the ale
 |---|---|---|
 | latency | request duration per route; inside an answer: time to first token, each model call, each tool call, the search stages | §9 showed the time is in the model and the search; an alert must say which |
 | traffic | requests by route, status and `outcome`; answers by stop reason and cache hit; tokens; dollars | cost is a first-class signal for an LLM service |
-| errors | `outcome="error"` (5xx, or a stream that ended in an error), with causes: model errors, tool faults, failed tool calls; guard events and rejections separately | a stream's errors arrive with status 200, so the status code alone misses them |
+| errors | `outcome="error"` (5xx, or a stream that ended in an error), with causes: model errors by kind (the provider's 429 and 529), tool faults, failed tool calls; guard events and rejections separately; the share of "I don't know" answers (the agent evals' `answer_unknown` rule, cached answers included) | a stream's errors arrive with status 200, so the status code alone misses them; an index that stops finding things gives 200s that say "I don't know" |
 | saturation | requests in flight, the job queue, jobs running, the wait for the search lock, today's budget used per key, Redis reachable | the search lock is the saturation point (§9); the budget is the other limit users hit |
 
 - **Rejections are not errors.** A 429 from the rate limit or the budget, a 400 from the

@@ -73,6 +73,22 @@ def test_an_answer_counts_in_traffic_latency_and_spend(env):
     assert value("coursedeck_http_inflight_requests") == 0  # nothing left in flight
 
 
+def test_dont_know_answers_are_counted_cached_ones_too(env):
+    def dont_know() -> float:
+        return value("coursedeck_dont_know_answers_total", source="api")
+
+    before = dont_know()
+    env.llm.script = [reply(text("Problem sets and the project, 25% each."))]
+    env.client.post("/v1/ask", headers=A, json={"question": "How is 12.010 graded?"})
+    assert dont_know() == before  # an ordinary answer
+    env.llm.script = [reply(text("Не знаю: у матеріалах курсів цього немає."))]
+    q = {"question": "Хто викладав 12.010 у 1990 році?"}
+    assert env.client.post("/v1/ask", headers=A, json=q).json()["cached"] is False
+    assert dont_know() == before + 1
+    assert env.client.post("/v1/ask", headers=A, json=q).json()["cached"] is True
+    assert dont_know() == before + 2  # the share is of the answers users get
+
+
 def test_metrics_hold_no_question_key_or_trace_id(env):
     q = "How was 12.010 graded in Fall 2011, exactly?"
     r = env.client.post("/v1/ask", headers=A, json={"question": q})

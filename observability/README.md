@@ -23,7 +23,7 @@ api, worker ──/metrics (internal :9100)──▶ Prometheus ──alerts─�
 |---|---|---|
 | latency | `coursedeck_http_request_duration_seconds{route}`; inside an answer: `coursedeck_ttft_seconds`, `coursedeck_llm_call_duration_seconds`, `coursedeck_tool_call_duration_seconds{tool}`, `coursedeck_search_stage_seconds{stage}` | CourseDeckSlowAnswers |
 | traffic | `coursedeck_http_requests_total{route,status,outcome}`, `coursedeck_answers_total{source,stop_reason,cached}`, `coursedeck_llm_tokens_total`, `coursedeck_cost_usd_total` | CourseDeckBudgetNearlyUsed (spend) |
-| errors | `outcome="error"` of the requests (5xx, or a stream that ended in an error); causes: `coursedeck_llm_errors_total`, `coursedeck_tool_faults_total{tool,kind}`, `coursedeck_tool_calls_total{outcome="error"}`; guard: `coursedeck_guard_events_total`, `coursedeck_rejected_requests_total{reason}` | CourseDeckHighErrorRate |
+| errors | `outcome="error"` of the requests (5xx, or a stream that ended in an error); causes: `coursedeck_llm_errors_total{model,kind}` (the provider's 429 is `kind="429"`, overloaded `529`), `coursedeck_tool_faults_total{tool,kind}`, `coursedeck_tool_calls_total{outcome="error"}`; guard: `coursedeck_guard_events_total`, `coursedeck_rejected_requests_total{reason}`; "I don't know" answers: `coursedeck_dont_know_answers_total{source}` over `coursedeck_answers_total` | CourseDeckHighErrorRate; the provider's 429/529 move answers to the fallback model (CourseDeckFallbackModel) |
 | saturation | `coursedeck_http_inflight_requests`, `coursedeck_job_queue_length`, `coursedeck_jobs_running`, the search lock wait (`stage="lock_wait"`), `coursedeck_budget_used_ratio{key}`, `coursedeck_redis_up` | CourseDeckJobsStuck, CourseDeckBudgetNearlyUsed |
 
 `outcome` of a request: `ok`, `degraded` (served without a model: search-only passages),
@@ -35,6 +35,12 @@ its own alert.
 Degradation: `coursedeck_degraded_answers_total{mode}` (`fallback_model`, `search_only`),
 `coursedeck_llm_fallbacks_total{model}`, `coursedeck_llm_errors_total{model,kind}` (kind:
 `connection`, `timeout` or the status code) and `coursedeck_llm_circuit_open{model}`.
+
+"I don't know" answers follow the rule of the agent evals (`answer_unknown`): a finished
+answer with no citation that says the materials do not cover the question. Cached answers
+count too, so the share is of what users get. It has a dashboard panel and no alert: in the
+agent evals 2 of 32 tasks must answer this way, so a normal share is not zero, and a
+threshold needs real traffic to set.
 
 Labels never hold a question, an API key or a trace id; a test checks it.
 
@@ -59,6 +65,10 @@ stages, retries), guard events, limits and the stop reason. It is kept `TRACE_TT
 (7 days). Personal data is masked before the agent runs, so the trace holds masks only.
 
 ## Alerts
+
+**Who gets them:** the on-call engineer of the service. Alertmanager sends every alert to
+one receiver, which here is `alert-sink`, a stand-in for the on-call channel. A deployment
+points `alertmanager.yml` at Slack, Telegram or a pager.
 
 Severity `page`: users are failing now, act immediately. `ticket`: degraded, act today.
 Every notification carries `summary` (what and how much), `description` (what users see,

@@ -733,14 +733,16 @@ curl -N localhost:8000/v1/ask/stream -H "X-API-Key: $KEY" -H "Content-Type: appl
 
 ### Architecture
 
-The layers a question passes through, the stores they use, and what watches them. Dashed
-lines are not on the request path.
+The system in five layers: the **gateway** admits a request, **reasoning** (the agent)
+decides what to do, **retrieval** finds the material, **memory** keeps state between
+requests, and **failover** decides what happens when a dependency fails. Dashed lines are
+not on the request path.
 
 ```mermaid
 flowchart TB
     client(["Client: a teacher's app, curl, scripts"])
 
-    subgraph api["API layer · FastAPI, api/app.py"]
+    subgraph gateway["GATEWAY · FastAPI, api/app.py"]
         direction TB
         mw["Middleware: trace id, metrics,<br/>an unexpected exception becomes a JSON 500"]
         gate["API key → name and staff group<br/>rate limit · input guard (injection → 400)"]
@@ -750,44 +752,64 @@ flowchart TB
         cache -- miss --> budget
     end
 
-    subgraph agent["Agent layer · api/service.py, agent/"]
+    subgraph reasoning["REASONING · api/service.py, agent/loop.py, agent/runtime.py"]
         direction TB
-        svc["AgentService: settles the budget, keeps actions pending,<br/>degrades to search only when no model answers"]
+        svc["AgentService: settles the budget, keeps actions pending"]
         loop["Agent loop: step, cost and time limits;<br/>PII masked before the model; output checks"]
-        chain["Model chain: Haiku → Sonnet,<br/>circuit breaker per model"]
         runtime["Tool runtime: argument validation, timeouts,<br/>retries for read-only tools, the approver for side effects"]
-        svc --> loop
-        loop --> chain
-        loop --> runtime
+        deck["create_deck_draft (side effect):<br/>runs only after POST /v1/actions/id/confirm"]
+        svc --> loop --> runtime --> deck
     end
 
-    subgraph tools["Tools"]
+    subgraph failover["FAILOVER · agent/fallback.py, service.py"]
+        direction TB
+        chain["Model chain: Haiku → Sonnet<br/>on 529, 5xx, 429, timeout"]
+        breaker["Circuit breaker per model:<br/>3 failures → skipped for 60 s"]
+        searchonly["No model answers → search only:<br/>passages with citations, 200"]
+        chain --- breaker
+        chain -. "all models down" .-> searchonly
+    end
+
+    subgraph retrieval["RETRIEVAL · rag/, agent/tools.py, catalog_server.py"]
         direction LR
-        search["search_corpus<br/>bge-m3 + BM25 + reranker<br/>Qdrant, local"]
-        catalog["MCP server coursedeck-catalog<br/>one per staff group, read-only"]
-        deck["create_deck_draft<br/>side effect: runs only after<br/>POST /v1/actions/id/confirm"]
+        search["search_corpus: bge-m3 + BM25<br/>+ reranker, Qdrant (local)"]
+        catalog["MCP server coursedeck-catalog:<br/>course runs, staff notes,<br/>one per staff group, read-only"]
+    end
+
+    subgraph memory["MEMORY"]
+        direction LR
+        redis[("Redis: answer cache, rate limits,<br/>budgets, pending actions, jobs, traces")]
+        ltm[("Chat CLI only: session history<br/>and long-term memory, data/agent/")]
     end
 
     provider[("Anthropic API")]
-    redis[("Redis: answer cache, rate limits, budgets,<br/>pending actions, job queue, traces")]
     worker["Worker: background jobs,<br/>the same AgentService"]
-    obs["Prometheus → Alertmanager → on-call channel<br/>Grafana dashboard"]
+    obs["Prometheus → Alertmanager → on-call<br/>Grafana dashboard"]
 
     client -- "HTTPS, X-API-Key" --> mw
     cache -- hit --> client
     budget --> svc
+    loop -- "model calls" --> chain
     chain --> provider
     runtime --> search
     runtime --> catalog
-    runtime --> deck
+    searchonly --> search
     gate <--> redis
     cache <--> redis
     svc <--> redis
     worker <--> redis
     worker --> svc
-    api -. "metrics :9100" .-> obs
+    gateway -. "metrics :9100" .-> obs
     worker -. "metrics :9100" .-> obs
 ```
+
+| layer | what it does | code |
+|---|---|---|
+| gateway | API keys, rate limit, input guard, answer cache, daily budget, trace id | `api/app.py`, `api/store.py`, `guard/` |
+| reasoning | the agent loop with its limits, the tool runtime, human confirmation of actions | `api/service.py`, `agent/loop.py`, `agent/runtime.py` |
+| retrieval | hybrid search over the course corpus; course runs and staff notes from the MCP server | `rag/`, `agent/tools.py`, `catalog_server.py` |
+| memory | Redis for everything that outlives a request; the chat CLI's session and long-term memory (not used by the API: see "What is not cached") | `api/store.py`, `agent/memory.py` |
+| failover | the model chain, circuit breakers, search-only answers; the table below | `agent/fallback.py`, `api/service.py` |
 
 ### When a dependency fails
 
@@ -1031,7 +1053,8 @@ docker compose up -d --build   # also starts Prometheus, Alertmanager, Grafana, 
     and search stages.
   - **Traffic:** requests by route and outcome, answers by stop reason, tokens, dollars.
   - **Errors:** the request outcome `error` (5xx, or a stream ending in an error), plus
-    model errors, tool faults and guard events.
+    model errors by kind (the provider's 429 and 529 among them), tool faults, guard blocks
+    and the share of "I don't know" answers.
   - **Saturation:** in-flight requests, the job queue, the wait for the search lock, the
     budget used per key, Redis reachability.
   
@@ -1048,6 +1071,8 @@ docker compose up -d --build   # also starts Prometheus, Alertmanager, Grafana, 
   answers), fallback model, slow answers, stuck jobs, budget nearly used, API down.
   - Each notification says what users see, gives the likely cause (counted from the
     metrics when it fires) and the first command to run, and links the runbook.
+  - They go to the on-call engineer: Alertmanager's one receiver, here `alert-sink`, which
+    stands in for Slack or a pager. `page` means act now, and `ticket` means act today.
   - `promtool` unit tests check every alert fires on its failure and stays quiet on
     normal traffic (CI).
   - `python scripts/alert_drill.py provider` proves it live: a simulated model-provider
