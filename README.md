@@ -6,7 +6,9 @@ citation for every statement, says "I don't know" when the materials do not answ
 turns a lecture PDF into a lecture card and a slide-deck draft that a person confirms.
 
 Pitch (5 minutes): slides in [English](docs/pitch/pitch-en.pdf) and
-[Ukrainian](docs/pitch/pitch-uk.pdf).
+[Ukrainian](docs/pitch/pitch-uk.pdf) (online: [EN](https://claude.ai/artifact/BVNyNW7P8Q4AJN94sv5r3K),
+[UK](https://claude.ai/artifact/S5qT4AeYR4X98UPYLFafg6)); the live demo with recorded
+outputs: [docs/pitch/demo.md](docs/pitch/demo.md).
 
 ## Problem and users
 
