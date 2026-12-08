@@ -5,6 +5,9 @@ course's own materials (syllabi, lecture notes, slides; English and Ukrainian) w
 citation for every statement, says "I don't know" when the materials do not answer, and
 turns a lecture PDF into a lecture card and a slide-deck draft that a person confirms.
 
+Pitch (5 minutes): slides in [English](docs/pitch/pitch-en.pdf) and
+[Ukrainian](docs/pitch/pitch-uk.pdf).
+
 ## Problem and users
 
 Course materials are scattered over syllabi, lecture PDFs, slides and course pages, a new
