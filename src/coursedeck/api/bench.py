@@ -40,7 +40,7 @@ from dotenv import load_dotenv
 TESTSET = Path("evals/answer_testset.jsonl")
 OUT = Path("results/bench")
 STAGES = ("llm_s", "search_s", "lock_wait_s", "init_s", "embed_s", "vector_s", "bm25_s",
-          "rerank_s", "load_s")
+          "rerank_wait_s", "rerank_s", "load_s")
 TOKENS = ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens")
 
 

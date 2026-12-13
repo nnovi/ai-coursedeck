@@ -1127,8 +1127,8 @@
     {
       "id": 26,
       "type": "timeseries",
-      "title": "Wait for the search lock (p50, p95)",
-      "description": "One search runs at a time per process: a growing wait means more concurrent searches than one api process serves.",
+      "title": "Wait for the reranker (p50, p95)",
+      "description": "One rerank runs at a time per process; a search waits at most COURSEDECK_RERANK_WAIT_S (2 s), then answers without it (degraded: no_rerank). A wait near that limit means more concurrent new searches than one api process reranks.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1142,7 +1142,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(coursedeck_search_stage_seconds_bucket{stage=\"lock_wait\"}[5m])))",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(coursedeck_search_stage_seconds_bucket{stage=\"rerank_wait\"}[5m])))",
           "legendFormat": "p50",
           "datasource": {
             "type": "prometheus",
@@ -1151,7 +1151,7 @@
         },
         {
           "refId": "B",
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(coursedeck_search_stage_seconds_bucket{stage=\"lock_wait\"}[5m])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(coursedeck_search_stage_seconds_bucket{stage=\"rerank_wait\"}[5m])))",
           "legendFormat": "p95",
           "datasource": {
             "type": "prometheus",

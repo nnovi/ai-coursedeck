@@ -24,15 +24,16 @@ api, worker ──/metrics (internal :9100)──▶ Prometheus ──alerts─�
 | latency | `coursedeck_http_request_duration_seconds{route}`; inside an answer: `coursedeck_ttft_seconds`, `coursedeck_llm_call_duration_seconds`, `coursedeck_tool_call_duration_seconds{tool}`, `coursedeck_search_stage_seconds{stage}` | CourseDeckSlowAnswers |
 | traffic | `coursedeck_http_requests_total{route,status,outcome}`, `coursedeck_answers_total{source,stop_reason,cached}`, `coursedeck_llm_tokens_total`, `coursedeck_cost_usd_total` | CourseDeckBudgetNearlyUsed (spend) |
 | errors | `outcome="error"` of the requests (5xx, or a stream that ended in an error); causes: `coursedeck_llm_errors_total{model,kind}` (the provider's 429 is `kind="429"`, overloaded `529`), `coursedeck_tool_faults_total{tool,kind}`, `coursedeck_tool_calls_total{outcome="error"}`; guard: `coursedeck_guard_events_total`, `coursedeck_rejected_requests_total{reason}`; "I don't know" answers: `coursedeck_dont_know_answers_total{source}` over `coursedeck_answers_total` | CourseDeckHighErrorRate; the provider's 429/529 move answers to the fallback model (CourseDeckFallbackModel) |
-| saturation | `coursedeck_http_inflight_requests`, `coursedeck_job_queue_length`, `coursedeck_jobs_running`, the search lock wait (`stage="lock_wait"`), `coursedeck_budget_used_ratio{key}`, `coursedeck_redis_up` | CourseDeckJobsStuck, CourseDeckBudgetNearlyUsed |
+| saturation | `coursedeck_http_inflight_requests`, `coursedeck_job_queue_length`, `coursedeck_jobs_running`, the wait for the reranker (`stage="rerank_wait"`) and searches without it (`coursedeck_degraded_answers_total{mode="no_rerank"}`), full job queues (`coursedeck_rejected_requests_total{reason="job_queue_full"\|"jobs_per_key"}`), `coursedeck_budget_used_ratio{key}`, `coursedeck_redis_up` | CourseDeckSearchSaturated, CourseDeckJobsStuck, CourseDeckBudgetNearlyUsed |
 
 `outcome` of a request: `ok`, `degraded` (served without a model: search-only passages),
-`rejected` (the guard, the rate limit, the budget, the action limits: the service worked
-as designed), `client_error` (401, 404, 422), `error` (the service failed), `cancelled`
+`rejected` (the guard, the rate limit, the budget, the action and job limits, a full job
+queue's 503 too: the service worked as designed), `client_error` (401, 404, 422), `error` (the service failed), `cancelled`
 (the client closed a stream). Only `error` counts against the error rate; `degraded` has
 its own alert.
 
-Degradation: `coursedeck_degraded_answers_total{mode}` (`fallback_model`, `search_only`),
+Degradation: `coursedeck_degraded_answers_total{mode}` (`fallback_model`, `no_rerank`,
+`search_only`),
 `coursedeck_llm_fallbacks_total{model}`, `coursedeck_llm_errors_total{model,kind}` (kind:
 `connection`, `timeout` or the status code) and `coursedeck_llm_circuit_open{model}`.
 
@@ -166,23 +167,51 @@ fails").
 answers in 10 minutes). The measured p95 is 20.0 s for new searches and 16.6 s over all
 requests (REPORT §9.5), so 30 s is a real slowdown, not a slow question.
 
-**Do:** the description gives p95 of the model call, the tool call and the search-lock
-wait. The largest is the cause:
+**Do:** the description gives p95 of the model call, the tool call and the wait for the
+reranker. The largest is the cause:
 - **Model call:**
   - provider latency (status page);
   - or more steps per answer: `trace --recent`, look at `steps` and `llm_s`.
 - **Tool call:** the search.
   - `trace <id>` shows its stages: embed, vector, bm25, rerank.
-  - `load` means a cold start: models loaded after a restart.
+  - `load` means a model loaded inside a request: the start-up warm-up failed (`docker
+    compose logs api | grep warm-up`).
   - A long rerank: lower `COURSEDECK_RERANK_TOP`.
-- **Lock wait:** more concurrent searches than one process serves (the search runs one at
-  a time). Add api replicas behind a balancer.
+- **Reranker wait:** capped at `COURSEDECK_RERANK_WAIT_S` (2 s); a wait near it means
+  more concurrent searches than one process reranks. See CourseDeckSearchSaturated.
+
+### CourseDeckSearchSaturated
+
+**Fires:** more than 20% of new answers were searched without the reranker for 15 minutes
+(with at least 10 new answers in 15 minutes). A ticket: users get answers on time.
+
+**Users see:** normal answers with `degraded.mode = "no_rerank"`. Their passages are in
+hybrid-search order, which on the retrieval eval finds the right passage in the top 5 for
+0.87 of the questions instead of 1.00 (REPORT §9.7). Such answers are not cached.
+
+**Why it happens:** one rerank runs at a time per process, about 5–8 s on CPU. A search
+that finds the reranker busy for `COURSEDECK_RERANK_WAIT_S` (2 s) returns without it
+instead of queueing: six searches at once took up to 43.5 s before this limit and at most
+7.5 s with it (`results/bench/capacity/search_concurrency.md`).
+
+**Do:**
+1. Is it real traffic? `docker compose exec api python -m coursedeck.api.trace --recent
+   20 --key <name>`: one key in a loop is a client to talk to (its rate limit still
+   holds).
+2. Add capacity:
+   - another api container on its own CPUs: each has its own index and models (about
+     4.5 GB of RAM);
+   - or the int8 reranker (REPORT §9.4, step 4: about 2–3× faster, needs the retrieval
+     eval re-run).
+3. A larger `COURSEDECK_RERANK_WAIT_S` trades waiting for quality; it does not add capacity.
 
 ### CourseDeckJobsStuck
 
 **Fires:** jobs wait in the queue and no job finished in 15 minutes, for 15 minutes.
 
-**Users see:** `GET /v1/jobs/{id}` stays `queued`.
+**Users see:** `GET /v1/jobs/{id}` stays `queued`. Once the queue holds `JOB_QUEUE_MAX`
+jobs (100), new ones get 503 with `Retry-After`
+(`coursedeck_rejected_requests_total{reason="job_queue_full"}`).
 
 **Do:**
 - **The worker is not scraped (down):**

@@ -26,9 +26,9 @@ class PendingAction(BaseModel):
 
 
 class Degraded(BaseModel):
-    mode: Literal["fallback_model", "search_only"]
+    mode: Literal["fallback_model", "no_rerank", "search_only"]
     reason: str = Field(description="why, per model: `connection`, `timeout`, a status "
-                                    "code, or `circuit_open`")
+                                    "code, or `circuit_open`; or that the reranker was busy")
     model: str | None = Field(default=None, description="the model that answered instead")
 
 
@@ -56,9 +56,10 @@ class AskResponse(BaseModel):
         "the search stages; empty when cached"))
     degraded: Degraded | None = Field(default=None, description=(
         "null for a normal answer. Otherwise how it was made while a dependency failed: "
-        "`fallback_model` (the primary model failed, `model` answered) or `search_only` (no "
-        "model answered: `answer` lists the best passages with their citations, "
-        "stop_reason `degraded`)"))
+        "`fallback_model` (the primary model failed, `model` answered), `no_rerank` (the "
+        "reranker was busy with other searches: a full answer from passages in hybrid-search "
+        "order) or `search_only` (no model answered: `answer` lists the best passages with "
+        "their citations, stop_reason `degraded`)"))
 
 
 class ActionResult(BaseModel):

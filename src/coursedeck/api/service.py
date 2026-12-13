@@ -11,13 +11,15 @@ What is never cached (see README, "What is not cached"):
 - errors and partial answers (any stop other than end_turn, any failed tool call);
 - answers that proposed an action: the action is per caller and must be confirmed;
 - answers citing a chunk id no tool returned;
-- degraded answers (a fallback model's, or search only): once the primary model is back,
+- degraded answers (a fallback model's, one without reranking, or search only): once the primary model is back,
   the same question gets its normal answer.
 
 Degradation, in order (README, "When a dependency fails"):
 1. the answer cache: a question answered before needs no model at all;
 2. the primary model, then the fallback models (agent/fallback.py, with a circuit
    breaker); the answer says `degraded.mode = "fallback_model"`;
+   A search that finds the reranker busy longer than RERANK_WAIT_S returns the hybrid
+   order instead of waiting: `degraded.mode = "no_rerank"`, a full answer, not cached;
 3. no model answers: the search runs without one and the answer lists the best passages
    with their citations, saying plainly that it is not a written answer
    (`stop_reason = "degraded"`, `degraded.mode = "search_only"`, HTTP 200);
@@ -27,6 +29,7 @@ Degradation, in order (README, "When a dependency fails"):
 import asyncio
 import hashlib
 import json
+import logging
 import secrets
 import time
 import unicodedata
@@ -45,6 +48,7 @@ from coursedeck.guard.pii import Redactor
 from coursedeck.guard.policy import clean_tool_data
 from coursedeck.llm.models import MODELS
 
+log = logging.getLogger("coursedeck.api")
 CACHE_VERSION = "answer-v1"  # bump when the cached value's shape changes
 CHUNKS = Path("data/rag/chunks.jsonl")
 TOOLS_VERSION = "v1"
@@ -209,6 +213,9 @@ class AgentService:
         elif model != self.model_id:
             degraded = {"mode": "fallback_model", "model": model,
                         "reason": llm_failure(res.trace)}
+        elif rerank_skipped(trace):
+            degraded = {"mode": "no_rerank", "reason": "the reranker was busy with other "
+                        "searches: the passages are in hybrid-search order"}
         timings = {"total_s": round(time.perf_counter() - started, 4),
                    "ttft_s": round(first_text, 4) if first_text is not None else None,
                    **stage_summary(trace)}
@@ -284,6 +291,21 @@ def search_only_answer(hits: list[dict]) -> str:
         parts.append(f"{i}. {where} [{h['chunk_id']}]\n{text}" + (f"\n{h['url']}"
                                                                     if h["url"] else ""))
     return "\n\n".join(parts)
+
+
+def rerank_skipped(trace: list[dict]) -> bool:
+    """A search of this run returned without reranking (agent/tools.py, RERANK_WAIT_S)."""
+    return any(e.get("event") == "tool_ok" and (e.get("timings") or {}).get("rerank_skipped")
+               for e in trace)
+
+
+async def warm_up_search() -> None:
+    """The search and its models at start-up (API lifespan, job worker). A failure is
+    logged, not fatal: the first search then loads them, as before."""
+    try:
+        log.info("search warmed up: %s", await asyncio.to_thread(tools.warm_up))
+    except Exception:
+        log.exception("search warm-up failed; the first search will load it")
 
 
 def llm_failure(trace: list[dict]) -> str:

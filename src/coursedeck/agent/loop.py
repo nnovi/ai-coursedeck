@@ -128,15 +128,15 @@ def _timing(reply: dict, cached: bool) -> dict:
     return {k: reply[k] for k in ("latency_s", "ttft_s") if k in reply}
 
 
-SEARCH_STAGES = ("lock_wait_s", "init_s", "embed_s", "vector_s", "bm25_s", "rerank_s",
-                 "load_s")
+SEARCH_STAGES = ("lock_wait_s", "init_s", "embed_s", "vector_s", "bm25_s", "rerank_wait_s",
+                 "rerank_s", "load_s")
 
 
 def stage_summary(trace: list[dict]) -> dict:
     """Seconds per stage of one run, summed over its steps: model calls (`llm_s`), tool
     calls (`tools_s`, of which `search_s`), and inside the searches the waits for the
-    search lock, the retriever's start (`init_s`: chunks, BM25, Qdrant; once per process),
-    the query embedding, the vector and BM25 search, the reranking and model loads
+    index lock and for the reranker (`rerank_wait_s`), the retriever's start (`init_s`:
+    chunks, BM25, Qdrant; once per process, at start-up in the API), the query embedding, the vector and BM25 search, the reranking and model loads
     (`load_s`, a cold start, also counted inside the stage that needed the model)."""
     out = dict.fromkeys(("llm_s", "tools_s", "search_s", *SEARCH_STAGES), 0.0)
     out["llm_calls"] = out["tool_calls"] = 0

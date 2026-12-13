@@ -107,14 +107,43 @@ groups:
             One answer in twenty takes longer than {{ $value | printf "%.0f" }} s.
             p95 over 10 minutes: model call {{ with query "histogram_quantile(0.95, sum by (le) (rate(coursedeck_llm_call_duration_seconds_bucket[10m])))" }}{{ . | first | value | printf "%.1f" }}{{ else }}?{{ end }} s,
             tool call {{ with query "histogram_quantile(0.95, sum by (le) (rate(coursedeck_tool_call_duration_seconds_bucket[10m])))" }}{{ . | first | value | printf "%.1f" }}{{ else }}?{{ end }} s,
-            wait for the search lock {{ with query "histogram_quantile(0.95, sum by (le) (rate(coursedeck_search_stage_seconds_bucket{stage=\"lock_wait\"}[10m])))" }}{{ . | first | value | printf "%.2f" }}{{ else }}?{{ end }} s.
+            wait for the reranker {{ with query "histogram_quantile(0.95, sum by (le) (rate(coursedeck_search_stage_seconds_bucket{stage=\"rerank_wait\"}[10m])))" }}{{ . | first | value | printf "%.2f" }}{{ else }}?{{ end }} s.
           action: >-
             The largest of the three is the cause. Model call: provider latency, or more steps
-            per answer (trace --recent, column steps). Tool call: the search; a long lock wait
-            means more concurrent searches than one process serves (add api replicas).
+            per answer (trace --recent, column steps). Tool call: the search; a reranker wait
+            near COURSEDECK_RERANK_WAIT_S means more concurrent searches than one process
+            reranks (see CourseDeckSearchSaturated).
           runbook_url: https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckslowanswers
 
       # --- saturation -------------------------------------------------------------------
+      - alert: CourseDeckSearchSaturated
+        # more concurrent new searches than one process reranks: they return the hybrid
+        # order after COURSEDECK_RERANK_WAIT_S instead of queueing (answers on time, lower
+        # retrieval quality); now and then is normal, most of the time is a capacity limit
+        expr: |
+          (
+            sum(rate(coursedeck_degraded_answers_total{mode="no_rerank"}[15m]))
+            / sum(rate(coursedeck_answers_total{cached="false"}[15m]))
+          ) > 0.2
+          and sum(increase(coursedeck_answers_total{cached="false"}[15m])) >= 10
+        for: 15m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of new CourseDeck answers were searched without the reranker"
+          description: >-
+            Users get answers on time, from passages in hybrid-search order: the right passage is
+            in the top 5 less often (0.87 instead of 1.00 on the retrieval eval).
+            p95 wait for the reranker over 15 minutes: {{ with query "histogram_quantile(0.95, sum by (le) (rate(coursedeck_search_stage_seconds_bucket{stage=\"rerank_wait\"}[15m])))" }}{{ . | first | value | printf "%.1f" }}{{ else }}?{{ end }} s;
+            requests in flight: {{ with query "sum(coursedeck_http_inflight_requests)" }}{{ . | first | value | printf "%.0f" }}{{ else }}?{{ end }}.
+          action: >-
+            More new searches arrive than one process reranks (about 460 an hour on the benchmark
+            machine). Check that it is real traffic and not one key:
+            docker compose exec api python -m coursedeck.api.trace --recent 20. Then add
+            capacity: another api container on its own CPUs, or the int8 reranker (REPORT 9.4,
+            step 4).
+          runbook_url: https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedecksearchsaturated
+
       - alert: CourseDeckJobsStuck
         # jobs wait, and the worker has finished none in 15 minutes (or is not even up)
         expr: |

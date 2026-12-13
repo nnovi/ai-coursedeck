@@ -65,6 +65,11 @@ class Embedder:
             self.dirty = True
         return np.stack([self._cache[k].astype(np.float32) for k in keys])
 
+    def warm(self) -> None:
+        """Load the model and run it once (the first inference is the slow one), without
+        touching the cache: a service start-up, so that no request pays for it."""
+        self._load().encode(["warm-up"], convert_to_numpy=True)
+
     def save(self, keep: set[str] | None = None) -> None:
         """Write the cache; `keep` (texts) drops entries that are no longer used."""
         if keep is not None:
@@ -110,6 +115,10 @@ class Reranker:
                 self._cache[keys[i]] = round(float(s), 6)
             self.dirty = True
         return [self._cache[k] for k in keys]
+
+    def warm(self) -> None:
+        """Load the model and score one pair, without touching the cache (see Embedder)."""
+        self._load().predict([("warm-up", "model load")])
 
     def save(self) -> None:
         if self.dirty:

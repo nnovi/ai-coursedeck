@@ -56,7 +56,14 @@ class Settings:
     pending_ttl_s: int = 15 * 60
     job_ttl_s: int = 7 * 24 * 3600
     job_max_questions: int = 20
+    # the job queue is bounded: in all (a full queue gives 503) and per key (queued or
+    # running; 429), so that one key cannot fill it and a burst cannot grow it forever
+    job_queue_max: int = 100
+    jobs_per_key: int = 3
     worker_id: str = "w1"
+    # load the search and its models at start-up, before the first request (on outside the
+    # tests: Settings.from_env)
+    warm_up: bool = False
     # observability: how long a request's trace is kept; the internal port of /metrics
     # (0: no metrics server, as in the tests)
     trace_ttl_s: int = 7 * 24 * 3600
@@ -90,7 +97,10 @@ class Settings:
             daily_budget_usd=float(_env("DAILY_BUDGET_USD", str(cls.daily_budget_usd))),
             request_max_usd=float(_env("REQUEST_MAX_USD", str(cls.request_max_usd))),
             cache_ttl_s=int(_env("ANSWER_CACHE_TTL_S", str(cls.cache_ttl_s))),
+            job_queue_max=int(_env("JOB_QUEUE_MAX", str(cls.job_queue_max))),
+            jobs_per_key=int(_env("JOBS_PER_KEY", str(cls.jobs_per_key))),
             worker_id=_env("WORKER_ID", cls.worker_id),
+            warm_up=_env("COURSEDECK_WARMUP", "1") != "0",
             action_keys=frozenset(n.strip() for n in _env("COURSEDECK_ACTION_KEYS", "")
                                   .split(",") if n.strip()),
             actions_per_day=int(_env("ACTIONS_PER_DAY", str(cls.actions_per_day))),

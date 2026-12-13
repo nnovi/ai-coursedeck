@@ -90,7 +90,7 @@ def render(t: dict) -> str:
             lines.append("  time: " + ", ".join(
                 f"{k} {v}" for k, v in timings.items()
                 if k in ("total_s", "ttft_s", "llm_s", "tools_s", "search_s",
-                         "lock_wait_s") and v))
+                         "lock_wait_s", "rerank_wait_s") and v))
     for i, e in enumerate(t.get("events") or [], 1):
         lines.append(f"  {i:>2}. {e.get('event', '?'):<17} {describe(e)}")
     return "\n".join(lines)

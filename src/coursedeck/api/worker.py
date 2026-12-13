@@ -29,7 +29,7 @@ from redis.asyncio import Redis
 from coursedeck.agent.fallback import Breaker
 from coursedeck.agent.mcp_client import McpTools
 from coursedeck.api import observability as obs
-from coursedeck.api.service import AgentService, BudgetExceeded
+from coursedeck.api.service import AgentService, BudgetExceeded, warm_up_search
 from coursedeck.api.settings import Settings
 from coursedeck.api.store import Store
 from coursedeck.guard import logs as guard_logs
@@ -130,6 +130,8 @@ async def main() -> None:
         for m in (settings.model, *settings.fallback_models):
             obs.breaker_changed(m, False)
         svc = AgentService(settings, Store(redis), llm, mcp, breaker)
+        if settings.warm_up:  # the first job's first question does not pay the cold start
+            await warm_up_search()
         log.info("worker %s ready", settings.worker_id)
         # the worker exports the same gauges as the api, so it must set them too
         gauges = (asyncio.create_task(obs.gauge_loop(svc.store, settings))

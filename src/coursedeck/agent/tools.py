@@ -68,15 +68,36 @@ class SearchResult(Result):
 
 
 @lru_cache(maxsize=1)
-def retriever():
+def _retriever():
     from coursedeck.rag.index import Retriever
 
     return Retriever("structure")
 
 
-# One search at a time per process: the local Qdrant client and the in-memory embedding and
-# rerank caches are not safe for concurrent threads, and the search is CPU-bound anyway.
-SEARCH_LOCK = threading.Lock()
+_RETRIEVER_INIT = threading.Lock()
+
+
+def retriever():
+    """The process's one retriever. Made under a lock: two first calls at once would open
+    the local Qdrant folder twice, and the second open fails."""
+    with _RETRIEVER_INIT:
+        return _retriever()
+
+
+# Two locks, because the stages of a search share no state across them. The local Qdrant
+# client, BM25 and the query-embedding cache are not safe for concurrent threads (INDEX_LOCK:
+# about 0.15 s per search); neither is the rerank cache (RERANK_LOCK: about 5 s of
+# cross-encoder on CPU). A search waiting for the reranker no longer holds up the cheap
+# stages of the others. Two reranks at once would not raise the throughput: one already
+# takes every core.
+INDEX_LOCK = threading.Lock()
+RERANK_LOCK = threading.Lock()
+# How long a search waits for the reranker before it returns the hybrid ranking without it
+# (the answer then says `degraded: no_rerank`). The image sets 2 s for the API and the
+# worker. Unset, a search waits as long as it takes: the CLI and the evals do, so their
+# tool results never depend on the load.
+_RERANK_WAIT = os.environ.get("COURSEDECK_RERANK_WAIT_S", "")
+RERANK_WAIT_S: float | None = float(_RERANK_WAIT) if _RERANK_WAIT else None
 # The API sets this to 0: writing the embedding cache (several MB) after every new query
 # would slow requests down; the cache files in the image are for replays, not for traffic.
 WRITE_CACHES = os.environ.get("COURSEDECK_SEARCH_CACHE_WRITE", "1") != "0"
@@ -94,21 +115,53 @@ def search_corpus(args: SearchArgs) -> dict:
                                  ("lang", args.lang)) if v is not None}
     t0 = time.perf_counter()
     timings: dict = {}
-    with SEARCH_LOCK:
+    with INDEX_LOCK:
         t1 = time.perf_counter()
-        timings["lock_wait_s"] = t1 - t0  # queued behind other searches
+        timings["lock_wait_s"] = t1 - t0  # queued behind the cheap stages of other searches
         r = retriever()  # the first call loads the chunks, builds BM25 and opens Qdrant
         timings["init_s"] = time.perf_counter() - t1
-        hits = r.search(args.query, args.k, "hybrid_rerank", filters or None,
-                        rerank_top=RERANK_TOP, timings=timings)
+        loads = r.load_s
+        # the hybrid ranking's top RERANK_TOP: the same candidates the whole search reranks
+        ranked = r.search(args.query, RERANK_TOP, "hybrid", filters or None, timings=timings)
         if WRITE_CACHES:
-            r.save_caches()
+            r.embedder.save()
+    t2 = time.perf_counter()
+    reranker_free = RERANK_LOCK.acquire(timeout=-1 if RERANK_WAIT_S is None else RERANK_WAIT_S)
+    timings["rerank_wait_s"] = time.perf_counter() - t2  # the saturation point
+    if reranker_free:
+        try:
+            hits = r.rerank(args.query, ranked, args.k, timings)
+            if WRITE_CACHES:
+                r.reranker.save()
+        finally:
+            RERANK_LOCK.release()
+    else:  # degrade, do not queue: the hybrid order (R@5 0.87 instead of 1.00, REPORT §9.7)
+        hits, timings["rerank_skipped"] = ranked[: args.k], 1
+    if r.load_s != loads:
+        timings["load_s"] = r.load_s - loads
     return {TIMINGS: {k: round(v, 4) for k, v in timings.items()}, "results": [{
         "chunk_id": h.chunk["chunk_id"], "doc_id": h.chunk["doc_id"],
         "course_id": h.chunk.get("course_id") or "", "course_run": h.chunk.get("version") or "",
         "title": h.chunk["title"][:120], "section": (h.chunk.get("section") or "")[-150:],
         "url": h.chunk.get("url") or "", "text": h.chunk["text"],
     } for h in hits]}
+
+
+def warm_up() -> dict:
+    """Everything the first search of a process would load: the chunks, BM25 and Qdrant
+    (about 12 s), then both models with one inference each (about 5 s). The API and the job
+    worker run it at start-up, so no request pays the cold start. Seconds per part."""
+    t0 = time.perf_counter()
+    with INDEX_LOCK:
+        r = retriever()
+        t1 = time.perf_counter()
+        r.embedder.warm()
+        t2 = time.perf_counter()
+    with RERANK_LOCK:
+        r.ensure_reranker().warm()
+    t3 = time.perf_counter()
+    return {"init_s": round(t1 - t0, 2), "embedder_s": round(t2 - t1, 2),
+            "reranker_s": round(t3 - t2, 2), "total_s": round(t3 - t0, 2)}
 
 
 # --- list_course_runs ---------------------------------------------------------------------

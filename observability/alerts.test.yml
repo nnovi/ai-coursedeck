@@ -178,6 +178,55 @@ tests:
         alertname: CourseDeckFallbackModel
         exp_alerts: []
 
+  # --- every new answer searched without the reranker (more searches than it serves) -----
+  - interval: 15s
+    input_series:
+      - series: 'coursedeck_answers_total{source="api",stop_reason="end_turn",cached="false"}'
+        values: '0+1x200'
+      - series: 'coursedeck_degraded_answers_total{mode="no_rerank"}'
+        values: '0+1x200'
+      - series: 'coursedeck_search_stage_seconds_bucket{stage="rerank_wait",le="2.5"}'
+        values: '0+1x200'
+      - series: 'coursedeck_search_stage_seconds_bucket{stage="rerank_wait",le="+Inf"}'
+        values: '0+1x200'
+      - series: 'coursedeck_http_inflight_requests'
+        values: '6x200'
+    alert_rule_test:
+      - eval_time: 15m  # pending: a short burst is what the degradation is for
+        alertname: CourseDeckSearchSaturated
+        exp_alerts: []
+      - eval_time: 35m
+        alertname: CourseDeckSearchSaturated
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+            exp_annotations:
+              summary: 100% of new CourseDeck answers were searched without the reranker
+              description: >-
+                Users get answers on time, from passages in hybrid-search order: the right
+                passage is in the top 5 less often (0.87 instead of 1.00 on the retrieval
+                eval). p95 wait for the reranker over 15 minutes: 2.4 s; requests in
+                flight: 6.
+              action: >-
+                More new searches arrive than one process reranks (about 460 an hour on
+                the benchmark machine). Check that it is real traffic and not one key:
+                docker compose exec api python -m coursedeck.api.trace --recent 20. Then
+                add capacity: another api container on its own CPUs, or the int8 reranker
+                (REPORT 9.4, step 4).
+              runbook_url: https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedecksearchsaturated
+
+  # --- a search without the reranker now and then (1 in 10): nothing ---------------------
+  - interval: 15s
+    input_series:
+      - series: 'coursedeck_answers_total{source="api",stop_reason="end_turn",cached="false"}'
+        values: '0+10x200'
+      - series: 'coursedeck_degraded_answers_total{mode="no_rerank"}'
+        values: '0+1x200'
+    alert_rule_test:
+      - eval_time: 45m
+        alertname: CourseDeckSearchSaturated
+        exp_alerts: []
+
   # --- slow answers: all between 30 and 45 s; the model call is the slow part ------------
   - interval: 15s
     input_series:
@@ -199,9 +248,9 @@ tests:
         values: '0+1x120'
       - series: 'coursedeck_tool_call_duration_seconds_bucket{tool="search_corpus",le="+Inf"}'
         values: '0+1x120'
-      - series: 'coursedeck_search_stage_seconds_bucket{stage="lock_wait",le="0.01"}'
+      - series: 'coursedeck_search_stage_seconds_bucket{stage="rerank_wait",le="0.01"}'
         values: '0+1x120'
-      - series: 'coursedeck_search_stage_seconds_bucket{stage="lock_wait",le="+Inf"}'
+      - series: 'coursedeck_search_stage_seconds_bucket{stage="rerank_wait",le="+Inf"}'
         values: '0+1x120'
     alert_rule_test:
       - eval_time: 10m  # pending: 10 minutes of slowness before a ticket
@@ -216,12 +265,12 @@ tests:
               summary: p95 answer time is 44 s (threshold 30 s)
               description: >-
                 One answer in twenty takes longer than 44 s. p95 over 10 minutes: model
-                call 29.5 s, tool call 0.9 s, wait for the search lock 0.01 s.
+                call 29.5 s, tool call 0.9 s, wait for the reranker 0.01 s.
               action: >-
                 The largest of the three is the cause. Model call: provider latency, or
                 more steps per answer (trace --recent, column steps). Tool call: the
-                search; a long lock wait means more concurrent searches than one process
-                serves (add api replicas).
+                search; a reranker wait near COURSEDECK_RERANK_WAIT_S means more concurrent
+                searches than one process reranks (see CourseDeckSearchSaturated).
               runbook_url: https://github.com/nnovi/ai-coursedeck/blob/main/observability/README.md#coursedeckslowanswers
 
   # --- fast answers: nothing ------------------------------------------------------------

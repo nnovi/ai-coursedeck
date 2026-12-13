@@ -18,7 +18,7 @@ answer means opening documents by hand. CourseDeck serves three kinds of course 
 
 | user | the job today | what CourseDeck does | measured |
 |---|---|---|---|
-| **course assistant (TA)** | answers students' recurring questions: grading, dates, topics, readings, for the right course and year | searches the materials and answers with citations, or "I don't know" | 36 of 37 test questions right with a source (0.973), 8 of 8 unanswerable ones refused; ~10 s for a new question, ~2 s for a repeated one; $1.07 per 1000 answers |
+| **course assistant (TA)** | answers students' recurring questions: grading, dates, topics, readings, for the right course and year | searches the materials and answers with citations, or "I don't know" | the single-call answer pipeline: 36 of 37 test questions right with a source (0.973), 8 of 8 unanswerable ones refused. The agent behind the API: ~10 s for a new question, ~2 s when the search query repeats (a cached answer: 0.04 s); $1.07 per 1000 answers; its quality is measured by the 32 agent tasks, not by the 37 questions |
 | **lecturer** | prepares a lecture from existing PDFs | PDF → structured lecture card; a slide-deck draft, written only after the person confirms | cards: 0.93 accuracy, 50 of 50 valid, 5–7% hallucinated facts, ~$2 per 1000 documents; 0 actions without confirmation in 4 of 4 tasks |
 | **department coordinator** | looks across courses: which runs exist, what the staff decided in internal notes | the course catalog and staff notes through an MCP server, each staff group sees only its own notes | 5 of 5 catalog tasks, including 2 of 2 refusals of another group's notes; the answer cache never mixes groups (a test) |
 
@@ -36,7 +36,7 @@ Measured on the same questions (REPORT §13):
 
 | approach | result |
 |---|---|
-| **keyword search** (what a site search does: BM25 only) | the passage with the answer first for 0.60 of the questions, in the top 5 for 0.80; one is not in the top 10 |
+| **keyword search** (what a site search does: BM25 only, with the same course and year filters) | the passage with the answer first for 0.67 of the questions, in the top 5 for 0.87 |
 | **CourseDeck's search** (meaning + keywords + reranking + course and year filters) | first for 0.80, in the top 5 for 1.00 |
 | **a chat model without the materials** (the same Haiku; Sonnet in brackets) | 0.162 (0.216) right; it cannot answer course-specific questions, cites nothing, and answers questions the materials do not cover (18.06 credits: Haiku "4 units", Sonnet "12 units") |
 | **CourseDeck** (the same Haiku with the materials) | 0.973 right, every statement cited |
@@ -59,11 +59,14 @@ Measured on the same questions (REPORT §13):
 - **Time and cost per answer:** the latency and cost benchmark (§9).
 - **In production:** the share of "I don't know" answers
   (`coursedeck_dont_know_answers_total`): a jump means the search stopped finding what
-  people ask; the share of degraded answers; the spend per key.
+  people ask; the share of degraded answers; the spend per key. The metric counts only an
+  "I don't know" without citations (the rule of the agent evals); an "I don't know" that
+  cites the pages it checked is not counted, so the share is a lower bound. In the latency
+  benchmark, 11 of 24 answers to unanswerable questions had no citation.
 
 ## Run it
 
-Requires Docker, an Anthropic API key, and about 5 GB for the search models (downloaded
+Requires Docker, an Anthropic API key, and about 4.5 GB for the search models (downloaded
 once).
 
 ```bash
@@ -84,7 +87,12 @@ python -m coursedeck.rag.baseline   # the chat model without the materials
 
 ## Example requests
 
+`KEY` is the key part of the first `name:group:key` entry of `COURSEDECK_API_KEYS`; on
+Windows Git Bash, send a Cyrillic question from a file with `--data-binary @file` instead
+of `-d` (see [docs/pitch/demo.md](docs/pitch/demo.md)).
+
 ```bash
+KEY=$(grep '^COURSEDECK_API_KEYS=' .env | cut -d= -f2- | cut -d, -f1 | cut -d: -f3-)
 curl -s localhost:8000/v1/ask -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
      -d '{"question": "Як оцінювався курс 12.010 восени 2011 року?"}'
 ```
@@ -119,12 +127,14 @@ Sonnet. Streaming (`/v1/ask/stream`), background jobs, action confirmation and t
   questions, 15 retrieval questions and 32 agent tasks, written by the project.
 - **Small sets for some users.** The coordinator's tasks are 5; the lecturer's deck-draft
   *content* is not evaluated (only that it needs confirmation).
-- **Guardrails are rules.** 3 of 18 paraphrased attacks pass the input rules (their
-  effect is limited in code); names and addresses are not masked (REPORT §10.6).
+- **Guardrails are rules.** 3 of the 18 attacks in the guard evals pass the input rules,
+  all paraphrases with no trigger words (their effect is limited in code); names and addresses are not masked (REPORT §10.6).
 - **One model provider.** If Anthropic is down, answers are search-only passages, not a
   written answer (REPORT §12.6).
-- **One machine, one search at a time:** about 460 new-search requests per hour per
-  process; no load test (REPORT §9.6).
+- **One reranker per process:** about 460 reranked new searches per hour. Beyond that a
+  search waits at most 2 s, then answers from the hybrid ranking without the reranker
+  (`degraded: no_rerank`, lower retrieval quality); more capacity needs more processes or
+  a faster reranker. Six searches at once were measured, not real load (REPORT §9.7).
 - More: REPORT §6 (extraction), §11.6 (observability).
 
 The rest of this README is the technical reference, part by part. How the project was
@@ -803,9 +813,12 @@ cp .env.example .env     # set ANTHROPIC_API_KEY and COURSEDECK_API_KEYS (name:g
 docker compose up --build            # redis + api (http://localhost:8000/docs) + worker
 ```
 
-The first question that needs a search downloads the bge-m3 embedding and reranker models
-(about 4.5 GB) into the `models` volume, so it is slow once. The index itself is built from
-the committed embedding cache at the first search.
+**Start-up.** Before the port opens, the api and the worker load the search: the chunks,
+BM25 and the Qdrant index (built from the committed embedding cache), then the bge-m3
+embedding model and the reranker with one inference each. That takes about 30–60 s, and
+`/health` stays red until then, so no request meets a cold search (`COURSEDECK_WARMUP=0`
+turns it off). The very first start also downloads the models (about 4.5 GB) into the
+`models` volume. If the warm-up fails, the log says so and the first search loads them.
 
 Without Docker, with a local Redis: `uvicorn coursedeck.api.app:app` and
 `python -m coursedeck.api.worker`.
@@ -815,7 +828,7 @@ Without Docker, with a local Redis: `uvicorn coursedeck.api.app:app` and
 | `POST /v1/ask` | `{"question": ...}` → answer, citations, stop reason, cost, pending actions |
 | `POST /v1/ask/stream` | the same as SSE: `text` deltas, `tool_call`, `tool_result`, `limit`, `fallback`, `degraded`, then `done` (the full answer) or `error` |
 | `POST /v1/actions/{id}/confirm` | runs an action the agent proposed (a deck draft): once, and only with the key that asked |
-| `POST /v1/jobs` | `{"questions": [...]}` (1–20) → `202` with `job_id` and `Location` |
+| `POST /v1/jobs` | `{"questions": [...]}` (1–20) → `202` with `job_id` and `Location`; counts one request per question against the rate limit; `503` if the queue is full, `429` if the key has 3 jobs queued or running |
 | `GET /v1/jobs/{id}` | status `queued` / `running` / `done` / `failed`, progress, results (each with its `trace_id`) |
 | `GET /v1/traces/{trace_id}` | what one of this key's requests did: model and tool calls, tokens, timings, errors, guard events |
 | `GET /v1/usage` | today's spend of this key and its limits |
@@ -923,7 +936,9 @@ flowchart TD
     redis -- yes --> hit{"In the answer cache?"}
     hit -- yes --> cached["200, the cached answer, $0<br/>no model needed"]
     hit -- no --> primary{"Haiku answers?<br/>(breaker closed)"}
-    primary -- yes --> normal["200, the normal answer"]
+    primary -- yes --> rr{"Reranker free<br/>within 2 s?"}
+    rr -- yes --> normal["200, the normal answer"]
+    rr -- "no: busy with<br/>other searches" --> nr["200, degraded.mode = no_rerank<br/>passages in hybrid order"]
     primary -- "529, 5xx, 429, timeout, 404" --> fallback{"Sonnet answers?"}
     primary -- "unreachable, 401/403,<br/>or its breaker is open" --> search
     fallback -- yes --> fb["200, degraded.mode = fallback_model<br/>about 17 times the price per answer"]
@@ -936,6 +951,7 @@ flowchart TD
 |---|---|---|---|
 | Haiku: overloaded (529), 5xx, 429, a timeout, or the model retired (404) | an answer from Sonnet, `degraded: {"mode": "fallback_model", "model": ..., "reason": "haiku: 529"}` | 200 | CourseDeckFallbackModel (ticket) |
 | The provider: unreachable, a bad key, or every model failing | the 3 best passages with their citations and links, and a note that this is not a written answer (`stop_reason: "degraded"`, `degraded.mode: "search_only"`) | 200 | CourseDeckModelUnavailable (page) |
+| The reranker: busy with other searches for 2 s (`COURSEDECK_RERANK_WAIT_S`) | a full answer from passages in hybrid-search order, `degraded.mode: "no_rerank"`; the right passage is in the top 5 for 0.87 of the retrieval questions instead of 1.00 | 200 | CourseDeckSearchSaturated (ticket) |
 | The provider and the search | the error and its trace id | 503 + Retry-After | CourseDeckHighErrorRate (page) |
 | The search alone (index, embedding models) | an answer without sources that says the search is unavailable; the runtime retried first | 200 | dashboard: tool faults |
 | The MCP catalog server | an answer without the catalog data, which says so | 200 | dashboard: tool faults |
@@ -1003,9 +1019,19 @@ How each step works:
   `Agent.run` is only a wrapper for the CLI and the eval tasks.
 - **Tools run in worker threads.** Search is CPU work (bge-m3 and the reranker), so tools
   run through `asyncio.to_thread`. A search never blocks the event loop.
-- **One search at a time.** The local Qdrant client and the in-memory caches are not
-  thread-safe, so searches in one process take turns under a lock. That makes search the
-  saturation point of the service. Step 2 measures it.
+- **Two locks, and no queue behind the reranker.** The local Qdrant client, BM25 and the
+  embedding cache are not thread-safe, and neither is the rerank cache, but they share
+  nothing. So a search takes two locks in turn:
+  - the index lock for the cheap stages (query embedding, vector search, BM25: about
+    0.15–0.3 s);
+  - the reranker lock for the cross-encoder (about 5–8 s on CPU).
+
+  Two reranks in parallel would not help: one already uses every core. Instead a search
+  waits for the reranker at most `COURSEDECK_RERANK_WAIT_S` (2 s in the image), then
+  returns the hybrid ranking without it. The answer says `degraded: no_rerank` and is not
+  cached. Six new searches at once took up to 43.5 s before and at most 7.5 s now; five of
+  the six went without the reranker (REPORT §9.7). The CLI and the evals set no limit, so
+  their tool results never depend on the load.
 - **Tested.** `test_slow_model_calls_run_concurrently` sends 8 requests to a model that
   takes 0.4 s each. They finish together, not in 3.2 s.
 
@@ -1047,9 +1073,10 @@ A new prompt, model or corpus therefore never serves an old answer.
 ### Rate limit and budget per key
 
 - **Rate limit.** `RATE_LIMIT_PER_WINDOW` requests per `RATE_LIMIT_WINDOW_S`, 30 per 60 s
-  by default, as a fixed window per key. `INCR` and `EXPIRE NX` run in one `MULTI/EXEC`
+  by default, as a fixed window per key. `INCRBY` and `EXPIRE NX` run in one `MULTI/EXEC`
   transaction. Over the limit the API returns **429** with `Retry-After`, the remaining
-  TTL of the window.
+  TTL of the window; a refused request is taken back and does not use up the window. A job
+  counts one request per question, so a 20-question job is 20 requests, not one.
 - **Daily budget.** `DAILY_BUDGET_USD` per key and UTC day, $1 by default.
   1. Before the agent runs, a request *reserves* its maximum cost (`REQUEST_MAX_USD`,
      $0.05) with `INCRBY`.
@@ -1083,6 +1110,13 @@ The `worker` service takes jobs with `BLMOVE` into its own processing list, answ
 questions through the same service (cache, budget, MCP group), and saves the results after
 every question.
 
+**The queue is bounded.** At most `JOB_QUEUE_MAX` jobs wait (100; a new job gets **503**
+with `Retry-After`), and a key has at most `JOBS_PER_KEY` jobs queued or running (3;
+**429**), so one key cannot fill the queue for the others. Both checks and the push run in
+one optimistic transaction (`WATCH`/`MULTI`): two submissions at once cannot both take the
+last place. The worker frees the key's place when the job ends; a job whose record expired
+frees it too. A refused job does not count against the rate limit.
+
 **Why not `BackgroundTasks`:** a background task lives inside the API process. A restart or
 crash of the API would lose every running and waiting job, and long jobs would compete with
 live requests for the API's event loop and threads.
@@ -1093,7 +1127,8 @@ live requests for the API's event loop and threads.
 | worker (or a crash) | the running job is still in the worker's processing list. On start, the worker moves it back to the queue, and it resumes after the last saved answer. Answering is read-only, so a question answered twice costs money but changes nothing. |
 | Redis | jobs, budgets and pending actions survive through the append-only file in the `redis-data` volume |
 
-Tested in `tests/test_api.py` (`test_worker_restart_requeues_and_resumes_the_job`).
+Tested in `tests/test_api.py` (`test_worker_restart_requeues_and_resumes_the_job`) and
+`tests/test_capacity.py` (the rate limit per question, both queue bounds, an expired job).
 
 ### Latency and cost benchmark
 
@@ -1155,8 +1190,9 @@ docker compose up -d --build   # also starts Prometheus, Alertmanager, Grafana, 
   - **Errors:** the request outcome `error` (5xx, or a stream ending in an error), plus
     model errors by kind (the provider's 429 and 529 among them), tool faults, guard blocks
     and the share of "I don't know" answers.
-  - **Saturation:** in-flight requests, the job queue, the wait for the search lock, the
-    budget used per key, Redis reachability.
+  - **Saturation:** in-flight requests, the job queue and the jobs it refused, the wait
+    for the reranker and the searches that went without it, the budget used per key, Redis
+    reachability.
   
   The api and the worker serve them on an internal port (9100) that compose does not
   publish.

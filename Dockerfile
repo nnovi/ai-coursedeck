@@ -7,7 +7,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     HF_HOME=/models \
     HF_HUB_DISABLE_TELEMETRY=1 \
-    COURSEDECK_SEARCH_CACHE_WRITE=0
+    COURSEDECK_SEARCH_CACHE_WRITE=0 \
+    COURSEDECK_RERANK_WAIT_S=2
 
 WORKDIR /app
 
@@ -31,6 +32,9 @@ RUN useradd --create-home --uid 1000 app \
 USER app
 
 EXPOSE 8000
-HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=3 \
+# The port opens only after the start-up warm-up (search index and both models, about 20 s;
+# the very first start also downloads the models, about 4.5 GB): until then the check fails
+# without counting, and the container is healthy from its first answer.
+HEALTHCHECK --interval=15s --timeout=5s --start-period=600s --retries=3 \
     CMD python -c "import urllib.request as u; u.urlopen('http://localhost:8000/health', timeout=4)"
 CMD ["uvicorn", "coursedeck.api.app:app", "--host", "0.0.0.0", "--port", "8000"]

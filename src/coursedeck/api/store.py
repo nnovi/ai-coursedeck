@@ -13,7 +13,8 @@ spend so far would allow (N requests could all see the same remaining budget).
 
 Jobs: `job:<id>` hashes, a queue list and a processing list per worker (LMOVE from one to
 the other). A job that a crashed worker was running is still in its processing list, and
-the worker moves it back to the queue when it starts again.
+the worker moves it back to the queue when it starts again. The queue is bounded, in all
+and per key (`jobs:active:<key_id>`, the key's queued and running jobs).
 """
 
 import json
@@ -22,6 +23,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 from redis.asyncio import Redis
+from redis.exceptions import WatchError
 
 MICRO = 1_000_000
 MIN_RESERVE_USD = 0.002  # below this a request cannot even make one model call
@@ -51,16 +53,22 @@ class Store:
 
     # --- rate limit ---------------------------------------------------------------------
 
-    async def hit(self, key_id: str, limit: int, window_s: int) -> tuple[bool, int]:
-        """Count one request; returns (allowed, retry_after_s)."""
+    async def hit(self, key_id: str, limit: int, window_s: int,
+                  n: int = 1) -> tuple[bool, int]:
+        """Count `n` requests (a job counts one per question); returns (allowed,
+        retry_after_s). A refused hit is taken back: it does not use up the window."""
         k = f"rl:{key_id}:{window_s}"
         async with self.r.pipeline(transaction=True) as p:
-            p.incr(k)
+            p.incrby(k, n)
             p.expire(k, window_s, nx=True)
             count, _ = await p.execute()
         if count <= limit:
             return True, 0
+        await self.unhit(key_id, window_s, n)
         return False, max(1, await self.r.ttl(k))
+
+    async def unhit(self, key_id: str, window_s: int, n: int = 1) -> None:
+        await self.r.decrby(f"rl:{key_id}:{window_s}", n)
 
     # --- daily budget -------------------------------------------------------------------
 
@@ -144,17 +152,40 @@ class Store:
 
     # --- jobs ---------------------------------------------------------------------------
 
-    async def create_job(self, job_id: str, key_id: str, questions: list[str],
-                         ttl_s: int) -> None:
+    async def create_job(self, job_id: str, key_id: str, questions: list[str], ttl_s: int,
+                         queue_max: int | None = None, per_key: int | None = None) -> str:
+        """Queue a job unless the queue holds `queue_max` jobs ("queue_full") or the key
+        has `per_key` jobs queued or running ("key_busy"); "ok" if queued. The checks and
+        the push are one optimistic transaction (WATCH): two submissions at once cannot
+        both take the last place. A key's active jobs are a set that the worker empties
+        (finish_job); ids whose job has expired are dropped from it here."""
         now = time.time()
-        k = f"job:{job_id}"
+        k, active = f"job:{job_id}", f"jobs:active:{key_id}"
         async with self.r.pipeline(transaction=True) as p:
-            p.hset(k, mapping={"key_id": key_id, "status": "queued", "total": len(questions),
-                               "done": 0, "questions": json.dumps(questions, ensure_ascii=False),
-                               "results": "[]", "created": now, "updated": now})
-            p.expire(k, ttl_s)
-            p.lpush(QUEUE, job_id)
-            await p.execute()
+            while True:
+                try:
+                    await p.watch(QUEUE, active)
+                    if queue_max is not None and await p.llen(QUEUE) >= queue_max:
+                        return "queue_full"
+                    ids = await p.smembers(active)
+                    gone = [i for i in ids if not await p.exists(f"job:{i}")]
+                    if per_key is not None and len(ids) - len(gone) >= per_key:
+                        return "key_busy"
+                    p.multi()
+                    if gone:
+                        p.srem(active, *gone)
+                    p.hset(k, mapping={
+                        "key_id": key_id, "status": "queued", "total": len(questions),
+                        "done": 0, "questions": json.dumps(questions, ensure_ascii=False),
+                        "results": "[]", "created": now, "updated": now})
+                    p.expire(k, ttl_s)
+                    p.sadd(active, job_id)
+                    p.expire(active, ttl_s)
+                    p.lpush(QUEUE, job_id)
+                    await p.execute()
+                    return "ok"
+                except WatchError:  # another submission changed the queue: check again
+                    continue
 
     async def get_job(self, job_id: str) -> dict | None:
         job = await self.r.hgetall(f"job:{job_id}")
@@ -181,7 +212,12 @@ class Store:
                                    "RIGHT", "LEFT")
 
     async def finish_job(self, worker_id: str, job_id: str) -> None:
+        """Off the worker's processing list, and off its key's active jobs (the key may
+        queue another)."""
+        key_id = await self.r.hget(f"job:{job_id}", "key_id")
         await self.r.lrem(f"jobs:processing:{worker_id}", 0, job_id)
+        if key_id:
+            await self.r.srem(f"jobs:active:{key_id}", job_id)
 
     # --- traces -------------------------------------------------------------------------
 

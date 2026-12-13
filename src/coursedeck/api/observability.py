@@ -58,7 +58,7 @@ LLM_SECONDS = Histogram("coursedeck_llm_call_duration_seconds", "One model call"
 TOOL_SECONDS = Histogram("coursedeck_tool_call_duration_seconds", "One tool call",
                          ["tool"], buckets=SECONDS)
 SEARCH_STAGE_SECONDS = Histogram("coursedeck_search_stage_seconds",
-                                 "Stages of one search (lock_wait is saturation)",
+                                 "Stages of one search (rerank_wait is saturation)",
                                  ["stage"], buckets=SHORT)
 # --- traffic ------------------------------------------------------------------------------
 REQUESTS = Counter("coursedeck_http_requests", "Requests by route, status and outcome "
@@ -77,8 +77,8 @@ LLM_ERRORS = Counter("coursedeck_llm_errors", "Model calls that failed after the
 FALLBACKS = Counter("coursedeck_llm_fallbacks", "Model calls moved to the next model of the "
                     "chain, by the model that took over", ["model"])
 DEGRADED = Counter("coursedeck_degraded_answers", "Answers served degraded: fallback_model "
-                   "(another model answered) or search_only (no model: passages only)",
-                   ["mode"])
+                   "(another model answered), no_rerank (the reranker was busy: passages in "
+                   "hybrid order) or search_only (no model: passages only)", ["mode"])
 CIRCUIT_OPEN = Gauge("coursedeck_llm_circuit_open", "1 from the moment a model's circuit "
                      "breaker opens until a call to it succeeds again", ["model"])
 TOOL_CALLS = Counter("coursedeck_tool_calls", "Tool calls by result as the model saw it",
@@ -137,10 +137,12 @@ def breaker_changed(model: str, is_open: bool) -> None:
 
 
 def outcome_of(status: int, reason: str | None = None) -> str:
+    if reason:  # refused on purpose, even with 503 (a full job queue): not an error
+        return "rejected"  # the guard, the rate limit, the budget, the action and job limits
     if status >= 500:
         return "error"
-    if reason or status == 429:
-        return "rejected"  # the guard, the rate limit, the budget, the action limits
+    if status == 429:
+        return "rejected"
     if status >= 400:
         return "client_error"
     return "ok"

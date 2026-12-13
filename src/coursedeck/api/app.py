@@ -17,7 +17,8 @@ Every response carries `X-Trace-Id`; errors also carry it in the body. Metrics f
 Prometheus are served on METRICS_PORT, an internal port (see api/observability.py).
 
 Shared clients are made once, in the lifespan: the AsyncAnthropic client, the Redis
-connection pool, and one coursedeck-catalog MCP connection per staff group. Endpoints get
+connection pool, and one coursedeck-catalog MCP connection per staff group. The lifespan
+also loads the search and its models (COURSEDECK_WARMUP), before the port opens. Endpoints get
 them through dependencies, so tests replace the model with `app.dependency_overrides`
 and never touch the network.
 """
@@ -53,7 +54,12 @@ from coursedeck.api.schemas import (
     JobRequest,
     JobStatus,
 )
-from coursedeck.api.service import AgentService, BudgetExceeded, injection_rules
+from coursedeck.api.service import (
+    AgentService,
+    BudgetExceeded,
+    injection_rules,
+    warm_up_search,
+)
 from coursedeck.api.settings import ApiKey, Settings, digest
 from coursedeck.api.store import Store, seconds_to_midnight_utc
 from coursedeck.guard import logs as guard_logs
@@ -106,17 +112,24 @@ async def api_key(request: Request, settings: Annotated[Settings, Depends(get_se
     return key
 
 
-async def rate_limited(request: Request, key: Annotated[ApiKey, Depends(api_key)],
-                       settings: Annotated[Settings, Depends(get_settings)],
-                       store: Annotated[Store, Depends(get_store)]) -> ApiKey:
-    rec = record(request)
+async def count_requests(rec: obs.RequestRecord, key: ApiKey, settings: Settings,
+                         store: Store, n: int = 1) -> None:
+    """The rate limit: `n` requests of this key in the current window (a job is one per
+    question), or 429 with Retry-After."""
     rec.store, rec.ttl_s = store, settings.trace_ttl_s  # from here on the trace is saved
     allowed, retry_after = await store.hit(key.key_id, settings.rate_limit,
-                                           settings.rate_window_s)
+                                           settings.rate_window_s, n)
     if not allowed:
         reject(rec, "rate_limit")
         raise HTTPException(429, f"rate limit: {settings.rate_limit} requests per "
-                                 f"{settings.rate_window_s} s", {"Retry-After": str(retry_after)})
+                                 f"{settings.rate_window_s} s; a job counts one request per "
+                                 "question", {"Retry-After": str(retry_after)})
+
+
+async def rate_limited(request: Request, key: Annotated[ApiKey, Depends(api_key)],
+                       settings: Annotated[Settings, Depends(get_settings)],
+                       store: Annotated[Store, Depends(get_store)]) -> ApiKey:
+    await count_requests(record(request), key, settings, store)
     return key
 
 
@@ -191,6 +204,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.mcp = {}
         if s.metrics_port:
             start_http_server(s.metrics_port)  # a daemon thread; internal port only
+        if s.warm_up:  # the port opens after this: no request meets a cold search
+            await warm_up_search()
         with contextlib.ExitStack() as stack:
             if s.use_mcp:  # one server process per staff group: the group is the key's
                 for group in sorted(s.groups):
@@ -375,14 +390,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                             status=out.data["status"], result=out.data)
 
     @app.post("/v1/jobs", status_code=202, response_model=JobAccepted)
-    async def submit_job(body: JobRequest, request: Request, key: Key,
+    async def submit_job(body: JobRequest, request: Request,
+                         key: Annotated[ApiKey, Depends(api_key)],
                          store: Annotated[Store, Depends(get_store)],
                          settings: Annotated[Settings, Depends(get_settings)]):
+        """A batch in the background. It counts one request per question against the rate
+        limit, and the queue is bounded: in all (503) and per key (429)."""
+        rec, n = record(request), len(body.questions)
+        await count_requests(rec, key, settings, store, n)
         for q in body.questions:  # the whole job is refused, before it is queued
-            check_input(q, record(request), key)
+            check_input(q, rec, key)
         job_id = uuid.uuid4().hex
-        await store.create_job(job_id, key.key_id, body.questions, settings.job_ttl_s)
-        log.info("job %s queued: %d question(s)", job_id, len(body.questions))
+        status = await store.create_job(job_id, key.key_id, body.questions, settings.job_ttl_s,
+                                        settings.job_queue_max, settings.jobs_per_key)
+        if status != "ok":  # not queued: the questions do not count against the rate limit
+            await store.unhit(key.key_id, settings.rate_window_s, n)
+        if status == "queue_full":
+            reject(rec, "job_queue_full")
+            raise HTTPException(503, f"the job queue is full ({settings.job_queue_max} jobs); "
+                                     "try again later", {"Retry-After": "60"})
+        if status == "key_busy":
+            reject(rec, "jobs_per_key")
+            raise HTTPException(429, f"this key already has {settings.jobs_per_key} jobs "
+                                     "queued or running; wait for one to finish",
+                                {"Retry-After": "60"})
+        log.info("job %s queued: %d question(s)", job_id, n)
         url = f"/v1/jobs/{job_id}"
         return JSONResponse(JobAccepted(job_id=job_id, status="queued",
                                         status_url=url).model_dump(),

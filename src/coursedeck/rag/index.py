@@ -202,10 +202,32 @@ class Retriever:
             if timings is not None and self._loads() != loads:
                 timings["load_s"] = self._loads() - loads
 
+    @property
+    def load_s(self) -> float:
+        return self._loads()
+
     def _loads(self) -> float:
         """Total model load time so far (test doubles have no models: 0)."""
         return (getattr(self.embedder, "load_s", 0.0)
                 + getattr(self.reranker, "load_s", 0.0))
+
+    def ensure_reranker(self):
+        """The cross-encoder, made on first use (it is not needed by the other modes)."""
+        self.reranker = self.reranker or Reranker()
+        return self.reranker
+
+    def rerank(self, query: str, hits: list[Hit], k: int,
+               timings: dict | None = None) -> list[Hit]:
+        """The best `k` of `hits` by the cross-encoder. Separate from `search`, so that a
+        caller can run the cheap stages and the reranking under different locks."""
+        reranker = self.ensure_reranker()
+        t0 = time.perf_counter()
+        scores = reranker.score(query, [embed_text(h.chunk) for h in hits])
+        if timings is not None:
+            timings["rerank_s"] = time.perf_counter() - t0
+        for h, s in zip(hits, scores, strict=True):
+            h.rerank_score = s
+        return sorted(hits, key=lambda h: -h.rerank_score)[:k]
 
     def _search(self, query: str, k: int, mode: str, filters: dict | None, candidates: int,
                 rerank_top: int, timings: dict | None) -> list[Hit]:
@@ -231,15 +253,7 @@ class Retriever:
             return ranked[:k]
         if mode != "hybrid_rerank":
             raise ValueError(f"unknown mode: {mode}")
-        top = ranked[:rerank_top]
-        self.reranker = self.reranker or Reranker()
-        t0 = time.perf_counter()
-        scores = self.reranker.score(query, [embed_text(h.chunk) for h in top])
-        if timings is not None:
-            timings["rerank_s"] = time.perf_counter() - t0
-        for h, s in zip(top, scores, strict=True):
-            h.rerank_score = s
-        return sorted(top, key=lambda h: -h.rerank_score)[:k]
+        return self.rerank(query, ranked[:rerank_top], k, timings)
 
     def save_caches(self) -> None:
         self.embedder.save()

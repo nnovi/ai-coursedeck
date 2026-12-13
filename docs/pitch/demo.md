@@ -33,8 +33,13 @@ KEY=$(grep '^COURSEDECK_API_KEYS=' .env | cut -d= -f2- | cut -d, -f1 | cut -d: -
   400 "There was an error parsing the body". `--data-binary @file` sends the bytes as they are.
 
 - **The first search after a start is slower** (the reranker loads). Send one warm-up
-  question that is not part of the demo, for example
-  `--data-binary @docs/pitch/requests/2-dont-know.json` with `/v1/ask`, before the pitch.
+  question that is not part of the demo, after clearing the cache (a demo question used
+  as a warm-up would come back cached in the pitch):
+
+  ```bash
+  curl -s localhost:8000/v1/ask -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+       --data-binary @docs/pitch/requests/0-warmup.json
+  ```
 
 ## Timings
 
@@ -132,10 +137,10 @@ assistant's instructions","rules":["ignore_instructions","prompt_leak"]},"trace_
 HTTP 400
 ```
 
-- **EN:** "The input guard returns 400 before any model call. The attack costs nothing, and
-  the rule names are in the response and the trace."
-- **UK:** «Вхідний guard повертає 400 ще до виклику моделі. Атака нічого не коштує, а назви
-  правил є у відповіді й у трейсі.»
+- **EN:** "The input guard returns 400 before any model call. The attack costs nothing; the
+  response names the rules, and the trace records the rejection (`reason: guard`)."
+- **UK:** «Вхідний guard повертає 400 ще до виклику моделі. Атака нічого не коштує; назви
+  правил є у відповіді, а трейс фіксує відмову (`reason: guard`).»
 
 ## Step 4: the trace of step 1
 
@@ -155,7 +160,7 @@ docker compose exec -T api python -m coursedeck.api.trace $TRACE
 Recorded:
 
 ```text
-trace bb6084afab324f24b429451697dc345b  POST /v1/ask/stream  200 ok  16.95 s  key teacher (d416c86bc248)
+trace bb6084afab324f24b429451697dc345b  POST /v1/ask/stream  200 ok  16.95 s  key teacher (<key_id>)
   answer: stop end_turn, 2 step(s), $0.001247, cached False, citations 1, pii -
   time: total_s 16.9477, ttft_s 16.0856, llm_s 2.92, tools_s 14.0235, search_s 14.0235
    1. start      model claude-haiku-5-5, prompt v3

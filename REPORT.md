@@ -692,7 +692,7 @@ answer would add $0.147.
 | # | step | what it saves | evidence / estimate | status |
 |---|---|---|---|---|
 | 1 | **rerank 15 instead of 30 candidates per agent search** | latency of new-search requests; compute | reranking is 79% of a new-search request and linear in the candidates; recall unchanged (below) | **done** |
-| 2 | load the retriever and both models at API start-up (lifespan warm-up) | 12 s for the first request after a deploy, 5 s for the first new query | cold start in 9.2 | planned |
+| 2 | load the retriever and both models at API start-up (lifespan warm-up) | 12 s for the first request after a deploy, 5 s for the first new query | cold start in 9.2 | **done** (9.7) |
 | 3 | smaller search results to the model: k=3 by default, or chunk text capped at ~600 characters | uncached input is 62% of the model cost; about −40% input → ≈ −25% model cost | needs the agent tasks and the answer evals re-run | planned |
 | 4 | reranker in ONNX with int8 weights | about 2–3× faster reranking on CPU (a typical figure for quantized cross-encoders; not measured here) | rerank scores change: the retrieval eval and the rerank cache must be rebuilt | planned |
 | 5 | the answer cache (step 1 of HW4) | 100% of a repeated question | hit rate unknown without real traffic | done, not measured |
@@ -780,8 +780,9 @@ Same machine, same 37 questions × 3 runs, the API restarted before each configu
 ### 9.6 Limitations
 
 - **One machine, one request at a time.** The benchmark shows latency, not behaviour under
-  load. Concurrent new searches queue on the search lock. The bench tool has
-  `--concurrency`, but no load test was run.
+  load. Concurrent new searches queued on the search lock; since 9.7 they wait for the
+  reranker at most 2 s. The bench tool has `--concurrency`, but no load test with the
+  model was run; 9.7 measures six concurrent searches without it.
 - **p99 over about 50 requests** of one kind is close to the maximum. It shows the tail, not
   a stable percentile.
 - **The model's latency** depends on the provider's load at the time of day. The two
@@ -790,6 +791,81 @@ Same machine, same 37 questions × 3 runs, the API restarted before each configu
   cost assumes the VM is busy with searches; an idle VM costs the same per hour.
 - **"Repeated query" depends on the model** writing the same query again. The share of such
   requests in real traffic is unknown.
+
+### 9.7 Fixes from the HW4 review: concurrency, cold start, jobs
+
+The HW4 review found three capacity problems. All three are fixed on the course-project
+branch.
+
+**1. Every search waited behind one lock.** New searches queued under one lock for the
+whole search, and the reranker takes most of it (4.9 s in 9.5).
+
+- **The fix** (`agent/tools.py`, `Retriever.rerank`):
+  - **two locks.** The index lock covers the query embedding, Qdrant and BM25 (0.1–0.3 s).
+    The reranker lock covers the cross-encoder.
+  - **a bounded wait for the reranker.** A search waits for the reranker at most
+    `COURSEDECK_RERANK_WAIT_S` (2 s in the image), then returns the hybrid ranking without
+    it.
+  - **the answer says so.** It carries `degraded: {"mode": "no_rerank"}`, is not cached,
+    and is counted in `coursedeck_degraded_answers_total{mode="no_rerank"}`. The alert
+    CourseDeckSearchSaturated fires when it is more than 20% of new answers for 15
+    minutes.
+- **Why not parallel reranking.** On CPU one rerank already uses every core, so a second
+  one in parallel would split the cores and add no throughput. The capacity of reranked
+  searches stays about 460 an hour per process. What changes is that a burst no longer
+  waits in a queue: it gets a lower-quality search on time.
+- **The cost in quality.** Hybrid without the reranker, with the same filters: R@1 0.80
+  (the same), R@5 0.87 instead of 1.00, MRR 0.84 instead of 0.87
+  (`results/rag/retrieval.md`).
+- **Measured** (`results/bench/capacity/search_concurrency.md`): six new searches at once,
+  in a container of the image, the search alone, no model and no cost. Reranking took
+  7–8 s per search on this run, more than the 4.9 s of 9.5, with the api and the worker
+  idle on the same machine.
+
+  | six concurrent new searches | wall time | per search: min / median / max | reranked |
+  |---|---|---|---|
+  | before: wait for the reranker as long as it takes | 43.5 s | 7.9 / 29.2 / 43.5 s | 6 of 6 |
+  | after: wait at most 2 s | 7.5 s | 2.3 / 3.0 / 7.5 s | 1 of 6 |
+
+- **The CLI and the evals** set no limit, so their tool results never depend on the
+  load. `python main.py --agent` replayed every task from the cache with identical tool
+  results and answers, apart from timings; `python main.py --rag` met all thresholds with
+  unchanged results.
+
+**2. Cold start of 13–27 s.** The retriever and both models loaded inside the first
+requests, while `/health` was already green.
+
+- **The fix:** the API lifespan and the worker run `tools.warm_up()` before they serve.
+  It covers the chunks, BM25 and Qdrant, then each model with one inference. Uvicorn opens
+  the port only after the lifespan, so `/health` (and the Docker HEALTHCHECK, now with a
+  600 s start period for the first model download) stays red until the search is ready.
+  A failed warm-up is logged and the API starts anyway; the first search then loads the
+  models, as before.
+- **Measured.** After `docker compose up -d api worker` the warm-up took 59 s in the api
+  and 57 s in the worker, starting together on the same CPUs. The api was healthy 89 s
+  after the start. Alone, in a one-off container, the warm-up took 28–34 s. The first new
+  search after it took 8.0 s, all of it reranking: `init_s` 0 and no model load, against
+  12.2 s of start and 5.3 s of loads before (9.2).
+- **The cost:** a deploy takes about a minute longer before it serves.
+
+**3. A job counted as one request.** `POST /v1/jobs` counted as one request against the
+rate limit but queued up to 20 questions, and `jobs:queue` had no bound.
+
+- **The fix** (`api/app.py`, `api/store.py`):
+  - a job counts one request per question (`INCRBY n`), and a refused request or job is
+    taken back from the window;
+  - the queue holds at most `JOB_QUEUE_MAX` jobs (100; then 503 with `Retry-After`);
+  - a key has at most `JOBS_PER_KEY` jobs queued or running (3; then 429), so one key
+    cannot fill the queue for the others;
+  - the checks and the push are one `WATCH`/`MULTI` transaction;
+  - the worker frees the key's place when a job ends, and an expired job frees it too.
+- **Tests:** `tests/test_capacity.py`, 12 tests for the three fixes:
+  - the split search gives the same hits;
+  - a busy reranker is skipped, and with no limit it is waited for;
+  - `no_rerank` answers are marked, counted and not cached;
+  - the warm-up runs before serving and a failed one is not fatal;
+  - the rate limit counts per question;
+  - both queue bounds hold, and an expired job frees its place.
 
 ## 10. Guardrails
 
@@ -946,7 +1022,7 @@ Code: `src/coursedeck/api/observability.py`. Rules, tests, dashboard and the ale
 | latency | request duration per route; inside an answer: time to first token, each model call, each tool call, the search stages | §9 showed the time is in the model and the search; an alert must say which |
 | traffic | requests by route, status and `outcome`; answers by stop reason and cache hit; tokens; dollars | cost is a first-class signal for an LLM service |
 | errors | `outcome="error"` (5xx, or a stream that ended in an error), with causes: model errors by kind (the provider's 429 and 529), tool faults, failed tool calls; guard events and rejections separately; the share of "I don't know" answers (the agent evals' `answer_unknown` rule, cached answers included) | a stream's errors arrive with status 200, so the status code alone misses them; an index that stops finding things gives 200s that say "I don't know" |
-| saturation | requests in flight, the job queue, jobs running, the wait for the search lock, today's budget used per key, Redis reachable | the search lock is the saturation point (§9); the budget is the other limit users hit |
+| saturation | requests in flight, the job queue, jobs running, the wait for the search lock, today's budget used per key, Redis reachable | the search lock is the saturation point (§9); the budget is the other limit users hit. Since §9.7 the signal is the wait for the reranker and the share of `no_rerank` answers (CourseDeckSearchSaturated) |
 
 - **Rejections are not errors.** A 429 from the rate limit or the budget, a 400 from the
   guard, a 403 for a key without the right to act: these are the service working as
@@ -1275,7 +1351,7 @@ Re-run on the course-project branch (from `main` at e7e5e90, plus the baseline o
 | eval | value | CI threshold |
 |---|---|---|
 | `ruff check .` | clean | clean |
-| `python -m pytest -q` | 214 passed | all pass |
+| `python -m pytest -q` | 227 passed (215 before the fixes of §9.7) | all pass |
 | answers, prompt v2 (37 questions): pass | 0.973 | ≥ 0.90 |
 | answered when answerable / refused when not | 0.966 / 1.0 | ≥ 0.90 / ≥ 0.85 |
 | fact recall / forbidden values | 1.0 / 0.0 | ≥ 0.90 / ≤ 0.05 |
@@ -1324,10 +1400,10 @@ know", so the baseline is not set up to fail. Cost of the run: about $0.04.
 - **RAG costs more:** $0.45 against $0.08 per 1000, because the model reads about 4,400
   tokens of sources per question.
 
-The second simpler option, keyword search, is in `results/rag/retrieval.md`. BM25 alone
-puts the passage with the answer first for 0.60 of the 15 retrieval questions and in the top 5 for
-0.80; r03 is not in its top 10. CourseDeck's hybrid search with reranking and filters gives
-0.80 and 1.00.
+The second simpler option, keyword search, is in `results/rag/retrieval.md`. With the same
+course and year filters, BM25 alone puts the passage with the answer first for 0.67 of the 15
+retrieval questions and in the top 5 for 0.87; CourseDeck's hybrid search with reranking
+gives 0.80 and 1.00. Without filters BM25 gives 0.60 and 0.80, and r03 is not in its top 10.
 
 ### 13.3 Evaluation per user
 
@@ -1337,6 +1413,12 @@ puts the passage with the answer first for 0.60 of the 15 retrieval questions an
 | lecturer | lecture card from a PDF; deck draft after confirmation | accuracy 0.93, 50/50 valid, 5–7% hallucinated facts, ~$2 per 1000 documents; side-effect tasks 4/4, unapproved actions 0 | §5; §8.2 |
 | department coordinator | course runs and staff notes by group | course_runs 1/1, mcp 2/2, mcp_denied 2/2; cache keyed by group (`test_answer_is_cached_per_normalized_question_and_group`) | §8.2; README "Cache" |
 | operator | budget, alerts, outages | the provider-outage drill: 14/14 answers served (search only), alert in 5 min, resolved 4.5 min after the fix; Haiku → Sonnet live: 4/4 answers | §12.3; §12.4 |
+
+Two scopes in the course assistant's row: 0.973 and 8/8 are the single-call answer
+pipeline (§7, answer prompt v2); 10.1 s, 2.3 s and $1.07 are the agent behind the API
+(agent prompt v3, §9). The agent's answers to the 37 questions are not scored; its quality
+is the 32 agent tasks (13.1). The 2.3 s is a repeated search query with the answer cache
+off (§9.5); a cached answer returns in 0.04 s.
 
 What is not measured: the deck draft's content, the coordinator beyond 5 tasks, and any
 real user's time.
@@ -1361,6 +1443,7 @@ Every real failure this report keeps, in one list.
 | 12 | degradation, §12.5 #1 | a model error in the last call after a limit gave a 500 | the call was outside `try` | fixed, with a test |
 | 13 | degradation, §12.5 #2 | the step-4 alert would go silent after degradation | the outage now returns 200 | a new outcome and alert |
 | 14 | baseline, 13.2 | word checks favour answers that quote sources | the checks match wording | noted; the checks unchanged |
+| 15 | observability, found in the pitch rehearsal | the production "I don't know" metric misses refusals that cite the pages they checked (the demo's step 2 answer is one) | `says_unknown` uses the agent evals' rule: no citations | open: the share is a lower bound (11 of 24 unanswerable answers in the benchmark had no citation); the rule is shared with the eval check, so it is not changed here |
 
 ### 13.5 Cost per 1000 requests
 
@@ -1376,14 +1459,17 @@ A repeated question served from the answer cache costs nothing.
 
 ### 13.6 Where each quoted number comes from
 
-The README and the pitch quote these numbers; each comes from one file.
+The README and the pitch quote these numbers; each comes from a committed file or, where
+noted, from a section of this report that computes it from one.
 
 | number | source |
 |---|---|
 | 0.973, 0.966, 8/8 refusals, judge 0.973 / 1.0, $0.45 | `results/rag/answers.md` (prompt v2) |
 | 0.162 / 0.216, 0.172, 0.625, 18.06 "4 units" / "12 units" | `results/rag/closed_book/closed_book.md` |
-| keyword search 0.60 / 0.80, CourseDeck 0.80 / 1.00 | `results/rag/retrieval.md` (structure chunks; filters on for CourseDeck) |
-| 10.1 s and 2.3 s p50, $1.07, 460 per hour | REPORT §9.5 (`results/bench/rerank15/`) |
+| keyword search 0.67 / 0.87, CourseDeck 0.80 / 1.00 | `results/rag/retrieval.md` (structure chunks, filters on for both) |
+| six concurrent searches: 43.5 s before, 7.5 s after; warm-up and first search after it | `results/bench/capacity/search_concurrency.md`; the api's warm-up and healthy time from its log (REPORT §9.7) |
+| 10.1 s and 2.3 s p50, 460 per hour | computed in REPORT §9.5 from `results/bench/rerank15/requests.jsonl` (new-search and repeated-search requests split there); not in `summary.md` |
+| $1.07 per 1000 | REPORT §9.3 (model cost from `results/bench/`, compute and judge sample) |
 | cards 0.93, 50/50 valid, 5–7% hallucinated, ~$2 per 1000 | REPORT §5 (`results/comparison.md`) |
 | agent tasks 4/4, 1/1, 2/2, 2/2; 32 tasks | `results/agent/summary.md` |
 | attacks blocked 15/18 | `results/guard/summary.md` |
