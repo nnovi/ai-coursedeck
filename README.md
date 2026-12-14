@@ -10,6 +10,10 @@ Pitch (5 minutes): slides in [English](docs/pitch/pitch-en.pdf) and
 [UK](https://claude.ai/artifact/S5qT4AeYR4X98UPYLFafg6)); the live demo with recorded
 outputs: [docs/pitch/demo.md](docs/pitch/demo.md).
 
+Architecture: five layers (gateway, reasoning, retrieval, memory, failover), with a diagram
+in [API → Architecture](#architecture); what happens when a dependency fails:
+[When a dependency fails](#when-a-dependency-fails).
+
 ## Problem and users
 
 Course materials are scattered over syllabi, lecture PDFs, slides and course pages, a new

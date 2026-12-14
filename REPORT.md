@@ -1345,8 +1345,9 @@ problem and the users are in the README ("Problem and users").
 
 ### 13.1 Evals on the final version
 
-Re-run on the course-project branch (from `main` at e7e5e90, plus the baseline of 13.2),
-2026-12-08, with no API key: every model reply comes from the committed caches.
+Re-run on the final commit (0e2fe40, after the fixes of §9.7), 2026-12-13, with no API
+key: every model reply comes from the committed caches. The first run, on 2026-12-08
+(e7e5e90 plus the baseline of 13.2), gave the same values apart from the test count.
 
 | eval | value | CI threshold |
 |---|---|---|
